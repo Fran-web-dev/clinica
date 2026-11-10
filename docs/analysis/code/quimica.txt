@@ -1,0 +1,1117 @@
+Formulario: Formularios/quimica.scx  registros=166  metodos=60
+
+*=== undefined :: botones
+LPARAMETERS Botones
+IF Nivel_C!=3 THEN 
+	ThisFormset.Quimica.txtCod_paciente.Enabled     =Botones
+	ThisFormset.Quimica.txtNombres.Enabled          =Botones
+	ThisFormset.Quimica.txtApellidos.Enabled        =Botones
+	ThisFormset.Quimica.cboSexo.Enabled             =Botones
+	ThisFormset.Quimica.cboCodigo_medico.Enabled    =Botones
+	ThisFormset.Quimica.txtEdad.Enabled             =Botones
+	ThisFormset.Quimica.txtDireccion.Enabled        =Botones
+	ThisFormset.Quimica.txtTelefono.Enabled         =Botones
+	ThisFormset.Quimica.txtGlucosa.Enabled          =Botones
+	ThisFormset.Quimica.txtGlucosa_pp.Enabled       =Botones
+	ThisFormset.Quimica.txtGlucosa_tami.Enabled     =Botones
+	ThisFormset.Quimica.txtCreatinina.Enabled       =Botones
+	ThisFormset.Quimica.txtAcido_urico.Enabled      =Botones
+	ThisFormset.Quimica.txtNitrogeno_ure.Enabled    =Botones
+	ThisFormset.Quimica.txtUrea.Enabled             =Botones
+	ThisFormset.Quimica.txtTrigliceridos.Enabled    =Botones
+	ThisFormset.Quimica.txtGot.Enabled              =Botones
+	ThisFormset.Quimica.txtGpt.Enabled              =Botones
+	ThisFormset.Quimica.txtBilirrubina_tota.Enabled =Botones
+	ThisFormset.Quimica.txtBilirrubina_dire.Enabled =Botones
+	ThisFormset.Quimica.txtBilirrubina_indi.Enabled =Botones
+	ThisFormset.Quimica.txtProteinas_tot.Enabled    =Botones
+	ThisFormset.Quimica.txtAlbumina.Enabled         =Botones
+	ThisFormset.Quimica.txtGlobulina.Enabled        =Botones
+	ThisFormset.Quimica.txtRelacion_ag.Enabled      =Botones
+	ThisFormset.Quimica.txtSodio.Enabled            =Botones
+	ThisFormset.Quimica.txtPotasio.Enabled          =Botones
+	ThisFormset.Quimica.txtCloro.Enabled            =Botones
+	ThisFormset.Quimica.txtCalcio.Enabled           =Botones
+	ThisFormset.Quimica.txtFosforo.Enabled          =Botones
+	ThisFormset.Quimica.txtMagnesio.Enabled         =Botones
+	ThisFormset.Quimica.txtLipasa.Enabled           =Botones
+	ThisFormset.Quimica.txtFosfatasa_alca.Enabled   =Botones
+	ThisFormset.Quimica.txtFosfatasa_aci.Enabled    =Botones
+	ThisFormset.Quimica.txtAmilasa.Enabled          =Botones
+	ThisFormset.Quimica.txtHdl.Enabled              =Botones
+	ThisFormset.Quimica.txtLdl.Enabled              =Botones
+	ThisFormset.Quimica.txtDeshidrogena.Enabled     =Botones
+	ThisFormset.Quimica.txtCod_quimica.Enabled      =Botones
+	ThisFormset.Quimica.txtColesterol.Enabled       =Botones
+	ThisFormset.Quimica.txtRango_gluco.Enabled      =Botones
+	ThisFormset.Quimica.txtRango_glupp.Enabled      =Botones
+	ThisFormset.Quimica.txtRango_gluta.Enabled      =Botones
+	ThisFormset.Quimica.txtRango_trigl.Enabled      =Botones
+	ThisFormset.Quimica.txtRango_acuri.Enabled      =Botones
+	ThisFormset.Quimica.txtRango_creat.Enabled      =Botones
+	ThisFormset.Quimica.txtRango_nitro.Enabled      =Botones
+	ThisFormset.Quimica.txtRango_urea.Enabled       =Botones
+	ThisFormset.Quimica.txtRango_got.Enabled        =Botones
+	ThisFormset.Quimica.txtRango_gpt.Enabled        =Botones
+	ThisFormset.Quimica.txtRango_bilto.Enabled      =Botones
+	ThisFormset.Quimica.txtRango_bildi.Enabled      =Botones
+	ThisFormset.Quimica.txtRango_bilin.Enabled      =Botones
+	ThisFormset.Quimica.txtRango_prote.Enabled      =Botones
+	ThisFormset.Quimica.txtRango_albu.Enabled       =Botones
+	ThisFormset.Quimica.txtRango_glob.Enabled       =Botones
+	ThisFormset.Quimica.txtRango_relag.Enabled      =Botones
+	ThisFormset.Quimica.txtRango_sodio.Enabled      =Botones
+	ThisFormset.Quimica.txtRango_pota.Enabled       =Botones
+	ThisFormset.Quimica.txtRango_cloro.Enabled      =Botones
+	ThisFormset.Quimica.txtRango_calc.Enabled       =Botones
+	ThisFormset.Quimica.txtRango_fosf.Enabled       =Botones
+	ThisFormset.Quimica.txtRango_magn.Enabled       =Botones
+	ThisFormset.Quimica.txtRango_lipa.Enabled       =Botones
+	ThisFormset.Quimica.txtRango_fosal.Enabled      =Botones
+	ThisFormset.Quimica.txtRango_fosac.Enabled      =Botones
+	ThisFormset.Quimica.txtRango_amil.Enabled       =Botones
+	ThisFormset.Quimica.txtRango_hdl.Enabled        =Botones
+	ThisFormset.Quimica.txtRango_ldl.Enabled        =Botones
+	ThisFormset.Quimica.txtRango_desh.Enabled       =Botones
+	ThisFormset.Quimica.txtRango_coles.Enabled      =Botones
+	ThisFormset.Quimica.Guardar.Enabled             =Botones
+	ThisFormset.Quimica.Cancelar.Enabled            =Botones
+	ThisFormset.Quimica.Adicionar.Enabled           =!Botones
+	ThisFormset.Quimica.Consultar.Enabled           =!Botones
+	ThisFormset.Quimica.Modificar.Enabled           =!Botones
+	ThisFormset.Quimica.Imprimir.Enabled            =!Botones
+	ThisFormset.Quimica.Salir.Enabled               =!Botones
+ELSE
+	ThisFormset.Quimica.SetAll("Enabled",Botones,"TextBox")
+	ThisFormset.Quimica.cboSexo.Enabled             =Botones
+	ThisFormset.Quimica.cboCodigo_medico.Enabled    =Botones
+	ThisFormset.Quimica.Guardar.Enabled             =.F.
+	ThisFormset.Quimica.Cancelar.Enabled            =.F.
+	ThisFormset.Quimica.Adicionar.Enabled           =.F.
+	ThisFormset.Quimica.Consultar.Enabled           =!Botones
+	ThisFormset.Quimica.Modificar.Enabled           =.F.
+	ThisFormset.Quimica.Imprimir.Enabled            =!Botones
+	ThisFormset.Quimica.Salir.Enabled               =!Botones
+ENDIF
+
+*=== undefined :: Init
+SET DATE BRITISH
+Thisformset.Botones(.F.)
+PUBLIC Fecha,PasoQu,vconsulta,W_Output,Nivel_C,Valorg
+*Fecha=DATETIME()
+PasoQu=0
+vconsulta=""
+Valorg=""
+ThisFormset.Quimica.txtFecha_examen.Enabled= .F.
+Thisform.Refresh
+***	Definicion de Ventana para Reportes
+DEFINE WINDOW W_Output FROM 4,20 TO 50,90 ;
+TITLE '»» UFG «« Informes Ocón Representaciones, S.A. de C.V.' ;
+NOCLOSE NOFLOAT NOGROW NOZOOM NOMDI SYSTEM
+
+*=== undefined :: Activate
+SELECT Paciente
+SELECT Quimica
+SELECT Correlativo
+SELECT Esta_med
+SELECT Esta_pac
+SELECT Esta_exa
+ThisFormset.Quimica.Refresh
+
+*=== undefined :: Valid
+IF (This.Value>0) THEN 
+	ThisForm.txtUrea.Value=(This.value*2.14)
+ENDIF
+
+*=== undefined :: Click
+SELECT MAX(Cod_quimica) Codqui FROM Quimica INTO CURSOR Codqui
+IF Correlativo.Cod_quimica=Codqui+1 THEN 
+	Thisformset.Botones(.F.)
+	Fecha=DATETIME()
+	ThisFormset.Quimica.Adic_exa.Visible= .T.
+	ThisFormset.Quimica.Adic_exa.SetFocus
+	SELECT Quimica
+	APPEND BLANK
+	ThisFormset.Quimica.Refresh
+	ThisFormset.Quimica.txtFecha_examen.Value=Fecha
+	ThisFormset.Quimica.txtCod_paciente.Enabled= .F.
+	ThisFormset.Quimica.Refresh
+ELSE 
+	REPLACE Correlativo.Cod_quimica WITH Codqui+1
+ENDIF
+
+*=== undefined :: Click
+DO FORM "c:\apliocon\formularios\consulta1.scx" WITH "ExámenesQ"
+
+*=== undefined :: LostFocus
+ThisFormset.Quimica.Refresh
+
+*=== undefined :: Click
+Informacion=MESSAGEBOX("Desea Modificar la Informacion del Examen",4+48+0,"Informacion")
+IF Informacion=6 THEN 
+	ThisFormset.Quimica.Modi_exa.Visible= .T.
+	ThisFormset.Quimica.Modi_exa.SetFocus
+ELSE 
+	Inf7=MESSAGEBOX("Desea Modificar el Codigo del Paciente",4+48+0,"Informacion")
+	IF Inf7=6 THEN 
+		Valorg=ALLTRIM(STR(ThisForm.txtCod_paciente.value))
+		ThisForm.Modi_paciente.Visible= .T.
+		ThisForm.Modi_paciente.SetFocus 
+	ENDIF
+ENDIF
+
+*=== undefined :: Click
+ThisFormset.Quimica.Impresion.Visible= .T.
+ThisFormset.Quimica.Impresion.SetFocus
+
+*=== undefined :: LostFocus
+ThisFormset.Quimica.Refresh
+
+*=== undefined :: Click
+Thisformset.Botones(.F.)
+LOCAL vaño,vmes,vdia,vcodigop,vcodigoe,vcodigom,dato19,dato20,dato21
+*vcodigop= codigo de paciente para estadisticas
+*vcodigom= codigo de medico para estadisticas
+vaño=ALLTRIM(STR(YEAR(ThisFormset.Quimica.txtFecha_examen.value)))
+vmes=ALLTRIM(STR(MONTH(ThisFormset.Quimica.txtFecha_examen.value)))
+vdia=ALLTRIM(STR(DAY(ThisFormset.Quimica.txtFecha_examen.value)))
+vcodigop=ALLTRIM(STR(ThisFormset.Quimica.txtCod_paciente.value))
+vcodigoe=5
+vcodigom=ALLTRIM(STR(ThisFormset.Quimica.cboCodigo_medico.value))
+dato19=vaño+vmes+vcodigop+STR(vcodigoe)
+dato20=vaño+vmes+vcodigom+STR(vcodigoe)
+dato21=vaño+vmes+vdia+STR(vcodigoe)
+***	Actualizacion de Estadisticas de Medico
+SELECT Esta_med
+TABLEUPDATE(1,.T.,"Esta_med")
+IF !SEEK(dato20,"Esta_med") THEN 
+	FOUND()
+	INSERT INTO Esta_med(año,mes,codigo_medico) values(vaño,vmes,vcodigom)
+ENDIF 
+Replace Esta_med.n_examen WITH Esta_med.n_examen+1
+***	Actualizacion de Estadisticas de Paciente
+SELECT Esta_pac
+TABLEUPDATE(1,.T.,"Esta_pac")
+IF !SEEK(dato19,"Esta_pac") THEN 
+	FOUND()
+	INSERT INTO Esta_pac(año,mes,cod_paciente,cod_examen) values(vaño,vmes,vcodigop,vcodigoe)
+ENDIF 
+Replace Esta_pac.n_examen WITH Esta_pac.n_examen+1
+***	Actualizacion de Estadisticas de Hematologia mejorar ***
+*SELECT Esta_hem
+*IF !SEEK(dato1,"Esta_hem")
+*	INSERT INTO Esta_hem(año,mes,cod_ehem) values(vaño,vmes,vcodigom)
+*ENDIF 
+*Replace Esta_med.n_examen WITH Esta_med.n_examen+1
+SELECT Esta_exa
+TABLEUPDATE(1,.T.,"Esta_exa")
+IF !SEEK(dato21,"Esta_exa") THEN 
+	FOUND()
+	INSERT INTO Esta_exa(año,mes,dia,cod_examen) values(vaño,vmes,vdia,vcodigoe)
+ENDIF 
+REPLACE Esta_exa.cantidad WITH Esta_exa.cantidad+1
+TABLEUPDATE()
+ThisFormset.Quimica.Refresh
+
+*=== undefined :: LostFocus
+IF (PasoQu=1) THEN 
+	Replace Correlativo.cod_quimica WITH Correlativo.cod_quimica+1
+	Replace Quimica.cod_paciente WITH (ThisFormset.Quimica.txtCod_paciente.value)
+	Replace Quimica.Cod_usuario WITH Usuario_C
+	Replace Quimica.Cod_examen WITH 5
+ELSE
+	ThisFormset.Quimica.Refresh
+ENDIF
+
+*=== undefined :: Click
+Thisformset.Botones(.F.)
+TABLEREVERT()
+SKIP -1
+ThisFormset.Quimica.Refresh
+
+*=== undefined :: Click
+ThisFormset.Quimica.Release
+
+*=== undefined :: LostFocus
+Adicion=MESSAGEBOX("Es correcto el código de Paciente",4+32+0,"Agregar")
+IF Adicion=6 THEN 
+	Thisformset.Botones(.T.)
+	ThisFormset.Quimica.Adic_exa.Visible= .F.
+	PasoQu=1
+	ThisFormset.Quimica.txtCod_paciente.Enabled= .F.
+	ThisFormset.Quimica.txtNombres.Enabled= .F.
+	ThisFormset.Quimica.txtApellidos.Enabled= .F.
+	ThisFormset.Quimica.cboSexo.Enabled= .F.
+	ThisFormset.Quimica.txtEdad.Enabled= .F.
+	ThisFormset.Quimica.cboCodigo_medico.Enabled= .F.
+	ThisFormset.Quimica.txtDireccion.Enabled= .F.
+	ThisFormset.Quimica.txtTelefono.Enabled= .F.
+	ThisFormset.Quimica.txtCod_quimica.Enabled= .F.
+	ThisFormset.Quimica.Refresh
+	ThisFormset.Quimica.txtGlucosa.SetFocus
+ELSE
+	ThisFormset.Quimica.Adic_exa.Visible= .F.
+	TABLEREVERT()
+ENDIF
+
+*=== undefined :: Valid
+ThisFormset.Quimica.Refresh
+
+*=== undefined :: LostFocus
+Modi_exa=MESSAGEBOX("Es correcto el código de Exámen",4+32+0,"Agregar")
+IF Modi_exa=6 THEN 
+	Thisformset.Botones(.T.)
+	ThisFormset.Quimica.Modi_exa.Visible= .F.
+	PasoQu=0
+	ThisFormset.Quimica.txtCod_paciente.Enabled= .F.
+	ThisFormset.Quimica.txtNombres.Enabled= .F.
+	ThisFormset.Quimica.txtApellidos.Enabled= .F.
+	ThisFormset.Quimica.cboSexo.Enabled= .F.
+	ThisFormset.Quimica.txtEdad.Enabled= .F.
+	ThisFormset.Quimica.cboCodigo_medico.Enabled= .F.
+	ThisFormset.Quimica.txtDireccion.Enabled= .F.
+	ThisFormset.Quimica.txtTelefono.Enabled= .F.
+	ThisFormset.Quimica.txtCod_quimica.Enabled= .F.
+	ThisFormset.Quimica.Refresh
+	ThisFormset.Quimica.txtGlucosa.SetFocus
+ELSE
+	ThisFormset.Quimica.Modi_exa.Visible= .F.
+ENDIF
+
+*=== undefined :: Valid
+ThisFormset.Quimica.Refresh
+
+*=== undefined :: Valid
+IF (ThisForm.txtProteinas_tot.Value>0 AND ThisForm.txtAlbumina.Value>0) THEN 
+	This.Value=(ThisForm.txtProteinas_tot.Value-ThisForm.txtAlbumina.Value)
+ENDIF
+
+*=== undefined :: Valid
+IF (ThisForm.txtAlbumina.Value>0 AND ThisForm.txtGlobulina.Value>0) THEN 
+	This.Value=(ThisForm.txtAlbumina.Value/ThisForm.txtGlobulina.Value)
+ENDIF
+
+*=== undefined :: Valid
+IF (This.Value>0) THEN 
+	ThisForm.txtNitrogeno_ure.Value=(This.value/2.14)
+ENDIF
+
+*=== undefined :: Valid
+IF (ThisForm.txtBilirrubina_tota.value>0 AND ThisForm.txtBilirrubina_dire.Value>0) THEN 
+	This.Value=(ThisForm.txtBilirrubina_tota.Value-ThisForm.txtBilirrubina_dire.value)
+ENDIF
+
+*=== undefined :: KeyPress
+LPARAMETERS nKeyCode, nShiftAltCtrl
+IF nKeyCode=-8 THEN 
+	va_rangluco=.T.
+	ThisFormset.Rangos.Visible= .T. 
+ELSE
+	va_rangluco=.F.
+	Thisformset.Rangos.Visible= .F. 
+ENDIF
+
+*=== undefined :: KeyPress
+LPARAMETERS nKeyCode, nShiftAltCtrl
+IF nKeyCode=-8 THEN 
+	va_ranglupp=.T.
+	ThisFormset.Rangos.Visible= .T. 
+ELSE
+	va_ranglupp=.F.
+	Thisformset.Rangos.Visible= .F. 
+ENDIF
+
+*=== undefined :: KeyPress
+LPARAMETERS nKeyCode, nShiftAltCtrl
+IF nKeyCode=-8 THEN 
+	va_rangluta=.T.
+	ThisFormset.Rangos.Visible= .T. 
+ELSE
+	va_rangluta=.F.
+	Thisformset.Rangos.Visible= .F. 
+ENDIF
+
+*=== undefined :: KeyPress
+LPARAMETERS nKeyCode, nShiftAltCtrl
+IF nKeyCode=-8 THEN 
+	va_rantrigl=.T.
+	ThisFormset.Rangos.Visible= .T. 
+ELSE
+	va_rantrigl=.F.
+	Thisformset.Rangos.Visible= .F. 
+ENDIF
+
+*=== undefined :: KeyPress
+LPARAMETERS nKeyCode, nShiftAltCtrl
+IF nKeyCode=-8 THEN 
+	va_ranacuri=.T.
+	ThisFormset.Rangos.Visible= .T. 
+ELSE
+	va_ranacuri=.F.
+	Thisformset.Rangos.Visible= .F. 
+ENDIF
+
+*=== undefined :: KeyPress
+LPARAMETERS nKeyCode, nShiftAltCtrl
+IF nKeyCode=-8 THEN 
+	va_rancreat=.T.
+	ThisFormset.Rangos.Visible= .T. 
+ELSE
+	va_rancreat=.F.
+	Thisformset.Rangos.Visible= .F. 
+ENDIF
+
+*=== undefined :: KeyPress
+LPARAMETERS nKeyCode, nShiftAltCtrl
+IF nKeyCode=-8 THEN 
+	va_rannitro=.T.
+	ThisFormset.Rangos.Visible= .T. 
+ELSE
+	va_rannitro=.F.
+	Thisformset.Rangos.Visible= .F. 
+ENDIF
+
+*=== undefined :: KeyPress
+LPARAMETERS nKeyCode, nShiftAltCtrl
+IF nKeyCode=-8 THEN 
+	va_ranurea=.T.
+	ThisFormset.Rangos.Visible= .T. 
+ELSE
+	va_ranurea=.F.
+	Thisformset.Rangos.Visible= .F. 
+ENDIF
+
+*=== undefined :: KeyPress
+LPARAMETERS nKeyCode, nShiftAltCtrl
+IF nKeyCode=-8 THEN 
+	va_rangot=.T.
+	ThisFormset.Rangos.Visible= .T. 
+ELSE
+	va_rangot=.F.
+	Thisformset.Rangos.Visible= .F. 
+ENDIF
+
+*=== undefined :: KeyPress
+LPARAMETERS nKeyCode, nShiftAltCtrl
+IF nKeyCode=-8 THEN 
+	va_rangpt=.T.
+	ThisFormset.Rangos.Visible= .T. 
+ELSE
+	va_rangpt=.F.
+	Thisformset.Rangos.Visible= .F. 
+ENDIF
+
+*=== undefined :: KeyPress
+LPARAMETERS nKeyCode, nShiftAltCtrl
+IF nKeyCode=-8 THEN 
+	va_ranbilto=.T.
+	ThisFormset.Rangos.Visible= .T. 
+ELSE
+	va_ranbilto=.F.
+	Thisformset.Rangos.Visible= .F. 
+ENDIF
+
+*=== undefined :: KeyPress
+LPARAMETERS nKeyCode, nShiftAltCtrl
+IF nKeyCode=-8 THEN 
+	va_ranbildi=.T.
+	ThisFormset.Rangos.Visible= .T. 
+ELSE
+	va_ranbildi=.F.
+	Thisformset.Rangos.Visible= .F. 
+ENDIF
+
+*=== undefined :: KeyPress
+LPARAMETERS nKeyCode, nShiftAltCtrl
+IF nKeyCode=-8 THEN 
+	va_ranbilin=.T.
+	ThisFormset.Rangos.Visible= .T. 
+ELSE
+	va_ranbilin=.F.
+	Thisformset.Rangos.Visible= .F. 
+ENDIF
+
+*=== undefined :: KeyPress
+LPARAMETERS nKeyCode, nShiftAltCtrl
+IF nKeyCode=-8 THEN 
+	va_ranprote=.T.
+	ThisFormset.Rangos.Visible= .T. 
+ELSE
+	va_ranprote=.F.
+	Thisformset.Rangos.Visible= .F. 
+ENDIF
+
+*=== undefined :: KeyPress
+LPARAMETERS nKeyCode, nShiftAltCtrl
+IF nKeyCode=-8 THEN 
+	va_ransodio=.T.
+	ThisFormset.Rangos.Visible= .T. 
+ELSE
+	va_ransodio=.F.
+	Thisformset.Rangos.Visible= .F. 
+ENDIF
+
+*=== undefined :: KeyPress
+LPARAMETERS nKeyCode, nShiftAltCtrl
+IF nKeyCode=-8 THEN 
+	va_ranpota=.T.
+	ThisFormset.Rangos.Visible= .T. 
+ELSE
+	va_ranpota=.F.
+	Thisformset.Rangos.Visible= .F. 
+ENDIF
+
+*=== undefined :: KeyPress
+LPARAMETERS nKeyCode, nShiftAltCtrl
+IF nKeyCode=-8 THEN 
+	va_rancloro=.T.
+	ThisFormset.Rangos.Visible= .T. 
+ELSE
+	va_rancloro=.F.
+	Thisformset.Rangos.Visible= .F. 
+ENDIF
+
+*=== undefined :: KeyPress
+LPARAMETERS nKeyCode, nShiftAltCtrl
+IF nKeyCode=-8 THEN 
+	va_rancalc=.T.
+	ThisFormset.Rangos.Visible= .T. 
+ELSE
+	va_rancalc=.F.
+	Thisformset.Rangos.Visible= .F. 
+ENDIF
+
+*=== undefined :: KeyPress
+LPARAMETERS nKeyCode, nShiftAltCtrl
+IF nKeyCode=-8 THEN 
+	va_ranfosf=.T.
+	ThisFormset.Rangos.Visible= .T. 
+ELSE
+	va_ranfosf=.F.
+	Thisformset.Rangos.Visible= .F. 
+ENDIF
+
+*=== undefined :: KeyPress
+LPARAMETERS nKeyCode, nShiftAltCtrl
+IF nKeyCode=-8 THEN 
+	va_ranmagn=.T.
+	ThisFormset.Rangos.Visible= .T. 
+ELSE
+	va_ranmagn=.F.
+	Thisformset.Rangos.Visible= .F. 
+ENDIF
+
+*=== undefined :: KeyPress
+LPARAMETERS nKeyCode, nShiftAltCtrl
+IF nKeyCode=-8 THEN 
+	va_ranlipa=.T.
+	ThisFormset.Rangos.Visible= .T. 
+ELSE
+	va_ranlipa=.F.
+	Thisformset.Rangos.Visible= .F. 
+ENDIF
+
+*=== undefined :: KeyPress
+LPARAMETERS nKeyCode, nShiftAltCtrl
+IF nKeyCode=-8 THEN 
+	va_ranfosal=.T.
+	ThisFormset.Rangos.Visible= .T. 
+ELSE
+	va_ranfosal=.F.
+	Thisformset.Rangos.Visible= .F. 
+ENDIF
+
+*=== undefined :: KeyPress
+LPARAMETERS nKeyCode, nShiftAltCtrl
+IF nKeyCode=-8 THEN 
+	va_ranfosac=.T.
+	ThisFormset.Rangos.Visible= .T. 
+ELSE
+	va_ranfosac=.F.
+	Thisformset.Rangos.Visible= .F. 
+ENDIF
+
+*=== undefined :: KeyPress
+LPARAMETERS nKeyCode, nShiftAltCtrl
+IF nKeyCode=-8 THEN 
+	va_ranamil=.T.
+	ThisFormset.Rangos.Visible= .T. 
+ELSE
+	va_ranamil=.F.
+	Thisformset.Rangos.Visible= .F. 
+ENDIF
+
+*=== undefined :: KeyPress
+LPARAMETERS nKeyCode, nShiftAltCtrl
+IF nKeyCode=-8 THEN 
+	va_ranhdl=.T.
+	ThisFormset.Rangos.Visible= .T. 
+ELSE
+	va_ranhdl=.F.
+	Thisformset.Rangos.Visible= .F. 
+ENDIF
+
+*=== undefined :: KeyPress
+LPARAMETERS nKeyCode, nShiftAltCtrl
+IF nKeyCode=-8 THEN 
+	va_ranldl=.T.
+	ThisFormset.Rangos.Visible= .T. 
+ELSE
+	va_ranldl=.F.
+	Thisformset.Rangos.Visible= .F. 
+ENDIF
+
+*=== undefined :: KeyPress
+LPARAMETERS nKeyCode, nShiftAltCtrl
+IF nKeyCode=-8 THEN 
+	va_randesh=.T.
+	ThisFormset.Rangos.Visible= .T. 
+ELSE
+	va_randesh=.F.
+	Thisformset.Rangos.Visible= .F. 
+ENDIF
+
+*=== undefined :: KeyPress
+LPARAMETERS nKeyCode, nShiftAltCtrl
+IF nKeyCode=-8 THEN 
+	va_ranalbu=.T.
+	ThisFormset.Rangos.Visible= .T. 
+ELSE
+	va_ranalbu=.F.
+	Thisformset.Rangos.Visible= .F. 
+ENDIF
+
+*=== undefined :: KeyPress
+LPARAMETERS nKeyCode, nShiftAltCtrl
+IF nKeyCode=-8 THEN 
+	va_ranglob=.T.
+	ThisFormset.Rangos.Visible= .T. 
+ELSE
+	va_ranglob=.F.
+	Thisformset.Rangos.Visible= .F. 
+ENDIF
+
+*=== undefined :: KeyPress
+LPARAMETERS nKeyCode, nShiftAltCtrl
+IF nKeyCode=-8 THEN 
+	va_ranrelag=.T.
+	ThisFormset.Rangos.Visible= .T. 
+ELSE
+	va_ranrelag=.F.
+	Thisformset.Rangos.Visible= .F. 
+ENDIF
+
+*=== undefined :: LostFocus
+Impresion=MESSAGEBOX("El código de Exámen a Imprimir es correcto",4+32+0,"Impresión")
+IF Impresion=6 THEN 
+	Thisformset.Botones(.F.)
+	ThisFormset.Quimica.Impresion.Visible= .F.
+	ThisFormset.Quimica.txtCod_paciente.Enabled= .F.
+	ThisFormset.Quimica.txtNombres.Enabled= .F.
+	ThisFormset.Quimica.txtApellidos.Enabled= .F.
+	ThisFormset.Quimica.cboSexo.Enabled= .F.
+	ThisFormset.Quimica.txtEdad.Enabled= .F.
+	ThisFormset.Quimica.cboCodigo_medico.Enabled= .F.
+	ThisFormset.Quimica.txtDireccion.Enabled= .F.
+	ThisFormset.Quimica.txtTelefono.Enabled= .F.
+	ThisFormset.Quimica.txtCod_quimica.Enabled= .F.
+*    REPORT FORM "C:\ApliOcon\Reportes\Quimicok.Frx" TO PRINTER PROMPT NOCONSOLE
+    REPORT FORM "C:\ApliOcon\Reportes\Quimicok.Frx" FOR cod_quimica=(ThisFormset.Quimica.txtCod_quimica.Value) PREVIEW WINDOWS W_Output NOEJECT NOCONSOLE
+	ThisFormset.Quimica.Refresh
+ELSE
+	ThisFormset.Quimica.Impresion.Visible= .F.
+ENDIF
+
+*=== undefined :: Valid
+ThisFormset.Quimica.Refresh
+
+*=== undefined :: KeyPress
+LPARAMETERS nKeyCode, nShiftAltCtrl
+IF nKeyCode=-8 THEN 
+	va_rancoles=.T.
+	ThisFormset.Rangos.Visible= .T. 
+ELSE
+	va_rancoles=.F.
+	Thisformset.Rangos.Visible= .F. 
+ENDIF
+
+*=== undefined :: Valid
+Thisform.Refresh
+
+*=== undefined :: LostFocus
+Modi_pac=MESSAGEBOX("Es correcto el Codigo del Paciente",4+32+0,"Modificar")
+IF Modi_pac=6 THEN 
+	Thisformset.Botones(.T.)
+	PasoQu=0
+	This.Visible= .F.
+	ThisForm.txtCod_paciente.Enabled= .F. 
+	ThisForm.txtNombres.Enabled= .F.
+	ThisForm.txtApellidos.Enabled= .F.
+	ThisForm.cboSexo.Enabled= .F.
+	ThisForm.txtEdad.Enabled= .F.
+	ThisForm.cboCodigo_medico.Enabled= .F.
+	ThisForm.txtDireccion.Enabled= .F.
+	ThisForm.txtTelefono.Enabled= .F.
+	ThisForm.txtCod_quimica.Enabled= .F.
+	Replace Quimica.Cod_paciente WITH (VAL(This.value))
+	Thisform.Refresh 
+	ThisForm.txtGlucosa.SetFocus 
+ELSE 
+	This.Visible= .F. 
+	This.Value=Valorg
+ENDIF
+
+*=== undefined :: Activate
+DO CASE 
+	CASE va_rangluco=.T.
+		SELECT Codigo_pru,Nombre_pru,Rango_refe,Unidad_med FROM Prue_qui INTO CURSOR Rangos
+	CASE va_rantrigl=.T.
+		SELECT Nombre_pru,Rango_refe,Unidad_med FROM Prue_qui INTO CURSOR Rangos
+	CASE va_ranacuri=.T.
+		SELECT Nombre_pru,Rango_refe,Unidad_med FROM Prue_qui INTO CURSOR Rangos
+	CASE va_rancreat=.T.
+		SELECT Nombre_pru,Rango_refe,Unidad_med FROM Prue_qui INTO CURSOR Rangos
+	CASE va_rannitro=.T.
+		SELECT Nombre_pru,Rango_refe,Unidad_med FROM Prue_qui INTO CURSOR Rangos
+	CASE va_ranurea=.T.
+		SELECT Nombre_pru,Rango_refe,Unidad_med FROM Prue_qui INTO CURSOR Rangos
+	CASE va_rangot=.T.
+		SELECT Nombre_pru,Rango_refe,Unidad_med FROM Prue_qui INTO CURSOR Rangos
+	CASE va_rangpt=.T.
+		SELECT Nombre_pru,Rango_refe,Unidad_med FROM Prue_qui INTO CURSOR Rangos
+	CASE va_ranbilto=.T.
+		SELECT Nombre_pru,Rango_refe,Unidad_med FROM Prue_qui INTO CURSOR Rangos
+	CASE va_ranbildi=.T.
+		SELECT Nombre_pru,Rango_refe,Unidad_med FROM Prue_qui INTO CURSOR Rangos
+	CASE va_ranbilin=.T.
+		SELECT Nombre_pru,Rango_refe,Unidad_med FROM Prue_qui INTO CURSOR Rangos
+	CASE va_ranprote=.T.
+		SELECT Nombre_pru,Rango_refe,Unidad_med FROM Prue_qui INTO CURSOR Rangos
+	CASE va_ranalbu=.T.
+		SELECT Nombre_pru,Rango_refe,Unidad_med FROM Prue_qui INTO CURSOR Rangos
+	CASE va_ranglob=.T.
+		SELECT Nombre_pru,Rango_refe,Unidad_med FROM Prue_qui INTO CURSOR Rangos
+	CASE va_ranrelag=.T.
+		SELECT Nombre_pru,Rango_refe,Unidad_med FROM Prue_qui INTO CURSOR Rangos
+	CASE va_ranlipa=.T.
+		SELECT Nombre_pru,Rango_refe,Unidad_med FROM Prue_qui INTO CURSOR Rangos
+	CASE va_ransodio=.T.
+		SELECT Nombre_pru,Rango_refe,Unidad_med FROM Prue_qui INTO CURSOR Rangos
+	CASE va_ranpota=.T.
+		SELECT Nombre_pru,Rango_refe,Unidad_med FROM Prue_qui INTO CURSOR Rangos
+	CASE va_rancloro=.T.
+		SELECT Nombre_pru,Rango_refe,Unidad_med FROM Prue_qui INTO CURSOR Rangos
+	CASE va_rancalc=.T.
+		SELECT Nombre_pru,Rango_refe,Unidad_med FROM Prue_qui INTO CURSOR Rangos
+	CASE va_ranfosf=.T.
+		SELECT Nombre_pru,Rango_refe,Unidad_med FROM Prue_qui INTO CURSOR Rangos
+	CASE va_ranmagn=.T.
+		SELECT Nombre_pru,Rango_refe,Unidad_med FROM Prue_qui INTO CURSOR Rangos
+	CASE va_ranamil=.T.
+		SELECT Nombre_pru,Rango_refe,Unidad_med FROM Prue_qui INTO CURSOR Rangos
+	CASE va_rancoles=.T.
+		SELECT Nombre_pru,Rango_refe,Unidad_med FROM Prue_qui INTO CURSOR Rangos
+	CASE va_ranhdl=.T.
+		SELECT Nombre_pru,Rango_refe,Unidad_med FROM Prue_qui INTO CURSOR Rangos
+	CASE va_ranldl=.T.
+		SELECT Nombre_pru,Rango_refe,Unidad_med FROM Prue_qui INTO CURSOR Rangos
+	CASE va_ranfosal=.T.
+		SELECT Nombre_pru,Rango_refe,Unidad_med FROM Prue_qui INTO CURSOR Rangos
+	CASE va_ranfosac=.T.
+		SELECT Nombre_pru,Rango_refe,Unidad_med FROM Prue_qui INTO CURSOR Rangos
+	CASE va_randesh=.T.
+		SELECT Nombre_pru,Rango_refe,Unidad_med FROM Prue_qui INTO CURSOR Rangos
+	CASE va_ranglupp=.T.
+		SELECT Nombre_pru,Rango_refe,Unidad_med FROM Prue_qui INTO CURSOR Rangos
+	CASE va_rangluta=.T.
+		SELECT Nombre_pru,Rango_refe,Unidad_med FROM Prue_qui INTO CURSOR Rangos
+ENDCASE
+
+*=== undefined :: Init
+PUBLIC va_rangluco,va_rantrigl,va_ranacuri,va_rancreat,;
+va_rannitro,va_ranurea,va_rangot,va_rangpt,va_ranbilto,;
+va_ranbildi,va_ranbilin,va_ranprote,va_ranalbu,va_ranglob,;
+va_ranrelag,va_ranlipa,va_ransodio,va_ranpota,va_rancloro,;
+va_rancalc,va_ranfosf,va_ranmagn,va_ranamil,va_rancoles,va_ranhdl,;
+va_ranldl,va_ranfosal,va_ranfosac,va_randesh,va_ranglupp,va_rangluta
+
+*=== undefined :: DblClick
+DO CASE 
+	
+	CASE va_rangluco=.T.
+	a=VAL(Thisformset.Rangos.Detalle_ran.Value)
+	*select codigo_pru from Prue_qui where codigo_pru=(Thisformset.Rangos.Detalle_ran.Value) INTO CURSOR Codigo
+	select codigo_pru from Prue_qui where codigo_pru=a INTO CURSOR Codigo
+	*IF ALLTRIM(Thisformset.Rangos.Detalle_ran.Value)="8000" THEN 
+	IF Codigo.Codigo_pru=a THEN 
+		*REPLACE Quimica.rango_gluco WITH Prue_qui.rango_refe FOR ALLTRIM(Thisformset.Rangos.Detalle_ran.Value)="8000"
+		REPLACE Quimica.rango_gluco WITH Prue_qui.rango_refe 
+		*REPLACE Quimica.m_rangluco WITH Prue_qui.unidad_med FOR ALLTRIM(Thisformset.Rangos.Detalle_ran.Value)="8000"
+		REPLACE Quimica.m_rangluco WITH Prue_qui.unidad_med
+	ENDIF
+	Thisformset.Rangos.Visible= .F.
+	va_rangluco=.F.
+	a=0 
+	ThisFormset.Quimica.txtGlucosa.SetFocus 
+	
+	CASE va_rantrigl=.T.
+	a=VAL(Thisformset.Rangos.Detalle_ran.Value)
+	select codigo_pru from Prue_qui where codigo_pru=a INTO CURSOR Codigo
+	IF Codigo.Codigo_pru=a THEN
+		REPLACE Quimica.rango_trigl WITH Prue_qui.rango_refe 
+		REPLACE Quimica.m_rantrigl WITH Prue_qui.unidad_med 
+	ENDIF
+	Thisformset.Rangos.Visible= .F.
+	va_rantrigl=.F.
+	a=0 
+	ThisFormset.Quimica.txtTrigliceridos.SetFocus 
+	
+	CASE va_ranacuri=.T.
+	a=VAL(Thisformset.Rangos.Detalle_ran.Value)
+	select codigo_pru from Prue_qui where codigo_pru=a INTO CURSOR Codigo
+	IF Codigo.Codigo_pru=a THEN
+		REPLACE Quimica.rango_acuri WITH Prue_qui.rango_refe
+		REPLACE Quimica.m_ranacuri WITH Prue_qui.unidad_med
+	ENDIF
+	Thisformset.Rangos.Visible= .F.
+	va_ranacuri=.F.
+	a=0
+	ThisFormset.Quimica.txtAcido_urico.SetFocus 
+	
+	CASE va_rancreat=.T.
+	a=VAL(Thisformset.Rangos.Detalle_ran.Value)
+	select codigo_pru from Prue_qui where codigo_pru=a INTO CURSOR Codigo
+	IF Codigo.Codigo_pru=a THEN
+		REPLACE Quimica.rango_creat WITH Prue_qui.rango_refe
+		REPLACE Quimica.m_rancreat WITH Prue_qui.unidad_med
+	ENDIF
+	Thisformset.Rangos.Visible= .F.
+	va_rancreat=.F. 
+	a=0
+	ThisFormset.Quimica.txtCreatinina.SetFocus 
+	
+	CASE va_rannitro=.T.
+	a=VAL(Thisformset.Rangos.Detalle_ran.Value)
+	select codigo_pru from Prue_qui where codigo_pru=a INTO CURSOR Codigo
+	IF Codigo.Codigo_pru=a THEN
+		REPLACE Quimica.rango_nitro WITH Prue_qui.rango_refe
+		REPLACE Quimica.m_rannitro WITH Prue_qui.unidad_med
+	ENDIF
+	Thisformset.Rangos.Visible= .F.
+	va_rannitro=.F. 
+	a=0
+	ThisFormset.Quimica.txtNitrogeno_ure.SetFocus 
+	
+	CASE va_ranurea=.T.
+	a=VAL(Thisformset.Rangos.Detalle_ran.Value)
+	select codigo_pru from Prue_qui where codigo_pru=a INTO CURSOR Codigo
+	IF Codigo.Codigo_pru=a THEN
+		REPLACE Quimica.rango_urea WITH Prue_qui.rango_refe
+		REPLACE Quimica.m_ranurea WITH Prue_qui.unidad_med
+	ENDIF
+	Thisformset.Rangos.Visible= .F.
+	va_ranurea=.F. 
+	a=0
+	ThisFormset.Quimica.txtUrea.SetFocus 
+	
+	CASE va_rangot=.T.
+	a=VAL(Thisformset.Rangos.Detalle_ran.Value)
+	select codigo_pru from Prue_qui where codigo_pru=a INTO CURSOR Codigo
+	IF Codigo.Codigo_pru=a THEN
+		REPLACE Quimica.rango_got WITH Prue_qui.rango_refe
+		REPLACE Quimica.m_rangot WITH Prue_qui.unidad_med
+	ENDIF
+	Thisformset.Rangos.Visible= .F.
+	va_rangot=.F. 
+	a=0
+	ThisFormset.Quimica.txtGot.SetFocus 
+	
+	CASE va_rangpt=.T.
+	a=VAL(Thisformset.Rangos.Detalle_ran.Value)
+	select codigo_pru from Prue_qui where codigo_pru=a INTO CURSOR Codigo
+	IF Codigo.Codigo_pru=a THEN
+		REPLACE Quimica.rango_gpt WITH Prue_qui.rango_refe
+		REPLACE Quimica.m_rangpt WITH Prue_qui.unidad_med
+	ENDIF
+	Thisformset.Rangos.Visible= .F.
+	va_rangpt=.F. 
+	a=0
+	ThisFormset.Quimica.txtGpt.SetFocus 
+
+	CASE va_ranbilto=.T.
+	a=VAL(Thisformset.Rangos.Detalle_ran.Value)
+	select codigo_pru from Prue_qui where codigo_pru=a INTO CURSOR Codigo
+	IF Codigo.Codigo_pru=a THEN
+		REPLACE Quimica.rango_bilto WITH Prue_qui.rango_refe
+		REPLACE Quimica.m_ranbilto WITH Prue_qui.unidad_med
+	ENDIF
+	Thisformset.Rangos.Visible= .F.
+	va_ranbilto=.F. 
+	a=0
+	ThisFormset.Quimica.txtBilirrubina_tota.SetFocus 
+
+	CASE va_ranbildi=.T.
+	a=VAL(Thisformset.Rangos.Detalle_ran.Value)
+	select codigo_pru from Prue_qui where codigo_pru=a INTO CURSOR Codigo
+	IF Codigo.Codigo_pru=a THEN
+		REPLACE Quimica.rango_bildi WITH Prue_qui.rango_refe
+		REPLACE Quimica.m_ranbildi WITH Prue_qui.unidad_med
+	ENDIF
+	Thisformset.Rangos.Visible= .F.
+	va_ranbildi=.F. 
+	a=0
+	ThisFormset.Quimica.txtBilirrubina_dire.SetFocus 
+
+	CASE va_ranbilin=.T.
+	a=VAL(Thisformset.Rangos.Detalle_ran.Value)
+	select codigo_pru from Prue_qui where codigo_pru=a INTO CURSOR Codigo
+	IF Codigo.Codigo_pru=a THEN
+		REPLACE Quimica.rango_bilin WITH Prue_qui.rango_refe
+		REPLACE Quimica.m_ranbilin WITH Prue_qui.unidad_med
+	ENDIF
+	Thisformset.Rangos.Visible= .F.
+	va_ranbilin=.F. 
+	a=0
+	ThisFormset.Quimica.txtBilirrubina_indi.SetFocus 
+
+	CASE va_ranprote=.T.
+	a=VAL(Thisformset.Rangos.Detalle_ran.Value)
+	select codigo_pru from Prue_qui where codigo_pru=a INTO CURSOR Codigo
+	IF Codigo.Codigo_pru=a THEN
+		REPLACE Quimica.rango_prote WITH Prue_qui.rango_refe
+		REPLACE Quimica.m_ranprote WITH Prue_qui.unidad_med
+	ENDIF
+	Thisformset.Rangos.Visible= .F.
+	va_ranprote=.F. 
+	a=0
+	ThisFormset.Quimica.txtProteinas_tot.SetFocus 
+
+	CASE va_ranalbu=.T.
+	a=VAL(Thisformset.Rangos.Detalle_ran.Value)
+	select codigo_pru from Prue_qui where codigo_pru=a INTO CURSOR Codigo
+	IF Codigo.Codigo_pru=a THEN
+		REPLACE Quimica.rango_albu WITH Prue_qui.rango_refe
+		REPLACE Quimica.m_ranalbu WITH Prue_qui.unidad_med
+	ENDIF
+	Thisformset.Rangos.Visible= .F.
+	va_ranalbu=.F. 
+	a=0
+	ThisFormset.Quimica.txtAlbumina.SetFocus 
+
+	CASE va_ranglob=.T.
+	a=VAL(Thisformset.Rangos.Detalle_ran.Value)
+	select codigo_pru from Prue_qui where codigo_pru=a INTO CURSOR Codigo
+	IF Codigo.Codigo_pru=a THEN
+		REPLACE Quimica.rango_glob WITH Prue_qui.rango_refe
+		REPLACE Quimica.m_ranglob WITH Prue_qui.unidad_med
+	ENDIF
+	Thisformset.Rangos.Visible= .F.
+	va_ranglob=.F. 
+	a=0
+	ThisFormset.Quimica.txtGlobulina.SetFocus 
+
+	CASE va_ranrelag=.T.
+	a=VAL(Thisformset.Rangos.Detalle_ran.Value)
+	select codigo_pru from Prue_qui where codigo_pru=a INTO CURSOR Codigo
+	IF Codigo.Codigo_pru=a THEN
+		REPLACE Quimica.rango_relag WITH Prue_qui.rango_refe
+		REPLACE Quimica.m_ranrelag WITH Prue_qui.unidad_med
+	ENDIF
+	Thisformset.Rangos.Visible= .F.
+	va_ranrelag=.F. 
+	a=0
+	ThisFormset.Quimica.txtRelacion_ag.SetFocus 
+
+	CASE va_ranlipa=.T.
+	a=VAL(Thisformset.Rangos.Detalle_ran.Value)
+	select codigo_pru from Prue_qui where codigo_pru=a INTO CURSOR Codigo
+	IF Codigo.Codigo_pru=a THEN
+		REPLACE Quimica.rango_lipa WITH Prue_qui.rango_refe
+		REPLACE Quimica.m_ranlipa WITH Prue_qui.unidad_med
+	ENDIF
+	Thisformset.Rangos.Visible= .F.
+	va_ranlipa=.F. 
+	a=0
+	ThisFormset.Quimica.txtLipasa.SetFocus 
+
+	CASE va_ransodio=.T.
+	a=VAL(Thisformset.Rangos.Detalle_ran.Value)
+	select codigo_pru from Prue_qui where codigo_pru=a INTO CURSOR Codigo
+	IF Codigo.Codigo_pru=a THEN
+		REPLACE Quimica.rango_sodio WITH Prue_qui.rango_refe
+		REPLACE Quimica.m_ransodio WITH Prue_qui.unidad_med
+	ENDIF
+	Thisformset.Rangos.Visible= .F.
+	va_ransodio=.F. 
+	a=0
+	ThisFormset.Quimica.txtSodio.SetFocus 
+
+	CASE va_ranpota=.T.
+	a=VAL(Thisformset.Rangos.Detalle_ran.Value)
+	select codigo_pru from Prue_qui where codigo_pru=a INTO CURSOR Codigo
+	IF Codigo.Codigo_pru=a THEN
+		REPLACE Quimica.rango_pota WITH Prue_qui.rango_refe
+		REPLACE Quimica.m_ranpota WITH Prue_qui.unidad_med
+	ENDIF
+	Thisformset.Rangos.Visible= .F.
+	va_ranpota=.F. 
+	a=0
+	ThisFormset.Quimica.txtPotasio.SetFocus 
+
+	CASE va_rancloro=.T.
+	a=VAL(Thisformset.Rangos.Detalle_ran.Value)
+	select codigo_pru from Prue_qui where codigo_pru=a INTO CURSOR Codigo
+	IF Codigo.Codigo_pru=a THEN
+		REPLACE Quimica.rango_cloro WITH Prue_qui.rango_refe
+		REPLACE Quimica.m_rancloro WITH Prue_qui.unidad_med
+	ENDIF
+	Thisformset.Rangos.Visible= .F.
+	va_rancloro=.F. 
+	a=0
+	ThisFormset.Quimica.txtCloro.SetFocus 
+
+	CASE va_rancalc=.T.
+	a=VAL(Thisformset.Rangos.Detalle_ran.Value)
+	select codigo_pru from Prue_qui where codigo_pru=a INTO CURSOR Codigo
+	IF Codigo.Codigo_pru=a THEN
+		REPLACE Quimica.rango_calc WITH Prue_qui.rango_refe
+		REPLACE Quimica.m_rancalc WITH Prue_qui.unidad_med
+	ENDIF
+	Thisformset.Rangos.Visible= .F.
+	va_rancalc=.F. 
+	a=0
+	ThisFormset.Quimica.txtCalcio.SetFocus 
+
+	CASE va_ranfosf=.T.
+	a=VAL(Thisformset.Rangos.Detalle_ran.Value)
+	select codigo_pru from Prue_qui where codigo_pru=a INTO CURSOR Codigo
+	IF Codigo.Codigo_pru=a THEN
+		REPLACE Quimica.rango_fosf WITH Prue_qui.rango_refe
+		REPLACE Quimica.m_ranfosf WITH Prue_qui.unidad_med
+	ENDIF
+	Thisformset.Rangos.Visible= .F.
+	va_ranfosf=.F. 
+	a=0
+	ThisFormset.Quimica.txtFosforo.SetFocus 
+
+	CASE va_ranmagn=.T.
+	a=VAL(Thisformset.Rangos.Detalle_ran.Value)
+	select codigo_pru from Prue_qui where codigo_pru=a INTO CURSOR Codigo
+	IF Codigo.Codigo_pru=a THEN
+		REPLACE Quimica.rango_magn WITH Prue_qui.rango_refe
+		REPLACE Quimica.m_ranmagn WITH Prue_qui.unidad_med
+	ENDIF
+	Thisformset.Rangos.Visible= .F.
+	va_ranmagn=.F. 
+	a=0
+	ThisFormset.Quimica.txtMagnesio.SetFocus 
+
+	CASE va_ranamil=.T.
+	a=VAL(Thisformset.Rangos.Detalle_ran.Value)
+	select codigo_pru from Prue_qui where codigo_pru=a INTO CURSOR Codigo
+	IF Codigo.Codigo_pru=a THEN
+		REPLACE Quimica.rango_amil WITH Prue_qui.rango_refe
+		REPLACE Quimica.m_ranamil WITH Prue_qui.unidad_med
+	ENDIF
+	Thisformset.Rangos.Visible= .F.
+	va_ranamil=.F. 
+	a=0
+	ThisFormset.Quimica.txtAmilasa.SetFocus 
+
+	CASE va_rancoles=.T.
+	a=VAL(Thisformset.Rangos.Detalle_ran.Value)
+	select codigo_pru from Prue_qui where codigo_pru=a INTO CURSOR Codigo
+	IF Codigo.Codigo_pru=a THEN
+		REPLACE Quimica.rango_coles WITH Prue_qui.rango_refe
+		REPLACE Quimica.m_rancoles WITH Prue_qui.unidad_med
+	ENDIF
+	Thisformset.Rangos.Visible= .F.
+	va_rancoles=.F. 
+	a=0
+	ThisFormset.Quimica.txtColesterol.SetFocus 
+
+	CASE va_ranhdl=.T.
+	a=VAL(Thisformset.Rangos.Detalle_ran.Value)
+	select codigo_pru from Prue_qui where codigo_pru=a INTO CURSOR Codigo
+	IF Codigo.Codigo_pru=a THEN
+		REPLACE Quimica.rango_hdl WITH Prue_qui.rango_refe
+		REPLACE Quimica.m_ranhdl WITH Prue_qui.unidad_med
+	ENDIF
+	Thisformset.Rangos.Visible= .F.
+	va_ranhdl=.F. 
+	a=0
+	ThisFormset.Quimica.txtHdl.SetFocus 
+
+	CASE va_ranldl=.T.
+	a=VAL(Thisformset.Rangos.Detalle_ran.Value)
+	select codigo_pru from Prue_qui where codigo_pru=a INTO CURSOR Codigo
+	IF Codigo.Codigo_pru=a THEN
+		REPLACE Quimica.rango_ldl WITH Prue_qui.rango_refe
+		REPLACE Quimica.m_ranldl WITH Prue_qui.unidad_med
+	ENDIF
+	Thisformset.Rangos.Visible= .F.
+	va_ranldl=.F. 
+	a=0
+	ThisFormset.Quimica.txtLdl.SetFocus 
+
+	CASE va_ranfosal=.T.
+	a=VAL(Thisformset.Rangos.Detalle_ran.Value)
+	select codigo_pru from Prue_qui where codigo_pru=a INTO CURSOR Codigo
+	IF Codigo.Codigo_pru=a THEN
+		REPLACE Quimica.rango_fosal WITH Prue_qui.rango_refe
+		REPLACE Quimica.m_ranfosal WITH Prue_qui.unidad_med
+	ENDIF
+	Thisformset.Rangos.Visible= .F.
+	va_ranfosal=.F. 
+	a=0
+	ThisFormset.Quimica.txtFosfatasa_alca.SetFocus 
+
+	CASE va_ranfosac=.T.
+	a=VAL(Thisformset.Rangos.Detalle_ran.Value)
+	select codigo_pru from Prue_qui where codigo_pru=a INTO CURSOR Codigo
+	IF Codigo.Codigo_pru=a THEN
+		REPLACE Quimica.rango_fosac WITH Prue_qui.rango_refe
+		REPLACE Quimica.m_ranfosac WITH Prue_qui.unidad_med
+	ENDIF
+	Thisformset.Rangos.Visible= .F.
+	va_ranfosac=.F. 
+	a=0
+	ThisFormset.Quimica.txtFosfatasa_aci.SetFocus 
+
+	CASE va_randesh=.T.
+	a=VAL(Thisformset.Rangos.Detalle_ran.Value)
+	select codigo_pru from Prue_qui where codigo_pru=a INTO CURSOR Codigo
+	IF Codigo.Codigo_pru=a THEN
+		REPLACE Quimica.rango_desh WITH Prue_qui.rango_refe
+		REPLACE Quimica.m_randesh WITH Prue_qui.unidad_med
+	ENDIF
+	Thisformset.Rangos.Visible= .F.
+	va_randesh=.F. 
+	a=0
+	ThisFormset.Quimica.txtDeshidrogena.SetFocus 
+
+	CASE va_ranglupp=.T.
+	a=VAL(Thisformset.Rangos.Detalle_ran.Value)
+	select codigo_pru from Prue_qui where codigo_pru=a INTO CURSOR Codigo
+	IF Codigo.Codigo_pru=a THEN
+		REPLACE Quimica.rango_glupp WITH Prue_qui.rango_refe
+		REPLACE Quimica.m_ranglupp WITH Prue_qui.unidad_med
+	ENDIF
+	Thisformset.Rangos.Visible= .F.
+	va_ranglupp=.F. 
+	a=0
+	ThisFormset.Quimica.txtGlucosa_pp.SetFocus 
+
+	CASE va_rangluta=.T.
+	a=VAL(Thisformset.Rangos.Detalle_ran.Value)
+	select codigo_pru from Prue_qui where codigo_pru=a INTO CURSOR Codigo
+	IF Codigo.Codigo_pru=a THEN
+		REPLACE Quimica.rango_gluta WITH Prue_qui.rango_refe
+		REPLACE Quimica.m_rangluta WITH Prue_qui.unidad_med
+	ENDIF
+	Thisformset.Rangos.Visible= .F.
+	va_rangluta=.F. 
+	a=0
+	ThisFormset.Quimica.txtGlucosa_tami.SetFocus 
+
+ENDCASE

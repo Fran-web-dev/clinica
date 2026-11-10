@@ -1,0 +1,12 @@
+Formulario: Formularios/impheces.scx  registros=12  metodos=3
+
+*=== undefined :: Click
+REPORT FORM "C:\ApliOcon\Reportes\Hecesok.Frx" for Heces_enca.Cod_heces=ThisForm.Cod_Heces.value PREVIEW
+MESSAGEBOX(ThisForm.Cod_Heces.value)
+
+*=== undefined :: Click
+REPORT FORM "C:\ApliOcon\Reportes\Hecesok.Frx";
+FOR Heces_enca.Cod_heces=STR(ThisForm.Cod_Heces.value) TO PRINTER PROMPT NOCONSOLE
+
+*=== undefined :: Click
+Thisform.Release

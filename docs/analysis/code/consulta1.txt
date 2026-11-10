@@ -1,0 +1,189 @@
+Formulario: Formularios/consulta1.scx  registros=15  metodos=6
+
+*=== undefined :: Init
+LPARAMETERS Consultar
+PUBLIC Buscar,B
+Buscar=Consultar
+B=""
+ThisForm.Apellido.LostFocus
+DO CASE 
+	CASE Buscar="ExámenesH"
+        ThisForm.Apellido.Value=""
+    CASE Buscar="ExámenesQ"
+        ThisForm.Apellido.Value=""
+   	CASE Buscar="ExámenesHEM"
+        ThisForm.Apellido.Value=""
+    CASE Buscar="ExámenesO"
+        ThisForm.Apellido.Value=""
+    CASE Buscar="ExámenesD"
+        ThisForm.Apellido.Value=""
+    CASE Buscar="ExámenesP"
+        ThisForm.Apellido.Value=""
+ENDCASE
+
+*=== undefined :: Activate
+DO CASE
+	CASE Buscar="ExámenesH"
+		SELECT PACIENTE
+		SEEK vconsulta
+		THISFORM.Refresh
+		ThisForm.Label2.Caption="# Paciente"
+		ThisForm.Label2.Autosize= .T.
+		ThisForm.Label3.Caption="Apellidos"
+		ThisForm.Label4.Caption="Nombres"
+		ThisForm.Label5.Caption="Direccion"
+		ThisForm.Label7.Caption="Edad"
+		ThisForm.Label8.Caption="Sexo"
+		ThisForm.Label9.Caption="Telefono"
+	CASE Buscar="ExámenesQ"
+		SELECT PACIENTE
+		SEEK vconsulta
+		THISFORM.Refresh
+		ThisForm.Label2.Caption="# Paciente"
+		ThisForm.Label3.Caption="Apellidos"
+		ThisForm.Label4.Caption="Nombres"
+		ThisForm.Label5.Caption="Direccion"
+		ThisForm.Label7.Caption="Edad"
+		ThisForm.Label8.Caption="Sexo"
+		ThisForm.Label9.Caption="Telefono"
+	CASE Buscar="ExámenesHEM"
+		SELECT PACIENTE
+		SEEK vconsulta
+		THISFORM.Refresh
+		ThisForm.Label2.Caption="# Paciente"
+		ThisForm.Label3.Caption="Apellidos"
+		ThisForm.Label4.Caption="Nombres"
+		ThisForm.Label5.Caption="Direccion"
+		ThisForm.Label7.Caption="Edad"
+		ThisForm.Label8.Caption="Sexo"
+		ThisForm.Label9.Caption="Telefono"
+	CASE Buscar="ExámenesP"
+		SELECT PACIENTE
+		SEEK vconsulta
+		THISFORM.Refresh
+		ThisForm.Label2.Caption="# Paciente"
+		ThisForm.Label3.Caption="Apellidos"
+		ThisForm.Label4.Caption="Nombres"
+		ThisForm.Label5.Caption="Direccion"
+		ThisForm.Label7.Caption="Edad"
+		ThisForm.Label8.Caption="Sexo"
+		ThisForm.Label9.Caption="Telefono"
+	CASE Buscar="ExámenesO"
+		SELECT PACIENTE
+		SEEK vconsulta
+		THISFORM.Refresh
+		ThisForm.Label2.Caption="# Paciente"
+		ThisForm.Label3.Caption="Apellidos"
+		ThisForm.Label4.Caption="Nombres"
+		ThisForm.Label5.Caption="Direccion"
+		ThisForm.Label7.Caption="Edad"
+		ThisForm.Label8.Caption="Sexo"
+		ThisForm.Label9.Caption="Telefono"
+	CASE Buscar="ExámenesD"
+		SELECT PACIENTE
+		SEEK vconsulta
+		THISFORM.Refresh
+		ThisForm.Label2.Caption="# Paciente"
+		ThisForm.Label3.Caption="Apellidos"
+		ThisForm.Label4.Caption="Nombres"
+		ThisForm.Label5.Caption="Direccion"
+		ThisForm.Label7.Caption="Edad"
+		ThisForm.Label8.Caption="Sexo"
+		ThisForm.Label9.Caption="Telefono"
+ENDCASE
+
+*=== undefined :: DblClick
+DO CASE
+	CASE Buscar="ExámenesH"
+		vconsulta=BUSQUEDA.Apellidos
+		_SCREEN.ActiveForm.Name="Heces"
+		*Thisform.txtCod_paciente.value=BUSQUEDA.Cod_paciente
+		*Thisform.txtApellidos.value=BUSQUEDA.Apellidos
+		*Thisform.txtNombres.value=BUSQUEDA.Nombres
+		*Thisform.txtDireccion.value=BUSQUEDA.Direccion
+		*Thisform.txtEdad.value=BUSQUEDA.Edad
+		*Thisform.cboSexo.value=BUSQUEDA.Sexo
+		*Thisform.txtTelefono.value=BUSQUEDA.Telefono
+		*Thisform.txtCodigo_medico.value=BUSQUEDA.Codigo_medico
+		THISFORM.Refresh
+	CASE Buscar="ExámenesQ"
+		vconsulta=BUSQUEDA.Apellidos
+		THISFORM.Refresh
+	CASE Buscar="ExámenesHEM"
+		vconsulta=BUSQUEDA.Apellidos
+		THISFORM.Refresh
+	CASE Buscar="ExámenesO"
+		vconsulta=BUSQUEDA.Apellidos
+		THISFORM.Refresh
+	CASE Buscar="ExámenesD"
+		vconsulta=BUSQUEDA.Apellidos
+		THISFORM.Refresh
+	CASE Buscar="ExámenesP"
+		IF BUSQUEDA.Apellidos=B THEN 
+			vconsulta=BUSQUEDA.Apellidos
+		    THISFORM.Refresh	
+		ENDIF
+		
+ENDCASE
+THISFORM.Refresh
+THISFORM.Release
+
+*=== undefined :: GotFocus
+DO CASE
+	CASE BUSCAR="ExámenesH"
+		This.Value=[]
+	CASE BUSCAR="ExámenesQ"
+		This.Value=[]
+	CASE BUSCAR="ExámenesHEM"
+		This.Value=[]
+	CASE BUSCAR="ExámenesO"
+		This.Value=[]
+	CASE BUSCAR="ExámenesD"
+		This.Value=[]
+	CASE BUSCAR="ExámenesP"
+		This.Value=[]
+ENDCASE
+
+*=== undefined :: Valid
+*IF EMPTY(This.Value)
+*	MESSAGEBOX("No ha digitado nada")
+*	RETURN 0
+*	Thisform.Refresh
+*ENDIF
+
+*=== undefined :: LostFocus
+PUBLIC B
+B=(ALLTRIM(This.VALUE))
+DO CASE
+	CASE Buscar="ExámenesH"
+*		SELECT Cod_paciente,Apellidos,Nombres FROM PACIENTE WHERE PACIENTE.Apellidos=B INTO CURSOR BUSQUEDA
+		SELECT Cod_paciente,Apellidos,Nombres,Direccion,Edad,Sexo,Telefono,Codigo_medico FROM PACIENTE WHERE PACIENTE.Apellidos=B INTO CURSOR BUSQUEDA
+		THISFORM.Refresh
+	CASE Buscar="ExámenesQ"
+*		SELECT Cod_paciente,Apellidos,Nombres FROM PACIENTE WHERE PACIENTE.Apellidos=B INTO CURSOR BUSQUEDA
+		SELECT Cod_paciente,Apellidos,Nombres,Direccion,Edad,Sexo,Telefono,Codigo_medico FROM PACIENTE WHERE PACIENTE.Apellidos=B INTO CURSOR BUSQUEDA
+		THISFORM.Refresh
+	CASE Buscar="ExámenesHEM"
+*		SELECT Cod_paciente,Apellidos,Nombres FROM PACIENTE WHERE PACIENTE.Apellidos=B INTO CURSOR BUSQUEDA
+		SELECT Cod_paciente,Apellidos,Nombres,Direccion,Edad,Sexo,Telefono,Codigo_medico FROM PACIENTE WHERE PACIENTE.Apellidos=B INTO CURSOR BUSQUEDA
+		THISFORM.Refresh
+	CASE Buscar="ExámenesO"
+*		SELECT Cod_paciente,Apellidos,Nombres FROM PACIENTE WHERE PACIENTE.Apellidos=B INTO CURSOR BUSQUEDA
+		SELECT Cod_paciente,Apellidos,Nombres,Direccion,Edad,Sexo,Telefono,Codigo_medico FROM PACIENTE WHERE PACIENTE.Apellidos=B INTO CURSOR BUSQUEDA
+		THISFORM.Refresh
+	CASE Buscar="ExámenesD"
+*		SELECT Cod_paciente,Apellidos,Nombres FROM PACIENTE WHERE PACIENTE.Apellidos=B INTO CURSOR BUSQUEDA
+		SELECT Cod_paciente,Apellidos,Nombres,Direccion,Edad,Sexo,Telefono,Codigo_medico FROM PACIENTE WHERE PACIENTE.Apellidos=B INTO CURSOR BUSQUEDA
+		THISFORM.Refresh
+	CASE Buscar="ExámenesP"
+*		SELECT Cod_paciente,Apellidos,Nombres FROM PACIENTE WHERE PACIENTE.Apellidos=B INTO CURSOR BUSQUEDA
+		SELECT Cod_paciente,ALLTRIM(Apellidos),ALLTRIM(Nombres),ALLTRIM(Direccion),Edad,ALLTRIM(Sexo),ALLTRIM(Telefono),Codigo_medico FROM PACIENTE WHERE PACIENTE.Apellidos=B ORDER BY Cod_Paciente INTO CURSOR BUSQUEDA 
+		THISFORM.Refresh
+ENDCASE
+ThisForm.List1.ColumnCount=8
+*ThisForm.List1.ColumnWidths="100,200,200,75,50,75,75,15"
+ThisForm.List1.ColumnWidths="50,150,150,100,25,65,50,50"
+ThisForm.List1.ColumnLines=.T.
+ThisForm.List1.RowSourceType=2
+ThisForm.List1.RowSource="BUSQUEDA"
+THISFORM.Refresh

@@ -1,0 +1,459 @@
+Formulario: Formularios/datos_pa.scx  registros=65  metodos=38
+
+*=== undefined :: botones
+LPARAMETERS Botones
+ThisFormset.datos_pa.txtCod_paciente.Enabled  =Botones
+ThisFormset.datos_pa.txtNombres.Enabled       =Botones
+ThisFormset.datos_pa.txtApellidos.Enabled     =Botones
+ThisFormset.datos_pa.cboSexo.Enabled          =Botones
+ThisFormset.datos_pa.edtDireccion.Enabled     =Botones
+ThisFormset.datos_pa.txtTelefono.Enabled      =Botones
+ThisFormset.datos_pa.txtCodigo_medico.Enabled =Botones
+ThisFormset.datos_pa.txtApellidos2.Enabled    =Botones
+ThisFormset.datos_pa.txtFecha_naci.Enabled    =Botones
+ThisFormset.datos_pa.txtEdad.Enabled          =Botones
+ThisFormset.datos_pa.txtMeses.Enabled         =Botones
+ThisFormset.datos_pa.Guardar.Enabled          =Botones
+ThisFormset.datos_pa.Cancelar.Enabled         =Botones
+ThisFormset.datos_pa.Calendario.Enabled       =Botones
+ThisFormset.datos_pa.Consulta.Enabled         =!Botones
+ThisFormset.datos_pa.Adicion.Enabled          =!Botones
+ThisFormset.datos_pa.Modificar.Enabled        =!Botones
+ThisFormset.datos_pa.Salir.Enabled            =!Botones
+
+*=== undefined :: Init
+PUBLIC Buscar
+Buscar=""
+
+*=== undefined :: Activate
+SELECT Paciente
+*SELECT Medico
+THISFORM.Refresh
+
+*=== undefined :: Init
+SET DATE BRITISH
+THISFORMSET.Botones(.F.)
+PUBLIC HORA,ConsultaMed,B,vconsultamed,vconsulta,PasoPa,Ing1,A
+*HORA=DATETIME()
+Ing1=DATE()
+PasoPa=0
+ConsultaMed=.F.
+*vconsultamed=""
+vconsulta=""
+A=""
+ThisFormset.datos_pa.txtFecha.Enabled= .F.
+*ThisFormset.datos_pa.txtEdad.Enabled= .F. 
+*ThisFormset.datos_pa.txtMeses.Enabled= .F.
+THISFORM.Refresh
+
+*=== undefined :: Click
+#DEFINE c_calcaption_loc "Calendario"
+oCalForm=CREATEOBJECT('Form')
+*oCalForm.newobject("oleCalendar","_oleCalendar",HOME()+"FFC\_datetime.vcx")
+oCalForm.newobject("oleCalendar","_oleCalendar","C:\Apliocon\Clases\_datetime.vcx")
+WITH oCalForm.oleCalendar
+.date_column="Paciente.Fecha_naci"
+.RefreshDisplay()
+.Backcolor=Thisform.BackColor 
+.Visible=.T.
+ENDWITH
+WITH oCalForm
+.Autocenter=.T.
+.BorderStyle=2
+.Maxbutton=.F.
+.Height=oCalForm.oleCalendar.Height
+.Width=oCalForm.oleCalendar.Width
+.Caption=c_calcaption_loc
+ENDWITH
+oCalForm.Show(1)
+Thisform.Refresh
+
+*=== undefined :: LostFocus
+dFecNac=(ThisForm.txtFecha_naci.Value)
+nEdad=((DATE()-dFecNac)/365)
+nMesesT=nEdad*12
+ThisFormset.datos_pa.txtEdad.Value=STR(nEdad)
+ThisFormset.datos_pa.txtMeses.Value=STR(nMesesT)
+
+*=== undefined :: Valid
+Thisform.Refresh
+
+*=== undefined :: Valid
+DO CASE
+	CASE SEEK (This.Value,"Paciente1")
+		MESSAGEBOX("Codigo ya existe",0,"Error")
+		RETURN 0
+	CASE EMPTY(This.Value)
+		TABLEREVERT()
+		THISFORMSET.Botones(.F.)
+ENDCASE
+
+*=== undefined :: Valid
+DO CASE 
+	CASE EMPTY(This.Value)
+		MESSAGEBOX("Debe escribir los Nombres")
+		RETURN 0
+ENDCASE
+
+*=== undefined :: Valid
+*DO CASE 
+*	CASE SEEK(This.value,"Paciente1")
+*		FOUND()
+*		LOCATE FOR ALLTRIM(ThisForm.txtNombres.value)=ALLTRIM(Paciente.Nombres)
+*		DO WHILE FOUND()
+*			MESSAGEBOX("»» Apellidos ya existen"+(CHR(13))+"en la base de datos ««",0,"Búsqueda")
+*			EXIT
+*		ENDDO
+*		TABLEREVERT(.T.,"Paciente")
+*		ThisForm.txtNombres.Value=""
+*		This.Value=""
+*		ThisForm.txtNombres.SetFocus 
+*ENDCASE 
+DO CASE
+	CASE EMPTY(This.Value)
+		MESSAGEBOX("Debe escribir los Apellidos")
+		*TABLEREVERT(.T.,"Paciente1")
+		RETURN 0
+	*CASE SEEK(This.value,"Paciente1")
+	*	FOUND()
+	*	DO CASE 
+	*		A=(ThisForm.txtNombres.value)
+	*		CASE SEEK(A,"Paciente1")
+	*			FOUND()
+	*			MESSAGEBOX("»» Paciente ya existe"+(CHR(13))+"en la base de datos ««",0,"Búsqueda")
+	*			TABLEREVERT(.T.,"Paciente1")
+	*			ThisForm.txtNombres.Value=""
+	*			This.Value=""
+	*	ENDCASE
+ENDCASE
+
+*=== undefined :: LostFocus
+MENSAJE=MESSAGEBOX("Desea modificar el Registro",4+32+0,"Modificación")
+IF MENSAJE=6 THEN 
+	THISFORMSET.Botones(.T.)
+	This.Visible=.F.
+	PasoPa=0
+	ThisForm.txtCod_paciente.Enabled=.F.
+	ThisForm.txtApellidos2.Enabled= .F. 
+	THISFORM.Refresh
+	ThisForm.txtNombres.SetFocus
+ELSE
+	This.Visible=.F.
+	TABLEREVERT(.T.,"Paciente")
+ENDIF
+
+*=== undefined :: Valid
+THISFORM.Refresh
+
+*=== undefined :: Click
+THISFORMSET.Botones(.F.)
+TABLEUPDATE(1,.T.,"Paciente")
+THISFORM.Refresh
+
+*=== undefined :: LostFocus
+IF PasoPa=1 THEN 
+	REPLACE Correlativo.Cod_paciente WITH Correlativo.Cod_Paciente+1
+	REPLACE Paciente.Codigo_medico WITH (ThisForm.txtCodigo_medico.Value)
+ELSE 
+	Thisform.Refresh
+ENDIF
+
+*=== undefined :: Click
+THISFORMSET.Botones(.F.)
+TABLEREVERT(.T.,"Paciente")
+SKIP -1
+*Pasopa=0
+THISFORM.Refresh
+
+*=== undefined :: Click
+THISFORM.Release
+
+*=== undefined :: Click
+ThisFormset.datos_pa.Combo1.Visible=.T.
+ThisFormset.datos_pa.Combo1.SetFocus
+
+*=== undefined :: Click
+SELECT MAX(Cod_paciente) Cod FROM Paciente INTO CURSOR Cod
+IF Correlativo.Cod_paciente=Cod+1 THEN 
+	THISFORMSET.botones(.T.)
+	HORA=DATETIME()
+	SELECT PACIENTE
+	APPEND BLANK
+	PasoPa=1
+	*REPLACE CORRELATIVO.COD_PACIENTE WITH COD_PACIENTE+1
+	THISFORM.Refresh
+	ThisForm.txtFecha.Value=HORA
+	ThisFormset.datos_pa.txtFecha_naci.Value=Ing1
+	ThisFormset.datos_pa.txtCod_paciente.Enabled=.F.
+	ThisFormset.datos_pa.txtCodigo_medico.Enabled= .T. 
+	ThisFormset.datos_pa.txtNombres.SetFocus
+ELSE 
+	REPLACE Correlativo.Cod_paciente WITH Cod+1
+ENDIF
+
+*=== undefined :: Click
+*DO FORM "c:\apliocon\formularios\consulta1.scx" WITH "ExámenesP"
+va_activarcon=.T.
+Thisformset.Con_Gral.Visible= .T.
+
+*=== undefined :: LostFocus
+*dFecNac=(ThisForm.txtFecha_naci.Value)
+*nEdad=((DATE()-dFecNac)/365)
+*nMesesT=nEdad*12
+*ThisFormset.datos_pa.txtEdad.Value=STR(nEdad)
+*ThisFormset.datos_pa.txtMeses.Value=STR(nMesesT)
+
+*=== undefined :: Valid
+Thisform.Refresh
+
+*=== undefined :: LostFocus
+MENSAJE=MESSAGEBOX("Desea ver el Registro",4+32+0,"Consulta")
+IF MENSAJE=6 THEN 
+	THISFORMSET.Botones(.F.)
+	This.Visible=.F.
+	PasoPa=0
+	ThisForm.txtCod_paciente.Enabled=.F.
+	ThisForm.txtApellidos2.Enabled= .F. 
+	THISFORM.Refresh
+	*ThisForm.txtNombres.SetFocus
+ELSE
+	This.Visible=.F.
+	*TABLEREVERT(.T.,"Paciente")
+ENDIF
+
+*=== undefined :: KeyPress
+LPARAMETERS nKeyCode, nShiftAltCtrl
+IF nKeyCode=-8 THEN 
+	va_medico=.T.
+	Thisformset.Medicos.Visible= .T.
+ELSE 
+	va_medico=.F.
+	Thisformset.Medicos.Visible= .F. 
+ENDIF
+
+*=== undefined :: Valid
+IF !SEEK(This.Value,"Medico1") THEN 
+	MESSAGEBOX("Codigo de Medico no Existe, digite F9",0,"Error")
+	RETURN 0
+ENDIF
+
+*=== undefined :: Init
+PUBLIC va_activarcon,Cod_paci,Cod_medi,Ape_paci,Nom_paci,Ape_medi
+
+*=== undefined :: Activate
+DO CASE
+	CASE Cod_paci=.T.
+		ThisForm.Label6.Caption="Digite Codigo"
+		Thisform.Label6.BackStyle= 0
+		ThisForm.Label2.Caption="# Paciente"
+		ThisForm.Label3.Caption="Apellidos"
+		ThisForm.Label4.Caption="Nombres"
+		ThisForm.Label5.Caption="Direccion"
+		ThisForm.Label7.Caption="Edad"
+		ThisForm.Label8.Caption="Sexo"
+		ThisForm.Label9.Caption="Telefono"
+		ThisForm.Textbox.SetFocus 
+	CASE Cod_medi=.T.
+		SELECT PACIENTE
+		SEEK vconsulta
+		THISFORM.Refresh
+		ThisForm.Label2.Caption="# Paciente"
+		ThisForm.Label3.Caption="Apellidos"
+		ThisForm.Label4.Caption="Nombres"
+		ThisForm.Label5.Caption="Direccion"
+		ThisForm.Label7.Caption="Edad"
+		ThisForm.Label8.Caption="Sexo"
+		ThisForm.Label9.Caption="Telefono"
+	CASE Ape_paci=.T.
+		SELECT PACIENTE
+		SEEK vconsulta
+		THISFORM.Refresh
+		ThisForm.Label2.Caption="# Paciente"
+		ThisForm.Label3.Caption="Apellidos"
+		ThisForm.Label4.Caption="Nombres"
+		ThisForm.Label5.Caption="Direccion"
+		ThisForm.Label7.Caption="Edad"
+		ThisForm.Label8.Caption="Sexo"
+		ThisForm.Label9.Caption="Telefono"
+	CASE Nom_paci=.T.
+		SELECT PACIENTE
+		SEEK vconsulta
+		THISFORM.Refresh
+	CASE Ape_medi=.T.
+		SELECT PACIENTE
+		SEEK vconsulta
+		THISFORM.Refresh
+		ThisForm.Label2.Caption="# Paciente"
+		ThisForm.Label3.Caption="Apellidos"
+		ThisForm.Label4.Caption="Nombres"
+		ThisForm.Label5.Caption="Direccion"
+		ThisForm.Label7.Caption="Edad"
+		ThisForm.Label8.Caption="Sexo"
+		ThisForm.Label9.Caption="Telefono"
+ENDCASE
+
+*=== undefined :: Cod_paci.Click
+IF (Thisform.Container1.Busqueda.Cod_paci.Value=1) THEN 
+	Cod_paci=.T.
+ENDIF
+
+*=== undefined :: Cod_medi.Click
+IF (Thisform.Container1.Busqueda.Cod_medi.Value=1) THEN 
+	Cod_medi=.T.
+ENDIF
+
+*=== undefined :: Ape_Paci.Click
+IF (Thisform.Container1.Busqueda.Ape_paci.Value=1) THEN 
+	Ape_paci=.T.
+ENDIF
+
+*=== undefined :: Nom_paci.Click
+IF (Thisform.Container1.Busqueda.Nom_paci.Value=1) THEN 
+	Nom_paci=.T.
+ENDIF
+
+*=== undefined :: Ape_medi.Click
+IF (Thisform.Container1.Busqueda.Ape_medi.Value=1) THEN 
+	Ape_medi=.T.
+ENDIF
+
+*=== undefined :: DblClick
+DO CASE
+	CASE Cod_paci=.T.
+		m=VAL(Thisformset.Con_Gral.List1.Value)
+		SELECT * FROM Paciente WHERE Cod_paciente=m INTO CURSOR HalladoCP
+		*ThisFormset.datos_pa.Consultar.Visible=.T.
+		Thisformset.Datos_pa.Refresh
+		*ThisFormset.Datos_pa.Consultar.Value=HalladoCP.Cod_paciente
+		*ThisFormset.datos_pa.txtCod_paciente.Value=HalladoCP.Cod_paciente
+		ThisFormset.datos_pa.txtNombres.Value=HalladoCP.Nombres
+		ThisFormset.datos_pa.txtApellidos.Value=HalladoCP.Apellidos
+		ThisFormset.datos_pa.cboSexo.Value=HalladoCP.Sexo
+		ThisFormset.datos_pa.txtTelefono.Value=HalladoCP.Telefono
+		ThisFormset.datos_pa.cboCodigo_medico.Value=HalladoCP.Codigo_medico
+		*ThisFormset.datos_pa.txtApellidos2.Value=HalladoCP.
+		ThisFormset.datos_pa.edtDireccion.Value=HalladoCP.Direccion
+		ThisFormset.datos_pa.txtFecha.Value=HalladoCP.Fecha
+		ThisFormset.datos_pa.txtFecha_naci.Value=HalladoCP.Fecha_naci
+		ThisFormset.datos_pa.txtEdad.Value=HalladoCP.Edad
+		ThisFormset.datos_pa.txtMeses.Value=HalladoCP.Meses
+		ThisFormset.Con_Gral.Visible= .T. 
+		Cod_paci=.F.
+		m=0
+		va_activarcon=.F.
+		*ThisFormset.Con_Gral.Hide()
+	CASE Buscar="ExámenesQ"
+		vconsulta=BUSQUEDA.Apellidos
+		THISFORM.Refresh
+	CASE Buscar="ExámenesHEM"
+		vconsulta=BUSQUEDA.Apellidos
+		THISFORM.Refresh
+	CASE Buscar="ExámenesO"
+		vconsulta=BUSQUEDA.Apellidos
+		THISFORM.Refresh
+	CASE Buscar="ExámenesD"
+		vconsulta=BUSQUEDA.Apellidos
+		THISFORM.Refresh
+	CASE Buscar="ExámenesP"
+		vconsulta=BUSQUEDA.Apellidos
+		Thisformset.datos_pa.txtCod_paciente.value=BUSQUEDA.Cod_paciente
+		Thisformset.datos_pa.txtApellidos.value=BUSQUEDA.Apellidos
+		Thisformset.datos_pa.txtNombres.value=BUSQUEDA.Nombres
+		Thisformset.datos_pa.edtDireccion.value=BUSQUEDA.Direccion
+		Thisformset.datos_pa.txtEdad.value=BUSQUEDA.Edad
+		Thisformset.datos_pa.cboSexo.value=BUSQUEDA.Sexo
+		Thisformset.datos_pa.txtTelefono.value=BUSQUEDA.Telefono
+		Thisformset.datos_pa.cboCodigo_medico.value=BUSQUEDA.Codigo_medico
+		THISFORM.Refresh
+ENDCASE
+THISFORM.Refresh
+THISFORM.Release
+
+*=== undefined :: GotFocus
+DO CASE
+	CASE BUSCAR="ExámenesH"
+		This.Value=[]
+	CASE BUSCAR="ExámenesQ"
+		This.Value=[]
+	CASE BUSCAR="ExámenesHEM"
+		This.Value=[]
+	CASE BUSCAR="ExámenesO"
+		This.Value=[]
+	CASE BUSCAR="ExámenesD"
+		This.Value=[]
+	CASE BUSCAR="ExámenesP"
+		This.Value=[]
+ENDCASE
+
+*=== undefined :: Valid
+IF EMPTY(This.Value)
+	MESSAGEBOX("No ha digitado nada")
+	RETURN 0
+	Thisform.Refresh
+ENDIF
+
+*=== undefined :: LostFocus
+PUBLIC B
+DO CASE
+	CASE Cod_paci=.T.
+	B=(VAL(This.VALUE))
+		SELECT Cod_paciente,Apellidos,Nombres,Direccion,Edad,Sexo,Telefono FROM PACIENTE WHERE PACIENTE.Cod_paciente=B INTO CURSOR Codpaci
+		THISFORM.Refresh
+	CASE Buscar="ExámenesQ"
+*		SELECT Cod_paciente,Apellidos,Nombres FROM PACIENTE WHERE PACIENTE.Apellidos=B INTO CURSOR BUSQUEDA
+		SELECT Cod_paciente,Apellidos,Nombres,Direccion,Edad,Sexo,Telefono,Codigo_medico FROM PACIENTE WHERE PACIENTE.Apellidos=B INTO CURSOR BUSQUEDA
+		THISFORM.Refresh
+	CASE Buscar="ExámenesHEM"
+*		SELECT Cod_paciente,Apellidos,Nombres FROM PACIENTE WHERE PACIENTE.Apellidos=B INTO CURSOR BUSQUEDA
+		SELECT Cod_paciente,Apellidos,Nombres,Direccion,Edad,Sexo,Telefono,Codigo_medico FROM PACIENTE WHERE PACIENTE.Apellidos=B INTO CURSOR BUSQUEDA
+		THISFORM.Refresh
+	CASE Buscar="ExámenesO"
+*		SELECT Cod_paciente,Apellidos,Nombres FROM PACIENTE WHERE PACIENTE.Apellidos=B INTO CURSOR BUSQUEDA
+		SELECT Cod_paciente,Apellidos,Nombres,Direccion,Edad,Sexo,Telefono,Codigo_medico FROM PACIENTE WHERE PACIENTE.Apellidos=B INTO CURSOR BUSQUEDA
+		THISFORM.Refresh
+	CASE Buscar="ExámenesD"
+*		SELECT Cod_paciente,Apellidos,Nombres FROM PACIENTE WHERE PACIENTE.Apellidos=B INTO CURSOR BUSQUEDA
+		SELECT Cod_paciente,Apellidos,Nombres,Direccion,Edad,Sexo,Telefono,Codigo_medico FROM PACIENTE WHERE PACIENTE.Apellidos=B INTO CURSOR BUSQUEDA
+		THISFORM.Refresh
+	CASE Buscar="ExámenesP"
+*		SELECT Cod_paciente,Apellidos,Nombres FROM PACIENTE WHERE PACIENTE.Apellidos=B INTO CURSOR BUSQUEDA
+		SELECT Cod_paciente,Nombres,Apellidos,Direccion,Edad,Meses,Sexo,Telefono,Codigo_medico FROM PACIENTE WHERE PACIENTE.Apellidos=B ORDER BY Apellidos INTO CURSOR BUSQUEDA 
+		ThisForm.List1.ColumnCount=2
+		ThisForm.List1.ColumnWidths="150,150"
+		ThisForm.List1.ColumnLines=.T.
+		ThisForm.List1.RowSourceType=2
+		ThisForm.List1.RowSource="BUSQUEDA"
+		ThisFormset.Con_Gral.Label2.Caption=""
+		ThisFormset.Con_Gral.Label3.Caption="Apellidos"
+		ThisFormset.Con_Gral.Label4.Caption="Nombres"
+		ThisFormset.Con_Gral.Label5.Caption=""
+		ThisFormset.Con_Gral.Label7.Caption=""
+		ThisFormset.Con_Gral.Label8.Caption=""
+		ThisFormset.Con_Gral.Label9.Caption=""
+		Thisform.Refresh
+ENDCASE
+
+*=== undefined :: Init
+PUBLIC va_medico
+
+*=== undefined :: Activate
+DO CASE 
+	CASE va_medico=.T.
+		SELECT Codigo_medico,Apellidos,Nombres,Consultorio FROM Medico INTO CURSOR Medicos
+ENDCASE
+
+*=== undefined :: DblClick
+DO CASE 
+	CASE va_medico=.T.
+		med=VAL(Thisformset.Medicos.Container1.Medicos.value)
+		SELECT Codigo_medico,Apellidos,Nombres,Consultorio FROM Medico WHERE Codigo_medico=med INTO CURSOR Codme
+		IF Codme.Codigo_medico=med THEN 
+			REPLACE Paciente.Codigo_medico WITH Codme.Codigo_medico
+			ThisFormset.datos_pa.txtCodigo_medico.Value=Codme.Codigo_medico
+			ThisFormset.datos_pa.txtApellidos2.Value=Codme.Apellidos
+		ENDIF
+		Thisformset.Medicos.Visible= .F. 
+		va_medico=.F.
+		med=0
+		ThisFormset.datos_pa.edtDireccion.SetFocus 
+ENDCASE

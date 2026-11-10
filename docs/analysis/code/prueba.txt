@@ -1,0 +1,1 @@
+Formulario: Formularios/prueba.scx  registros=6  metodos=0

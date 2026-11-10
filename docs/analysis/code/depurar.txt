@@ -1,0 +1,7 @@
+Formulario: Formularios/depurar.scx  registros=9  metodos=2
+
+*=== undefined :: Click
+DO "c:\Apliocon\Programas\Depuracion.prg"
+
+*=== undefined :: Click
+Thisform.Release

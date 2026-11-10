@@ -1,0 +1,309 @@
+Formulario: Formularios/orina.scx  registros=103  metodos=21
+
+*=== undefined :: botones
+LPARAMETERS Botones
+IF Nivel_C!=3 THEN 
+	ThisForm.txtCod_paciente.Enabled     =Botones
+	ThisForm.txtNombres.Enabled          =Botones
+	ThisForm.txtApellidos.Enabled        =Botones
+	ThisForm.cboSexo.Enabled             =Botones
+	ThisForm.txtEdad.Enabled             =Botones
+	ThisForm.txtDireccion.Enabled        =Botones
+	ThisForm.txtTelefono.Enabled         =Botones
+	ThisForm.cboCodigo_medico.Enabled    =Botones
+	ThisForm.txtCod_orina.Enabled        =Botones
+	ThisForm.txtColor.Enabled            =Botones
+	ThisForm.txtAspecto.Enabled          =Botones
+	ThisForm.txtPh.Enabled               =Botones
+	ThisForm.txtDensidad.Enabled         =Botones
+	ThisForm.cboNitritos.Enabled         =Botones
+	ThisForm.txtGlucosa.Enabled          =Botones
+	ThisForm.txtProteina.Enabled         =Botones
+	ThisForm.txtCuerpos_cet.Enabled      =Botones
+	ThisForm.txtUrobilinogeno.Enabled    =Botones
+	ThisForm.txtHemoglobina.Enabled      =Botones
+	ThisForm.txtSangre_oculta.Enabled    =Botones
+	ThisForm.txtHematies.Enabled         =Botones
+	ThisForm.txtLeucocitos.Enabled       =Botones
+	ThisForm.txtCilindros.Enabled        =Botones
+	ThisForm.txtGranulosos.Enabled       =Botones
+	ThisForm.txtLeucocitarios.Enabled    =Botones
+	ThisForm.txtHematicos.Enabled        =Botones
+	ThisForm.txtHialinos.Enabled         =Botones
+	ThisForm.txtOtros.Enabled            =Botones
+	ThisForm.txtCelulas_epi.Enabled      =Botones
+	ThisForm.txtElementos_mi.Enabled     =Botones
+	ThisForm.txtBacterias.Enabled        =Botones
+	ThisForm.edtObservaciones.Enabled    =Botones
+	ThisForm.txtP_biliares.Enabled       =Botones
+	ThisForm.Guardar.Enabled             =Botones
+	ThisForm.Cancelar.Enabled            =Botones
+	ThisForm.Consultar.Enabled           =!Botones
+	ThisForm.Agregar.Enabled             =!Botones
+	ThisForm.Modificar.Enabled           =!Botones
+	ThisForm.Salir.Enabled               =!Botones
+	ThisForm.Imprimir.Enabled            =!Botones
+ELSE
+	ThisForm.txtCod_paciente.Enabled     =Botones
+	ThisForm.txtNombres.Enabled          =Botones
+	ThisForm.txtApellidos.Enabled        =Botones
+	ThisForm.cboSexo.Enabled             =Botones
+	ThisForm.txtEdad.Enabled             =Botones
+	ThisForm.txtDireccion.Enabled        =Botones
+	ThisForm.txtTelefono.Enabled         =Botones
+	ThisForm.cboCodigo_medico.Enabled    =Botones
+	ThisForm.txtCod_orina.Enabled        =Botones
+	ThisForm.txtColor.Enabled            =Botones
+	ThisForm.txtAspecto.Enabled          =Botones
+	ThisForm.txtPh.Enabled               =Botones
+	ThisForm.txtDensidad.Enabled         =Botones
+	ThisForm.cboNitritos.Enabled         =Botones
+	ThisForm.txtGlucosa.Enabled          =Botones
+	ThisForm.txtProteina.Enabled         =Botones
+	ThisForm.txtCuerpos_cet.Enabled      =Botones
+	ThisForm.txtUrobilinogeno.Enabled    =Botones
+	ThisForm.txtHemoglobina.Enabled      =Botones
+	ThisForm.txtSangre_oculta.Enabled    =Botones
+	ThisForm.txtHematies.Enabled         =Botones
+	ThisForm.txtLeucocitos.Enabled       =Botones
+	ThisForm.txtCilindros.Enabled        =Botones
+	ThisForm.txtGranulosos.Enabled       =Botones
+	ThisForm.txtLeucocitarios.Enabled    =Botones
+	ThisForm.txtHematicos.Enabled        =Botones
+	ThisForm.txtHialinos.Enabled         =Botones
+	ThisForm.txtOtros.Enabled            =Botones
+	ThisForm.txtCelulas_epi.Enabled      =Botones
+	ThisForm.txtElementos_mi.Enabled     =Botones
+	ThisForm.txtBacterias.Enabled        =Botones
+	ThisForm.edtObservaciones.Enabled    =Botones
+	ThisForm.txtP_biliares.Enabled       =Botones
+	ThisForm.Guardar.Enabled             =.F.
+	ThisForm.Cancelar.Enabled            =.F.
+	ThisForm.Consultar.Enabled           =!Botones
+	ThisForm.Agregar.Enabled             =.F.
+	ThisForm.Modificar.Enabled           =.F.
+	ThisForm.Salir.Enabled               =!Botones
+	ThisForm.Imprimir.Enabled            =!Botones
+ENDIF
+
+*=== undefined :: Init
+SET DATE BRITISH
+Thisform.Botones(.F.)
+PUBLIC Fecha,PasoOr,vconsulta,W_Output,Nivel_C,Valorg
+*Fecha=DATETIME()
+PasoOr=0
+vconsulta=""
+Valorg=""
+ThisForm.txtFecha_examen.Enabled= .F.
+Thisform.Refresh
+***	Definicion de Ventana para Reportes
+DEFINE WINDOW W_Output FROM 4,20 TO 50,125 ;
+TITLE '»» UFG «« Informes Ocón Representaciones, S.A. de C.V.' ;
+NOCLOSE NOFLOAT NOGROW NOZOOM NOMDI SYSTEM
+
+*=== undefined :: Activate
+SELECT Paciente
+SELECT Orina_fis
+SELECT Correlativo
+SELECT Esta_med
+SELECT Esta_pac
+SELECT Esta_exa
+Thisform.Refresh
+
+*=== undefined :: Click
+SELECT MAX(Cod_orina) Codori FROM Orina_fis INTO CURSOR Codori
+IF Correlativo.Cod_orina=Codori+1 THEN 
+	Thisform.Botones(.F.)
+	Fecha=DATETIME()
+	ThisForm.Adic_exa.Visible= .T.
+	ThisForm.Adic_exa.SetFocus
+	SELECT Orina_fis
+	APPEND BLANK
+	Thisform.Refresh
+	ThisForm.txtFecha_examen.Value=Fecha
+	ThisForm.txtCod_paciente.Enabled= .F.
+	Thisform.Refresh
+ELSE 
+	REPLACE Correlativo.Cod_orina WITH Codori+1
+ENDIF
+
+*=== undefined :: LostFocus
+Thisform.Refresh
+
+*=== undefined :: Click
+Informacion=MESSAGEBOX("Desea modificar la Informacion del Examen",4+48+0,"Informacion")
+IF Informacion=6 THEN 
+	ThisForm.Modi_exa.Visible= .T.
+	ThisForm.Modi_exa.SetFocus
+ELSE 
+	Inf5=MESSAGEBOX("Desea modificar el Codigo del Paciente",4+48+0,"Informacion")
+	IF Inf5=6 THEN 
+		Valorg=ALLTRIM(STR(ThisForm.txtCod_paciente.Value))
+		ThisForm.Modi_paciente.Visible= .T. 
+		ThisForm.Modi_paciente.SetFocus 
+	ENDIF
+ENDIF
+
+*=== undefined :: Click
+Thisform.Botones(.F.)
+LOCAL vaño,vmes,vdia,vcodigop,vcodigoe,vcodigom,dato13,dato14,dato15
+vaño=ALLTRIM(STR(YEAR(ThisForm.txtFecha_examen.value)))
+vmes=ALLTRIM(STR(MONTH(ThisForm.txtFecha_examen.value)))
+vdia=ALLTRIM(STR(DAY(ThisForm.txtFecha_examen.value)))
+vcodigop=ALLTRIM(STR(ThisForm.txtCod_paciente.value))
+vcodigoe=2
+vcodigom=ALLTRIM(STR(ThisForm.cboCodigo_medico.value))
+dato13=vaño+vmes+vcodigop+STR(vcodigoe)
+dato14=vaño+vmes+vcodigom+STR(vcodigoe)
+dato15=vaño+vmes+vdia+STR(vcodigoe)
+SELECT Esta_med
+TABLEUPDATE(1,.T.,"Esta_med")
+IF !SEEK(dato14,"Esta_med") THEN 
+	FOUND()
+	INSERT INTO Esta_med(año,mes,codigo_medico) values(vaño,vmes,vcodigom)
+ENDIF 
+REPLACE Esta_med.n_examen WITH Esta_med.n_examen+1
+SELECT Esta_pac
+TABLEUPDATE(1,.T.,"Esta_pac")
+IF !SEEK(dato13,"Esta_pac") THEN 
+	FOUND()
+	INSERT INTO Esta_pac(año,mes,cod_paciente,cod_examen) values(vaño,vmes,vcodigop,vcodigoe)
+ENDIF 
+REPLACE Esta_pac.n_examen WITH Esta_pac.n_examen+1
+SELECT Esta_exa
+TABLEUPDATE(1,.T.,"Esta_exa")
+IF !SEEK(dato15,"Esta_exa") THEN 
+	FOUND()
+	INSERT INTO Esta_exa(año,mes,dia,cod_examen) values(vaño,vmes,vdia,vcodigoe)
+ENDIF
+REPLACE Esta_exa.cantidad WITH Esta_exa.cantidad+1
+TABLEUPDATE()
+Thisform.Refresh
+
+*=== undefined :: LostFocus
+IF PasoOr=1 THEN 
+	REPLACE Correlativo.Cod_orina WITH Correlativo.Cod_Orina+1
+	REPLACE Orina_fis.Cod_paciente WITH (ThisForm.txtCod_paciente.value)
+	REPLACE Orina_fis.Cod_usuario WITH Usuario_C
+	REPLACE Orina_fis.Cod_examen WITH 2
+ELSE
+	Thisform.Refresh
+ENDIF
+
+*=== undefined :: Click
+Thisform.Botones(.F.)
+TABLEREVERT()
+SKIP -1
+Thisform.Refresh
+
+*=== undefined :: Click
+Thisform.Release
+
+*=== undefined :: LostFocus
+Modi_exa=MESSAGEBOX("Es correcto el código del Exámen",4+32+0,"Modificar")
+IF Modi_exa=6
+	Thisform.Botones(.T.)
+	This.Visible= .F.
+	PasoOr=0
+	ThisForm.txtCod_paciente.Enabled= .F.
+	ThisForm.txtNombres.Enabled= .F.
+	ThisForm.txtApellidos.Enabled= .F.
+	ThisForm.txtEdad.Enabled= .F.
+	ThisForm.cboSexo.Enabled= .F.
+	ThisForm.cboCodigo_medico.Enabled= .F.
+	ThisForm.txtDireccion.Enabled= .F.
+	ThisForm.txtTelefono.Enabled= .F.
+	ThisForm.txtCod_orina.Enabled= .F.
+	Thisform.Refresh
+	ThisForm.txtColor.SetFocus
+ELSE
+	This.Visible= .F.
+ENDIF
+
+*=== undefined :: Valid
+Thisform.Refresh
+
+*=== undefined :: LostFocus
+Adicion=MESSAGEBOX("Es correcto el código del Paciente",4+32+0,"Agregar")
+IF Adicion=6
+	Thisform.Botones(.T.)
+	This.Visible= .F.
+	PasoOr=1
+	ThisForm.txtCod_paciente.Enabled= .F.
+	ThisForm.txtNombres.Enabled= .F.
+	ThisForm.txtApellidos.Enabled= .F.
+	ThisForm.txtEdad.Enabled= .F.
+	ThisForm.cboSexo.Enabled= .F.
+	ThisForm.cboCodigo_medico.Enabled= .F.
+	ThisForm.txtDireccion.Enabled= .F.
+	ThisForm.txtTelefono.Enabled= .F.
+	ThisForm.txtCod_orina.Enabled= .F.
+	Thisform.Refresh
+	ThisForm.txtColor.SetFocus
+ELSE
+	This.Visible= .F.
+	TABLEREVERT()
+ENDIF
+
+*=== undefined :: Valid
+Thisform.Refresh
+
+*=== undefined :: Click
+ThisForm.Impresion.Visible= .T.
+ThisForm.Impresion.SetFocus
+
+*=== undefined :: LostFocus
+Thisform.Refresh
+
+*=== undefined :: LostFocus
+Impresion=MESSAGEBOX("El código de Exámen a Imprimir es correcto",4+32+0,"Impresión")
+IF Impresion=6 THEN 
+	Thisform.Botones(.F.)
+	This.Visible= .F.
+	ThisForm.txtCod_paciente.Enabled= .F.
+	ThisForm.txtNombres.Enabled= .F.
+	ThisForm.txtApellidos.Enabled= .F.
+	ThisForm.txtEdad.Enabled= .F.
+	ThisForm.cboSexo.Enabled= .F.
+	ThisForm.cboCodigo_medico.Enabled= .F.
+	ThisForm.txtDireccion.Enabled= .F.
+	ThisForm.txtTelefono.Enabled= .F.
+	ThisForm.txtCod_orina.Enabled= .F.
+*    REPORT FORM "c:\apliocon\reportes\orinaok.frx" FOR cod_orina=ThisForm.txtCod_orina.value TO PRINTER PROMPT NOCONSOLE
+    REPORT FORM "c:\apliocon\reportes\orinaok.frx" FOR cod_orina=ThisForm.txtCod_orina.value PREVIEW WINDOWS W_Output NOEJECT NOCONSOLE
+	Thisform.Refresh
+ELSE
+	This.Visible= .F.
+ENDIF
+
+*=== undefined :: Valid
+Thisform.Refresh
+
+*=== undefined :: Click
+DO FORM "c:\apliocon\formularios\consulta1.scx" WITH "ExámenesO"
+
+*=== undefined :: LostFocus
+Modi_pac=MESSAGEBOX("Es correcto el Codigo del Paciente",4+32+0,"Modificar")
+IF Modi_pac=6 THEN 
+	Thisform.Botones(.T.)
+	PasoOr=0
+	This.Visible= .F. 
+	ThisForm.txtCod_paciente.Enabled= .F. 
+	ThisForm.txtNombres.Enabled= .F.
+	ThisForm.txtApellidos.Enabled= .F.
+	ThisForm.cboSexo.Enabled= .F.
+	ThisForm.txtEdad.Enabled= .F.
+	ThisForm.cboCodigo_medico.Enabled= .F.
+	ThisForm.txtDireccion.Enabled= .F.
+	ThisForm.txtTelefono.Enabled= .F.
+	ThisForm.txtCod_orina.Enabled= .F.
+	Replace Orina_fis.Cod_paciente WITH (VAL(This.value))
+	Thisform.Refresh 
+	ThisForm.txtColor.SetFocus 
+ELSE 
+	This.Visible= .F.
+	This.Value=Valorg
+ENDIF
+
+*=== undefined :: Valid
+Thisform.Refresh

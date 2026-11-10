@@ -1,0 +1,22 @@
+Formulario: Formularios/restaura.scx  registros=11  metodos=3
+
+*=== undefined :: Click
+PUBLIC Origen
+Origen=GETDIR()
+ThisForm.Container1.Text1.Value=Origen
+ThisForm.Container2.Iniciar.Enabled= .T.
+ThisForm.Refresh
+ThisForm.Container2.Iniciar.SetFocus
+
+*=== undefined :: Click
+SET SAFETY OFF 
+CLOSE DATABASE
+CLOSE ALL 
+COPY FILE Origen+"*.dbk" TO CURDIR()+"\proyecto\*.dbf"
+COPY FILE Origen+"*.cdk" TO CURDIR()+"\proyecto\*.cdx"
+COPY FILE Origen+"*.fpk" TO CURDIR()+"\proyecto\*.fpt"
+COPY FILE Origen+"*.DBK" TO CURDIR()+"\proyecto\*.dbc"
+MESSAGEBOX("Restauración Finalizada",0,"Restaurar")
+
+*=== undefined :: Click
+Thisform.Release

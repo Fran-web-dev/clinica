@@ -1,0 +1,87 @@
+Formulario: Clases/_datetime.vcx  registros=15  metodos=11
+
+*=== undefined :: start
+This.tmrSWatch.enabled = .T.
+
+*=== undefined :: stop
+This.tmrSWatch.enabled = .f.
+
+*=== undefined :: reset
+This.nSec = 0
+This.nMin = 0
+This.nHour = 0
+This.UpdateDisplay
+
+*=== undefined :: updatedisplay
+LOCAL cSecDisplay , cMinDisplay, cHourDisplay  
+
+cSecDisplay = ALLTRIM(STR(This.nSec))
+cMinDisplay = ALLTRIM(STR(This.nMin))
+cHourDisplay = ALLTRIM(STR(This.nHour))
+
+This.lblSeconds.Caption = IIF(This.nSec < 10, "0" + m.cSecDisplay , m.cSecDisplay)
+This.lblMinutes.Caption = IIF(This.nMin < 10, "0" + m.cMinDisplay , m.cMinDisplay)
+This.lblHours.Caption = IIF(This.nHour < 10, "0" + m.cHourDisplay , m.cHourDisplay)
+
+*=== undefined :: increment
+THIS.nSec = THIS.nSec + 1
+
+IF THIS.nSec = 60
+	THIS.nSec = 0
+	THIS.nMin = THIS.nMin + 1
+ENDIF
+
+IF THIS.nMin = 60
+	THIS.nMin = 0
+	THIS.nHour = THIS.nHour + 1
+ENDIF
+THIS.UpdateDisplay
+THIS.ElapsedSeconds = (THIS.nHour * 3600) + ;
+                               (THIS.nMin * 60) + ;
+                                (This.nSec)
+
+*=== undefined :: Init
+#DEFINE SEPARATOR_LOC ':'
+
+This.lblSeparator1.Caption = SEPARATOR_LOC
+This.lblSeparator2.Caption = SEPARATOR_LOC
+
+*=== undefined :: Timer
+THIS.Parent.Increment
+
+*=== undefined :: DblClick
+THIS.TimeFormat = ABS(THIS.TimeFormat - 1)
+THIS.txtDate.DateFormat = IIF(THIS.TimeFormat=0,13,14)
+
+*=== undefined :: Timer
+This.Parent.txtDate.Value = DATETIME()
+
+*=== undefined :: refreshdisplay
+LOCAL cColumn
+cColumn = this.date_column
+
+IF !EMPTY(m.cColumn) THEN
+	THIS.Month = MONTH(&cColumn)
+	THIS.Day = DAY(&cColumn)
+	THIS.Year = YEAR(&cColumn)
+ENDIF
+
+*=== undefined :: SelChange
+*** ActiveX Control Event ***
+LPARAMETERS startdate, enddate, cancel
+
+nYear = YEAR(startdate)
+nDay = DAY(startdate)
+nMonth = MONTH(startdate)
+
+dValue = DATE(m.nYear, m.nMonth, m.nDay)
+
+cColumn = THIS.date_column
+
+IF !EMPTY(m.cColumn)
+	REPLACE &cColumn WITH m.dValue
+ENDIF
+
+IF TYPE("THISFORM")="O"
+	THISFORM.Refresh
+ENDIF

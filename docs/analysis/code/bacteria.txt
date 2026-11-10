@@ -1,0 +1,129 @@
+Formulario: Formularios/bacteria.scx  registros=26  metodos=17
+
+*=== undefined :: botones
+LPARAMETERS Botones
+ThisForm.Container1.txtCod_bacter.Enabled=Botones
+ThisForm.Container1.txtNom_abrevi.Enabled=Botones
+ThisForm.Container1.txtNombre.Enabled    =Botones
+ThisForm.Container2.Adicionar.Enabled    =!Botones
+ThisForm.Container2.Modificar.Enabled    =!Botones
+ThisForm.Container2.Guardar.Enabled      =Botones
+ThisForm.Container2.Cancelar.Enabled     =Botones
+ThisForm.Container2.Salir.Enabled        =!Botones
+ThisForm.Container3.Primero.Enabled      =!Botones
+ThisForm.Container3.Siguiente.Enabled    =!Botones
+ThisForm.Container3.Anterior.Enabled     =!Botones
+ThisForm.Container3.Ultimo.Enabled       =!Botones
+
+*=== undefined :: Activate
+SELECT Bacteria
+Thisform.Refresh
+
+*=== undefined :: Init
+SET DATE BRITISH 
+Thisform.Botones(.F.)
+PUBLIC FechaB,UsoB
+UsoB=0
+Thisform.Refresh
+
+*=== undefined :: Valid
+DO CASE 
+	CASE SEEK(This.Value,"Bacteria1")
+		MESSAGEBOX("Valor ya encontrado en la base, tiene que elegir otro",0,"Ayuda")
+		RETURN 0
+	CASE EMPTY(this.Value)
+		MESSAGEBOX("No debe dejar el campo en blanco")
+		RETURN 0
+ENDCASE
+
+*=== undefined :: Valid
+DO CASE 
+	CASE SEEK(This.Value,"Bacteria1")
+		MESSAGEBOX("Nombre ya encontrado en la base, tiene que elegir otro",0,"Ayuda")
+		RETURN 0
+	CASE EMPTY(this.Value)
+		MESSAGEBOX("No debe dejar el nombre en blanco")
+		RETURN 0
+ENDCASE
+
+*=== undefined :: Valid
+Thisform.Refresh
+
+*=== undefined :: LostFocus
+MensajeBac=MESSAGEBOX("Desea modificar el Registro",4+32+0,"Modificación")
+IF MensajeBac=6 THEN 
+	Thisform.Botones(.T.)
+	This.Visible= .F.
+	UsoB=0
+	Thisform.container1.txtCod_bacter.Enabled= .F.
+	Thisform.Refresh 
+	Thisform.Container1.txtNom_abrevi.SetFocus 
+ELSE
+	This.Visible= .F.
+	TABLEREVERT()
+ENDIF
+
+*=== undefined :: Click
+Thisform.Botones(.T.)
+SELECT Bacteria
+APPEND BLANK
+FechaB=DATETIME()
+UsoB=1
+Thisform.Refresh 
+ThisForm.Container1.txtCod_bacter.Enabled= .F.
+ThisForm.Container1.txtNom_abrevi.SetFocus
+
+*=== undefined :: Click
+ThisForm.Container1.Modificar.Visible= .T.
+ThisForm.Container1.Modificar.SetFocus
+
+*=== undefined :: Click
+Thisform.Botones(.F.)
+TABLEUPDATE()
+Thisform.Refresh
+
+*=== undefined :: LostFocus
+IF UsoB=1 THEN 
+	REPLACE Correlativo.Cod_bacter WITH Correlativo.Cod_bacter+1
+	REPLACE Bacteria.Fecha_agre WITH FechaB
+	REPLACE Bacteria.Cod_usuario WITH Usuario_C
+ELSE 
+	Thisform.Refresh 
+ENDIF
+
+*=== undefined :: Click
+Thisform.Botones(.F.)
+TABLEREVERT()
+SKIP -1
+Thisform.Refresh
+
+*=== undefined :: Click
+Thisform.Release
+
+*=== undefined :: Click
+SELECT Bacteria
+GO TOP
+THISFORM.REFRESH
+
+*=== undefined :: Click
+SELECT Bacteria
+IF NOT(EOF()) THEN
+	SKIP +1
+ELSE
+	GO BOTTOM
+ENDIF
+THISFORM.REFRESH
+
+*=== undefined :: Click
+SELECT Bacteria
+IF NOT(BOF()) THEN
+	SKIP -1
+ELSE
+	GO TOP
+ENDIF
+THISFORM.REFRESH
+
+*=== undefined :: Click
+SELECT Bacteria
+GO BOTTOM 
+THISFORM.REFRESH

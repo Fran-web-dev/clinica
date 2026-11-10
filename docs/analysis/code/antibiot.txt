@@ -1,0 +1,113 @@
+Formulario: Formularios/antibiot.scx  registros=26  metodos=16
+
+*=== undefined :: botones
+LPARAMETERS Botones
+ThisForm.Container1.txtCod_antibi.Enabled=Botones
+ThisForm.Container1.txtNom_abrevi.Enabled=Botones
+ThisForm.Container1.txtNombre.Enabled    =Botones
+ThisForm.Container2.Adicionar.Enabled    =!Botones
+ThisForm.Container2.Modificar.Enabled    =!Botones
+ThisForm.Container2.Guardar.Enabled      =Botones
+ThisForm.Container2.Cancelar.Enabled     =Botones
+ThisForm.Container2.Salir.Enabled        =!Botones
+ThisForm.Container3.Primero.Enabled      =!Botones
+ThisForm.Container3.Siguiente.Enabled    =!Botones
+ThisForm.Container3.Anterior.Enabled     =!Botones
+ThisForm.Container3.Ultimo.Enabled       =!Botones
+
+*=== undefined :: Activate
+SELECT Antibiot
+Thisform.Refresh
+
+*=== undefined :: Init
+SET DATE BRITISH 
+Thisform.Botones(.F.)
+PUBLIC FechaA,UsoA
+UsoA=0
+Thisform.Refresh
+
+*=== undefined :: Valid
+Thisform.Refresh
+
+*=== undefined :: Click
+Thisform.Container1.Modificar.Visible= .T.
+Thisform.Container1.Modificar.SetFocus
+
+*=== undefined :: LostFocus
+MensajeAnt=MESSAGEBOX("Desea Modificar el Registro",4+32+0,"Modificacion")
+IF MensajeAnt=6 THEN 
+	Thisform.Botones(.T.)
+	This.Visible= .F.
+	UsoA=0
+	This.parent.txtCod_antibi.Enabled=.F.
+	Thisform.Refresh
+	This.parent.txtNom_abrevi.SetFocus
+ELSE
+	This.Visible= .F.
+	TABLEREVERT()
+ENDIF
+
+*=== undefined :: Click
+Thisform.Botones(.T.)
+SELECT Antibiot
+APPEND BLANK
+FechaA=DATETIME()
+UsoA=1
+Thisform.Refresh 
+ThisForm.Container1.txtCod_antibi.Enabled= .F.
+ThisForm.Container1.txtNom_abrevi.SetFocus
+
+*=== undefined :: Click
+ThisForm.Container1.Modificar.Visible= .T.
+ThisForm.Container1.Modificar.SetFocus
+
+*=== undefined :: Click
+Thisform.Botones(.F.)
+TABLEUPDATE()
+Thisform.Refresh
+
+*=== undefined :: LostFocus
+IF UsoA=1 THEN 
+	REPLACE Correlativo.Cod_antibi WITH Correlativo.Cod_antibi+1
+	REPLACE Antibiot.Fecha_agre WITH FechaA
+	REPLACE Antibiot.Cod_usuario WITH Usuario_C
+ELSE 
+	Thisform.Refresh
+ENDIF
+
+*=== undefined :: Click
+Thisform.Botones(.F.)
+TABLEREVERT()
+SKIP -1
+Thisform.Refresh
+
+*=== undefined :: Click
+Thisform.Release
+
+*=== undefined :: Click
+SELECT Antibiot
+GO TOP
+THISFORM.REFRESH
+
+*=== undefined :: Click
+SELECT Antibiot
+IF NOT(EOF()) THEN
+	SKIP +1
+ELSE
+	GO BOTTOM
+ENDIF
+THISFORM.REFRESH
+
+*=== undefined :: Click
+SELECT Antibiot
+IF NOT(BOF()) THEN
+	SKIP -1
+ELSE
+	GO TOP
+ENDIF
+THISFORM.REFRESH
+
+*=== undefined :: Click
+SELECT Antibiot
+GO BOTTOM 
+THISFORM.REFRESH

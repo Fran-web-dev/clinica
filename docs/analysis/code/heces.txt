@@ -1,0 +1,155 @@
+Formulario: Formularios/heces.scx  registros=112  metodos=15
+
+*=== undefined :: botones
+LPARAMETERS Botones
+*ThisForm.txtCod_paciente.Enabled    =.F.
+*ThisForm.txtCod_paciente.Enabled    =Botones
+ThisForm.cboCod_paciente.Enabled    =Botones
+ThisForm.txtNombres.Enabled         =Botones
+ThisForm.txtApellidos.Enabled       =Botones
+ThisForm.cboSexo.Enabled            =Botones
+ThisForm.txtEdad.Enabled            =Botones
+ThisForm.txtDireccion.Enabled       =Botones
+ThisForm.txtTelefono.Enabled        =Botones
+ThisForm.txtColor.Enabled           =Botones
+ThisForm.txtConsistencia.Enabled    =Botones
+ThisForm.cboMucus.Enabled           =Botones
+ThisForm.cboSangre_oculta.Enabled   =Botones
+ThisForm.txtLevaduras.Enabled       =Botones
+ThisForm.txtLeucocitos.Enabled      =Botones
+ThisForm.txtHematies.Enabled        =Botones
+ThisForm.txtBacterias.Enabled       =Botones
+ThisForm.txtMacroscopicos.Enabled   =Botones
+ThisForm.txtMicroscopicos.Enabled   =Botones
+ThisForm.txtObservacion.Enabled     =Botones
+ThisForm.txtFecha_examen.Enabled    =.F.
+ThisForm.chkentamoh_quis.Enabled    =Botones
+ThisForm.chkacti_entamoh.Enabled    =Botones
+ThisForm.chkacti_entamoc.Enabled    =Botones
+ThisForm.chkEntamoc_quis.Enabled    =Botones
+ThisForm.chkGiardia_quis.Enabled    =Botones
+ThisForm.chkacti_giardia.Enabled    =Botones
+ThisForm.chkChiloma_quis.Enabled    =Botones
+ThisForm.chkacti_chiloma.Enabled    =Botones
+ThisForm.chkEndolima_quis.Enabled   =Botones
+ThisForm.chkacti_endolima.Enabled   =Botones
+ThisForm.chkOtro_quis.Enabled       =Botones
+ThisForm.chkacti_otro.Enabled       =Botones
+ThisForm.chkAscaris_huevo.Enabled   =Botones
+ThisForm.chklarvas_ascaris.Enabled  =Botones
+ThisForm.chktrichuris_huevo.Enabled =Botones
+ThisForm.chklarvas_trichuris.Enabled=Botones
+ThisForm.chkuncina_huevo.Enabled    =Botones
+ThisForm.chklarvas_uncina.Enabled   =Botones
+ThisForm.chkhymen_huevo.Enabled     =Botones
+ThisForm.chklarvas_hymen.Enabled    =Botones
+ThisForm.chkstrongy_huevo.Enabled   =Botones
+ThisForm.chklarvas_strongy.Enabled  =Botones
+ThisForm.chkotros_huevo.Enabled     =Botones
+ThisForm.chklarvas_otros.Enabled    =Botones
+ThisForm.Guardar.Enabled            =Botones
+ThisForm.Cancelar.Enabled           =Botones
+ThisForm.Adicionar.Enabled          =!Botones
+ThisForm.Consultar.Enabled          =!Botones
+ThisForm.Modificar.Enabled          =!Botones
+ThisForm.Eliminar.Enabled           =!Botones
+ThisForm.Salir.Enabled              =!Botones
+
+*=== undefined :: Activate
+SELECT Heces_enca
+SELECT Metazoario
+SELECT Protozoario
+SELECT CORRELATIVO
+SEEK vconsulta
+Thisform.Refresh
+
+*=== undefined :: Init
+Thisform.Botones(.F.)
+PUBLIC vconsulta,incremento,BUSQUEDA,HORA1
+vconsulta=""
+BUSQUEDA=0
+*incremento=0
+HORA1=DATE()
+Thisform.Refresh
+
+*=== undefined :: Valid
+IF EMPTY (This.Value)
+	MESSAGEBOX("Debe escribir en el cuadro",0+64,"Error")
+	RETURN 0
+ENDIF
+
+*=== undefined :: Valid
+IF EMPTY (This.Value)
+	MESSAGEBOX("Debe escribir en el cuadro",0+64,"Error")
+	RETURN 0
+ENDIF
+
+*=== undefined :: Click
+Thisform.Botones(.T.)
+*ThisForm.Combo1.Visible=.T.
+*ThisForm.Combo1.SetFocus
+*SELECT CORRELATIVO
+*CALCULATE MAX(COD_PACIENTE) ALL TO MAXPACIENTE
+*MAXPACIENTE=ALLTRIM((VAL(MAXPACIENTE)+1))
+APPEND BLANK
+*REPLACE CORRELATIVO.PACIENTE WITH MAXPACIENTE
+*REPLACE CORRELATIVO.COD_HECESM WITH CORRELATIVO.COD_HECESM+1
+*REPLACE CORRELATIVO.COD_HECESP WITH CORRELATIVO.COD_HECESP+1
+SELECT PACIENTE
+SELECT HECES_ENCA
+SELECT METAZOARIO
+SELECT PROTOZOARIO
+APPEND BLANK
+INSERT INTO METAZOARIO(COD_HECESM,ASCARIS_HUEVO,HYMEN_HUEVO,OTROS_HUEVO,STRONGY_HUEVO,TRICHURIS_HUEVO,UNCINA_HUEVO,LARVAS_ASCARIS,LARVAS_HYMEN,LARVAS_OTROS,LARVAS_STRONGY,LARVAS_TRICHURIS,LARVAS_UNCINA) VALUES (CORRELATIVO.COD_HECESM,ThisForm.chkascaris_huevo.Value,ThisForm.chkhymen_huevo.Value,ThisForm.chkotros_huevo.Value,ThisForm.chkstrongy_huevo.Value,ThisForm.chktrichuris_huevo.Value,ThisForm.chkuncina_huevo.Value,ThisForm.chklarvas_ascaris.Value,ThisForm.chklarvas_hymen.Value,ThisForm.chklarvas_otros.Value,ThisForm.chklarvas_strongy.Value,ThisForm.chklarvas_trichuris.Value,ThisForm.chklarvas_uncina.VALUE)
+INSERT INTO PROTOZOARIO(COD_HECESP,ACTI_CHILOMA,ACTI_ENDOLIMA,ACTI_ENTAMOC,ACTI_ENTAMOH,ACTI_GIARDIA,ACTI_OTRO,CHILOMA_QUIS,ENDOLIMA_QUIS,ENTAMOC_QUIS,ENTAMOH_QUIS,GIARDIA_QUIS,OTRO_QUIS) VALUES(CORRELATIVO.COD_HECESP,ThisForm.chkacti_chiloma.Value,ThisForm.chkacti_endolima.Value,ThisForm.chkacti_entamoc.Value,ThisForm.chkacti_entamoh.Value,ThisForm.chkacti_giardia.Value,ThisForm.chkacti_otro.Value,ThisForm.chkchiloma_quis.Value,ThisForm.chkendolima_quis.Value,ThisForm.chkentamoc_quis.Value,ThisForm.chkentamoh_quis.Value,ThisForm.chkgiardia_quis.Value,ThisForm.chkotro_quis.VALUE)
+INSERT INTO HECES_ENCA(COD_PACIENTE,COD_HECESM,COD_HECESP,BACTERIAS,COLOR,CONSISTENCIA,FECHA_EXAMEN,HEMATIES,LEUCOCITOS,LEVADURAS,MACROSCOPICOS,MICROSCOPICOS,MUCUS,OBSERVACION) VALUES(CORRELATIVO.PACIENTE,CORRELATIVO.COD_HECESM,CORRELATIVO.COD_HECESP,ThisForm.txtBacterias.Value,ThisForm.txtColor.Value,ThisForm.txtConsistencia.Value,ThisForm.txtFecha_examen.Value,ThisForm.txtHematies.Value,ThisForm.txtLeucocitos.Value,ThisForm.txtLevaduras.Value,ThisForm.txtMacroscopicos.Value,ThisForm.txtMicroscopicos.Value,ThisForm.cboMucus.Value,ThisForm.txtObservacion.VALUE)
+Thisform.Refresh
+ThisForm.txtFecha_examen.Value=HORA1
+ThisForm.cboCod_paciente.SetFocus
+
+*=== undefined :: Click
+*DO FORM "c:\documents and settings\administrador\mis documentos\visual foxpro projects\apliocon\formularios\consulta1.scx" WITH "PACIENTE"
+
+*=== undefined :: Click
+ThisForm.Combo1.Visible=.T.
+ThisForm.Combo1.SetFocus
+
+*=== undefined :: LostFocus
+THISFORM.Refresh
+
+*=== undefined :: Click
+*IF DELETED()
+*	RECALL
+*ELSE
+*	DELETE
+*ENDIF
+*THISFORM.Refresh
+
+*=== undefined :: Click
+THISFORM.Botones(.F.)
+TABLEUPDATE()
+THISFORM.Refresh
+
+*=== undefined :: Click
+THISFORM.Botones(.F.)
+TABLEREVERT()
+SKIP -1
+THISFORM.Refresh
+
+*=== undefined :: Click
+Thisform.Release
+
+*=== undefined :: LostFocus
+RESPUESTA=MESSAGEBOX("Desea modificar los datos",4+32+0,"Modificación")
+IF RESPUESTA=6
+	THISFORM.Botones(.T.)
+	THIS.Visible=.F.
+	ThisForm.cboCod_paciente.Enabled=.F.
+	THISFORM.Refresh
+	THISFORM.txtColor.SetFocus
+ELSE
+	THIS.Visible= .F.
+ENDIF
+
+*=== undefined :: Valid
+THISFORM.Refresh

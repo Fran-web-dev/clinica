@@ -1,0 +1,103 @@
+Formulario: Clases/botonesa.vcx  registros=12  metodos=11
+
+*=== undefined :: Click
+Thisform.Botones(.F.)
+FechaB=DATETIME()
+ThisForm.Container1.Adicion.Visible=.T.
+ThisForm.Container1.Adicion.SetFocus
+SELECT Bacteriolo
+APPEND BLANK
+Thisform.Refresh
+ThisForm.Container1.txtFecha_examen.Value=FechaB
+ThisForm.Container1.txtCod_paciente.Enabled=.F.
+ThisForm.Refresh
+
+*=== undefined :: Click
+DO FORM "c:\apliocon\formularios\consulta1.scx" WITH "ExámenesH"
+
+*=== undefined :: Click
+Informacion=MESSAGEBOX("Desea modificar la informacion del Examen",4+48+0,"Informacion")
+IF Informacion=6 THEN 
+	ThisForm.Container1.Modi_exa.Visible=.T.
+	ThisForm.Container1.Modi_exa.SetFocus
+ELSE 
+	Inf2=MESSAGEBOX("Desea modificar el Codigo del Paciente",4+48+0,"Informacion")
+	IF Inf2=6 THEN 
+		Valorg=ALLTRIM(STR(ThisForm.Container1.txtCod_paciente.value))
+		ThisForm.Container1.Modi_paciente.Visible= .T.
+		ThisForm.Container1.Modi_paciente.SetFocus 
+	ENDIF 
+ENDIF
+
+*=== undefined :: LostFocus
+Thisform.Refresh
+
+*=== undefined :: Click
+*IF DELETED()
+*	RECALL
+*ELSE
+*	DELETE
+*ENDIF
+*THISFORM.Refresh
+
+*=== undefined :: Click
+THISFORM.Botones(.F.)
+LOCAL vaño,vmes,vcodigop,vcodigoe,vcodigom,dato1,dato2,dato3
+vaño=ALLTRIM(STR(YEAR(ThisForm.Container1.txtFecha_examen.value)))
+vmes=ALLTRIM(STR(MONTH(ThisForm.Container1.txtFecha_examen.value)))
+vdia=ALLTRIM(STR(DAY(ThisForm.Container1.txtFecha_examen.value)))
+vcodigop=ALLTRIM(STR(ThisForm.Container1.txtCod_paciente.value))
+vcodigoe=6
+vcodigom=ALLTRIM(STR(ThisForm.Container1.cboCodigo_medico.value))
+dato1=vaño+vmes+vcodigop+STR(vcodigoe)
+dato2=vaño+vmes+vcodigom+STR(vcodigoe)
+dato3=vaño+vmes+vdia+STR(vcodigoe)
+SELECT Esta_med
+TABLEUPDATE(1,.T.,"Esta_med")
+IF !SEEK(dato2,"Esta_med") THEN 
+	FOUND()
+	INSERT INTO Esta_med(año,mes,codigo_medico) values(vaño,vmes,vcodigom)
+ENDIF 
+REPLACE Esta_med.n_examen WITH Esta_med.n_examen+1
+SELECT Esta_pac
+TABLEUPDATE(1,.T.,"Esta_pac")
+IF !SEEK(dato1,"Esta_pac") THEN 
+	FOUND()
+	INSERT INTO Esta_pac(año,mes,cod_paciente,cod_examen) values(vaño,vmes,vcodigop,vcodigoe)
+ENDIF 
+REPLACE Esta_pac.n_examen WITH Esta_pac.n_examen+1
+SELECT Esta_exa
+TABLEUPDATE(1,.T.,"Esta_exa")
+IF SEEK(dato3,"Esta_exa") THEN 
+	FOUND()
+	INSERT INTO Esta_exa(año,mes,dia,cod_examen) values(vaño,vmes,vdia,vcodigoe)
+ENDIF
+REPLACE Esta_exa.cantidad WITH Esta_exa.cantidad+1
+TABLEUPDATE()
+THISFORM.Refresh
+
+*=== undefined :: LostFocus
+IF PasoBac=1 THEN 
+	REPLACE Correlativo.Cod_batelo WITH Correlativo.Cod_batelo+1
+	REPLACE Bacteriolo.Cod_Paciente WITH (ThisForm.Container1.txtCod_paciente.value)
+	REPLACE Bacteriolo.Cod_usuario WITH Usuario_C
+	REPLACE Bacteriolo.Cod_examen WITH 6
+ELSE
+	Thisform.Refresh
+ENDIF
+
+*=== undefined :: Click
+THISFORM.Botones(.F.)
+TABLEREVERT()
+SKIP -1
+THISFORM.Refresh
+
+*=== undefined :: Click
+Thisform.Release
+
+*=== undefined :: Click
+ThisForm.Container1.Impresion.Visible=.T.
+ThisForm.Container1.Impresion.SetFocus
+
+*=== undefined :: LostFocus
+Thisform.Refresh

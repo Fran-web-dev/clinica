@@ -1,0 +1,110 @@
+Formulario: Formularios/tipo_cul.scx  registros=29  metodos=15
+
+*=== undefined :: botones
+LPARAMETERS Botones
+ThisForm.Container1.txtCod_cultivo.Enabled=Botones
+ThisForm.Container1.txtNombre_tipo.Enabled=Botones
+ThisForm.Container1.txtFecha_agre.Enabled=.F.
+ThisForm.Container2.Adicionar.Enabled     =!Botones
+ThisForm.Container2.Modificar.Enabled     =!Botones
+ThisForm.Container2.Guardar.Enabled       =Botones
+ThisForm.Container2.Cancelar.Enabled      =Botones
+ThisForm.Container2.Salir.Enabled         =!Botones
+ThisForm.Container3.Primero.Enabled       =!Botones
+ThisForm.Container3.Siguiente.Enabled     =!Botones
+ThisForm.Container3.Anterior.Enabled      =!Botones
+ThisForm.Container3.Ultimo.Enabled        =!Botones
+
+*=== undefined :: Activate
+SELECT Tipo_cul
+Thisform.Refresh
+
+*=== undefined :: Init
+SET DATE BRITISH
+ThisForm.Botones(.F.)
+PUBLIC FechaH,Usov,Usuario_C
+FechaH=DATETIME()
+Usov=0
+ThisForm.Container1.txtFecha_agre.Enabled= .F. 
+ThisForm.Refresh
+
+*=== undefined :: Click
+Thisform.Botones(.T.)
+SELECT Tipo_cul
+APPEND BLANK
+Usov=1
+Thisform.Refresh
+ThisForm.Container1.txtFecha_agre.Value=FechaH
+ThisForm.Container1.txtFecha_agre.Enabled= .F. 
+ThisForm.Container1.txtCod_cultivo.Enabled= .F.
+ThisForm.Container1.txtNombre_tipo.SetFocus
+
+*=== undefined :: Click
+ThisForm.Container1.Modificar.Visible= .T.
+ThisForm.Container1.Modificar.SetFocus
+
+*=== undefined :: Click
+Thisform.Botones(.F.)
+TABLEUPDATE()
+Thisform.Refresh
+
+*=== undefined :: LostFocus
+IF Usov=1 THEN 
+	Replace Correlativo.Cod_cultivo WITH Correlativo.Cod_cultivo+1
+	Replace Tipo_cul.cod_usuario WITH Usuario_C
+ELSE
+	Thisform.Refresh
+ENDIF
+
+*=== undefined :: Click
+Thisform.Botones(.F.)
+TABLEREVERT()
+SKIP -1
+Thisform.Refresh
+
+*=== undefined :: Click
+Thisform.Release
+
+*=== undefined :: Click
+SELECT Tipo_cul
+GO TOP
+THISFORM.REFRESH
+
+*=== undefined :: Click
+SELECT Tipo_cul
+IF NOT(EOF()) THEN
+	SKIP +1
+ELSE
+	GO BOTTOM
+ENDIF
+THISFORM.REFRESH
+
+*=== undefined :: Click
+SELECT Tipo_cul
+IF NOT(BOF()) THEN
+	SKIP -1
+ELSE
+	GO TOP
+ENDIF
+THISFORM.REFRESH
+
+*=== undefined :: Click
+SELECT Tipo_cul
+GO BOTTOM 
+THISFORM.REFRESH
+
+*=== undefined :: Valid
+Thisform.Refresh
+
+*=== undefined :: LostFocus
+MensajeTipo=MESSAGEBOX("Desea modificar el Registro",4+32+0,"Modificación")
+IF MensajeTipo=6 THEN 
+	Thisform.Botones(.T.)
+	This.Visible= .F.
+	ThisForm.container1.txtCod_cultivo.Enabled= .F.
+	Thisform.Refresh 
+	Thisform.Container1.txtNombre_tipo.SetFocus 
+ELSE
+	This.Visible= .F.
+	TABLEREVERT()
+ENDIF

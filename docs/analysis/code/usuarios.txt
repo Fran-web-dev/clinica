@@ -1,0 +1,179 @@
+Formulario: Formularios/usuarios.scx  registros=26  metodos=17
+
+*=== undefined :: botones
+LPARAMETERS Botones
+Thisform.SetAll("Enabled",Botones,"Textbox")
+Thisform.SetAll("Enabled",Botones,"Combobox")
+ThisForm.Container1.Agregar.Enabled   =!botones
+ThisForm.Container1.Activar.Enabled   =!botones
+ThisForm.Container1.Desactivar.Enabled=!botones
+ThisForm.Container1.Guardar.Enabled   =botones
+ThisForm.Container1.Cancelar.Enabled  =botones
+ThisForm.Container2.Primero.Enabled   =!botones
+ThisForm.Container2.Siguiente.Enabled =!botones
+ThisForm.Container2.Anterior.Enabled  =!botones
+ThisForm.Container2.Ultimo.Enabled    =!botones
+ThisForm.Container1.Salir.Enabled     =!botones
+
+*=== undefined :: conversion
+LPARAMETERS CLAVEREAL
+PUBLIC CLAVEIRREAL
+claveirreal=""
+FOR V=1 TO LEN(CLAVEREAL)
+	claveirreal=claveirreal+CHR(ASC(SUBSTR(CLAVEREAL,V))+17)+'û'
+ENDFOR
+
+*=== undefined :: Init
+Thisform.Botones(.F.)
+PUBLIC B,Comparar
+B=0
+Comparar=""
+
+*=== undefined :: Activate
+SELECT Usuario
+SELECT Correlativo
+Thisform.Refresh
+
+*=== undefined :: Valid
+SELECT Usuario FROM Usuario WHERE Usuario.Usuario=(This.value) INTO CURSOR Comparacion
+Comparar=Comparacion.Usuario
+DO CASE
+	CASE EMPTY(This.value)
+		MESSAGEBOX(("No debe dejar en blanco")+(CHR(13))+("el cuadro de Usuario"),0+64+0,"Ayuda de Mensaje")
+		RETURN 0
+	CASE Comparar=(This.Value)
+		MESSAGEBOX("Este Usuario ya existe",0,"Error")
+		RETURN 0
+ENDCASE
+
+*=== undefined :: LostFocus
+PUBLIC clave2
+Thisform.conversion(ALLTRIM(this.value))
+clave2=claveirreal
+IF clave1==clave2
+	Replace Usuario.clave WITH clave1
+	Replace Usuario.Estado WITH "A" WHILE Usuario.usuario==(ThisForm.txtUsuario.value)
+	Thisform.Botones(.F.)
+ELSE
+	MESSAGEBOX("Clave no es la correcta",0,"Error grave")	
+	ThisForm.Clave.SetFocus 
+ENDIF
+
+*=== undefined :: LostFocus
+PUBLIC clave1
+Thisform.conversion(ALLTRIM(this.value))
+clave1=claveirreal
+
+*=== undefined :: Click
+If not(bof())
+	If not (eof())
+		ResultadoA=messagebox("Desea activar el Usuario",3+64+512,"Activar")
+		If ResultadoA=6 Then
+			Replace Usuario.Estado WITH "A" WHILE Usuario.Usuario==(ThisForm.txtUsuario.value)
+			Go top 
+			ThisForm.refresh
+		Else
+			If ResultadoA=2
+				Wait Window "Activación Cancelada" Nowait 	
+			Else
+				If ResultadoA=7
+					Wait Window "Buena Decisión, puede ser que Usuario no se autorice" Nowait
+				Endif
+			Endif
+		Endif
+	Else
+		Wait Window "No hay registro que Activar" Nowait
+	Endif
+Else
+	Wait Window "No hay registro que Activar" Nowait
+Endif
+ThisForm.refresh
+
+*=== undefined :: Click
+Thisform.Botones(.F.)
+TABLEUPDATE(1,.T.,"Usuario")
+Thisform.Refresh
+
+*=== undefined :: Click
+Thisform.Botones(.T.)
+SELECT Usuario
+APPEND BLANK
+B=1
+ThisForm.Clave.Value=""
+ThisForm.Confirmacion.Value=""
+Thisform.Refresh
+ThisForm.txtUsuario.SetFocus
+IF (B=1) THEN 
+	Replace Correlativo.Cod_usuario WITH Correlativo.Cod_usuario+1
+ELSE
+	Thisform.Refresh 
+ENDIF
+
+*=== undefined :: Click
+If not(bof())
+	If not (eof())
+		*Resultado=messagebox("Desea eliminar el registro",3+64+512,"Eliminar")
+		Resultado=messagebox("Desea desactivar el Usuario",3+64+512,"Desactivar")
+		If Resultado=6 Then
+			*Delete
+			Replace Usuario.Estado WITH "D" WHILE Usuario.Usuario==(ThisForm.txtUsuario.value)
+			*Pack
+			Go top 
+			ThisForm.refresh
+		Else
+			If Resultado=2
+				Wait Window "Desactivación Cancelada" Nowait 	
+			Else
+				If Resultado=7
+					Wait Window "Buena Decisión, puede necesitar activo el registro" Nowait
+				Endif
+			Endif
+		Endif
+	Else
+		Wait Window "No hay registro que Desactivar" Nowait
+	Endif
+Else
+	Wait Window "No hay registro que Desactivar" Nowait
+Endif
+ThisForm.refresh
+
+*=== undefined :: Click
+Thisform.Release
+
+*=== undefined :: Click
+Thisform.Botones(.F.)
+TABLEREVERT(.T.,"Usuario")
+IF (B=1) THEN 
+	Replace Correlativo.Cod_usuario WITH Correlativo.Cod_usuario-1
+ELSE
+	Thisform.Refresh 
+ENDIF
+Thisform.Refresh
+
+*=== undefined :: Click
+SELECT Usuario
+GO TOP
+THISFORM.REFRESH
+
+*=== undefined :: Click
+SELECT Usuario
+IF NOT(EOF()) THEN
+	SKIP +1
+ELSE
+	GO BOTTOM
+ENDIF
+THISFORM.REFRESH
+
+*=== undefined :: Click
+SELECT Usuario
+IF NOT(BOF()) THEN
+	SKIP -1
+ELSE
+	GO TOP
+ENDIF
+THISFORM.REFRESH
+
+*=== undefined :: Click
+SELECT Usuario
+GO BOTTOM 
+THISFORM.REFRESH

@@ -1,0 +1,98 @@
+Formulario: Formularios/datos_me.scx  registros=38  metodos=12
+
+*=== undefined :: botones
+LPARAMETERS Botones
+ThisForm.Container1.SetAll("Enabled",Botones,"textbox")
+ThisForm.Container1.txtAgregado.Enabled=.F.
+*ThisForm.Container1.SetAll("Enabled",Botones,"combobox")
+ThisForm.Container1.cboSexo.Enabled        =Botones
+ThisForm.Container1.Setall("Enabled",Botones,"editbox")
+ThisForm.Container2.Guardar.Enabled        =Botones
+ThisForm.Container2.Cancelar.Enabled       =Botones
+ThisForm.Container2.Adicion.Enabled        =!Botones
+ThisForm.Container2.Modificar.Enabled      =!Botones
+ThisForm.Container2.Salir.Enabled          =!Botones
+
+*=== undefined :: Init
+SET DATE BRITISH
+THISFORM.Botones(.F.)
+PUBLIC HORAM,PasoMe
+*HORAM=DATETIME()
+PasoMe=0
+ThisForm.Container1.txtAgregado.Enabled=.F.
+THISFORM.Refresh
+
+*=== undefined :: Activate
+SELECT MEDICO
+THISFORM.Refresh
+
+*=== undefined :: Valid
+DO CASE
+	CASE SEEK (This.Value,"Medico1")
+		MESSAGEBOX("Codigo ya existe",0,"Error")
+		RETURN=0
+	CASE EMPTY(This.Value)
+		TABLEREVERT()
+		SKIP -1
+		THISFORM.Botones(.F.) 
+ENDCASE
+
+*=== undefined :: Valid
+Thisform.Refresh
+
+*=== undefined :: LostFocus
+Actualiza=MESSAGEBOX("Desea Modificar Registro",4+32+0,"Actualizacion")
+IF Actualiza=6 THEN
+	THISFORM.Botones(.T.)
+	THIS.Visible= .F.
+	PasoMe=0
+	This.parent.txtCodigo_medico.Enabled= .F. 
+	THISFORM.Refresh
+	This.parent.txtApellidos.SetFocus 
+ELSE
+	THIS.Visible= .F. 
+ENDIF
+
+*=== undefined :: LostFocus
+IF PasoMe=1 THEN 
+	REPLACE CORRELATIVO.CODIGO_MEDICO WITH CODIGO_MEDICO+1
+ELSE
+	Thisform.Refresh 
+ENDIF
+
+*=== undefined :: Click
+THISFORM.Botones(.F.)
+TABLEUPDATE()
+THISFORM.Refresh
+
+*=== undefined :: Click
+THISFORM.Botones(.F.)
+TABLEREVERT()
+SKIP -1
+THISFORM.Refresh
+
+*=== undefined :: Click
+THISFORM.Release
+
+*=== undefined :: Click
+ThisForm.Container1.Actualiza.Visible=.T.
+ThisForm.Container1.Actualiza.SetFocus
+
+*=== undefined :: Click
+SELECT MAX(Codigo_medico) Codme FROM Medico INTO CURSOR Codme
+IF Correlativo.Codigo_medico=Codme+1 then
+	THISFORM.Botones(.T.)
+	HORAM=DATETIME()
+	SELECT MEDICO
+	APPEND BLANK
+	PasoMe=1
+	*REPLACE CORRELATIVO.CODIGO_MEDICO WITH CODIGO_MEDICO+1
+	THISFORM.Refresh
+	ThisForm.Container1.txtAgregado.Value=HORAM
+	ThisForm.Container1.txtAgregado.Enabled= .F. 
+	ThisForm.Container1.txtCodigo_medico.Enabled=.F.
+	ThisForm.Container1.txtApellidos.SetFocus
+	*ThisForm.Container1.txtCodigo_medico.SetFocus 
+ELSE 
+	REPLACE Correlativo.Codigo_medico WITH Codme+1
+ENDIF

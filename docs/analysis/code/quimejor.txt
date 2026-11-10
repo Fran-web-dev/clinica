@@ -1,0 +1,470 @@
+Formulario: Formularios/quimejor.scx  registros=87  metodos=34
+
+*=== undefined :: botones
+LPARAMETERS Botones
+IF Nivel_C!=3 THEN 
+	ThisFormset.QuimicaM.txtCod_paciente.Enabled         =Botones
+	ThisFormset.QuimicaM.txtNombres.Enabled              =Botones
+	ThisFormset.QuimicaM.txtApellidos.Enabled            =Botones
+	ThisFormset.QuimicaM.cboSexo.Enabled                 =Botones
+	ThisFormset.QuimicaM.txtEdad.Enabled                 =Botones
+	ThisFormset.QuimicaM.txtDireccion.Enabled            =Botones
+	ThisFormset.QuimicaM.txtTelefono.Enabled             =Botones
+	ThisFormset.QuimicaM.txtCodigo_medico.Enabled        =Botones
+	ThisFormset.QuimicaM.txtCod_quimica.Enabled          =Botones
+	ThisFormset.QuimicaM.Container2.Grid1.Enabled        =Botones
+	ThisFormset.QuimicaM.Container3.Guardado.Enabled     =Botones
+	ThisFormset.QuimicaM.Container3.Cancelar.Enabled     =Botones
+	ThisFormset.QuimicaM.Añadir.Enabled                  =Botones
+	ThisFormset.QuimicaM.Container3.Primero.Enabled      =!Botones
+	ThisFormset.QuimicaM.Container3.Siguiente.Enabled    =!Botones
+	ThisFormset.QuimicaM.Container3.Anterior.Enabled     =!Botones
+	ThisFormset.QuimicaM.Container3.Ultimo.Enabled       =!Botones
+	ThisFormset.QuimicaM.Container2.Grid1.Nombre_pru.Text1.Enabled=!Botones
+	ThisFormset.QuimicaM.Container2.Grid1.Rango_refe.Text1.Enabled=!Botones
+	ThisFormset.QuimicaM.Container3.Adicion.Enabled      =!Botones
+	ThisFormset.QuimicaM.Container3.Consulta.Enabled     =!Botones
+	ThisFormset.QuimicaM.Container3.Modificacion.Enabled =!Botones
+	ThisFormset.QuimicaM.Container3.Impresion.Enabled    =!Botones
+	ThisFormset.QuimicaM.Container3.Salida.Enabled       =!Botones
+ELSE
+	ThisFormset.QuimicaM.txtCod_paciente.Enabled         =Botones
+	ThisFormset.QuimicaM.txtNombres.Enabled              =Botones
+	ThisFormset.QuimicaM.txtApellidos.Enabled            =Botones
+	ThisFormset.QuimicaM.cboSexo.Enabled                 =Botones
+	ThisFormset.QuimicaM.txtEdad.Enabled                 =Botones
+	ThisFormset.QuimicaM.txtDireccion.Enabled            =Botones
+	ThisFormset.QuimicaM.txtTelefono.Enabled             =Botones
+	ThisFormset.QuimicaM.txtCodigo_medico.Enabled        =Botones
+	ThisFormset.QuimicaM.txtCod_quimica.Enabled          =Botones
+	ThisFormset.QuimicaM.Container2.Grid1.Enabled        =Botones
+	ThisFormset.QuimicaM.Container3.Guardado.Enabled     =Botones
+	ThisFormset.QuimicaM.Container3.Cancelar.Enabled     =Botones
+	ThisFormset.QuimicaM.Añadir.Enabled                  =Botones
+	ThisFormset.QuimicaM.Container3.Primero.Enabled      =.F.
+	ThisFormset.QuimicaM.Container3.Siguiente.Enabled    =.F.
+	ThisFormset.QuimicaM.Container3.Anterior.Enabled     =.F.
+	ThisFormset.QuimicaM.Container3.Ultimo.Enabled       =.F.
+	ThisFormset.QuimicaM.Container2.Grid1.Nombre_pru.Text1.Enabled=.F.
+	ThisFormset.QuimicaM.Container2.Grid1.Rango_refe.Text1.Enabled=.F.
+	ThisFormset.QuimicaM.Container3.Adicion.Enabled      =.F.
+	ThisFormset.QuimicaM.Container3.Consulta.Enabled     =!Botones
+	ThisFormset.QuimicaM.Container3.Modificacion.Enabled =.F.
+	ThisFormset.QuimicaM.Container3.Impresion.Enabled    =!Botones
+	ThisFormset.QuimicaM.Container3.Salida.Enabled       =!Botones
+ENDIF
+
+*=== undefined :: Activate
+SELECT Correlativo
+SELECT Detalle
+SELECT Quimejor
+SELECT Paciente
+
+*=== undefined :: Init
+SET DATE BRITISH
+Thisformset.Botones(.F.)
+PUBLIC Fecha,PasoQui,vconsulta,W_Output,presion,consulta,cuantas,Cp,VieneM,Agregue,Nivel_C
+*Fecha=DATETIME()
+ThisFormset.QuimicaM.txtFecha_examen.value=Fecha
+PasoQui=0
+vconsulta=""
+presion=.F.
+consulta=.F.
+cuantas=0
+Cp=0
+VieneM=0
+Agregue=0
+ThisFormset.quimicaM.txtFecha_examen.Enabled= .F.
+ThisFormset.Prueba.Enabled= .F.
+ThisFormset.QuimicaM.Container2.Grid1.Enabled= .F.
+Thisform.Refresh
+*** Definición de Ventana para Reportes *** 
+DEFINE WINDOW W_Output FROM 4,20 TO 50,125 ;
+TITLE '»» UFG «« Informes Ocón Representaciones, S.A. de C.V.' ;
+NOCLOSE NOFLOAT NOGROW NOZOOM NOMDI SYSTEM 
+*SELECT Codigo_pru,Nombre_pru,Rango_refe,Resultado,Unidad_med ;
+FROM Detalle WHERE Cod_quimica=(ThisForm.txtCod_quimica.value) INTO CURSOR M
+
+*=== undefined :: Activate
+*SELECT Paciente
+*SELECT Prue_qui
+*SELECT Medico
+SELECT Correlativo
+*SELECT Detalle
+*SELECT Codigo_pru,Nombre_pru,Rango_refe,Resultado,Unidad_med ;
+FROM Detalle WHERE Cod_paciente=(ThisForm.txtCod_paciente.value) ;
+AND Cod_quimica=(ThisForm.txtCod_quimica.value)
+SELECT Quimejor
+Thisform.Refresh
+
+*=== undefined :: Valid
+Thisformset.QuimicaM.Refresh
+
+*=== undefined :: LostFocus
+Adicion=MESSAGEBOX("Es correcto el código de Paciente",4+32+0,"Agregar")
+IF Adicion=6 THEN 
+	Thisformset.Botones(.T.)
+	This.Visible= .F.
+	PasoQui=1
+	ThisFormset.QuimicaM.txtCod_paciente.Enabled= .F.
+	Cp=(ThisFormset.QuimicaM.txtCod_paciente.value)
+	ThisFormset.QuimicaM.txtNombres.Enabled= .F.
+	ThisFormset.QuimicaM.txtApellidos.Enabled= .F.
+	ThisFormset.QuimicaM.cboSexo.Enabled= .F.
+	ThisFormset.QuimicaM.txtEdad.Enabled= .F.
+	ThisFormset.QuimicaM.txtCodigo_medico.Enabled= .F.
+	ThisFormset.QuimicaM.txtDireccion.Enabled= .F.
+	ThisFormset.QuimicaM.txtTelefono.Enabled= .F.
+	ThisFormset.QuimicaM.txtCod_quimica.Enabled= .F.
+	*Cq=(ThisFormset.QuimicaM.txtCod_quimica.value)
+	Thisformset.QuimicaM.txtFecha_examen.Value=Fecha
+	ThisFormset.QuimicaM.Container2.Grid1.Enabled= .T. 
+	Thisform.Refresh
+	*ThisFormset.QuimicaM.Container2.Grid1.Codigo_pru.Text1.setfocus
+	ThisFormset.QuimicaM.Añadir.SetFocus
+ELSE
+	This.Visible= .F.
+	Thisformset.Botones(.F.)
+	IF Agregue=1 THEN 
+		TABLEUPDATE(1,.T.,"Detalle")
+	ENDIF
+ENDIF
+
+*=== undefined :: LostFocus
+*ThisFormset.QuimicaM.Container2.Grid1.NOMBRE_PRU.Text1.Value=ACTUAL.Nombre_pru
+*ThisFormset.QuimicaM.Container2.Grid1.RANGO_REFE.Text1.Value=ACTUAL.Rango_refe
+*ThisFormset.QuimicaM.Container2.Grid1.UNIDAD_MED.Text1.Value=ACTUAL.Unidad_med
+IF VieneM=0 THEN 
+	SELECT Paciente
+	SELECT Nombre_pru,Rango_refe,Unidad_med FROM Prue_qui ;
+	WHERE codigo_pru=(This.value) INTO CURSOR ACTUAL
+	ThisFormset.QuimicaM.Container2.Grid1.NOMBRE_PRU.Text1.Value=ACTUAL.Nombre_pru
+	ThisFormset.QuimicaM.Container2.Grid1.RANGO_REFE.Text1.Value=ACTUAL.Rango_refe
+	ThisFormset.QuimicaM.Container2.Grid1.UNIDAD_MED.Text1.Value=ACTUAL.Unidad_med
+	ThisFormset.QuimicaM.Container2.Grid1.Nombre_pru.Text1.enabled= .F.
+	ThisFormset.QuimicaM.Container2.Grid1.Rango_refe.Text1.enabled= .F.
+	ThisFormset.QuimicaM.Container2.Grid1.Unidad_med.Text1.enabled= .F.
+	Thisform.Refresh
+	ThisFormset.QuimicaM.Container2.Grid1.Resultado.Text1.SetFocus
+ELSE 
+	IF VieneM=1 THEN 
+		SELECT Paciente
+		SELECT Nombre_pru,Rango_refe,Unidad_med FROM Prue_qui ;
+		WHERE codigo_pru=(This.value) INTO CURSOR ACTUAL
+		ThisFormset.QuimicaM.Container2.Grid1.NOMBRE_PRU.Text1.Value=ACTUAL.Nombre_pru
+		ThisFormset.QuimicaM.Container2.Grid1.RANGO_REFE.Text1.Value=ACTUAL.Rango_refe
+		ThisFormset.QuimicaM.Container2.Grid1.UNIDAD_MED.Text1.Value=ACTUAL.Unidad_med
+		ThisFormset.QuimicaM.Container2.Grid1.Nombre_pru.Text1.enabled= .F.
+		ThisFormset.QuimicaM.Container2.Grid1.Rango_refe.Text1.enabled= .F.
+		ThisFormset.QuimicaM.Container2.Grid1.Unidad_med.Text1.enabled= .F.
+		Thisform.Refresh
+		ThisFormset.QuimicaM.Container2.Grid1.Resultado.Text1.SetFocus
+		Replace Quimejor.Codigo_pru WITH (ThisForm.Container2.Grid1.Codigo_pru.Text1.value) FOR Quimejor.Cod_quimica=(ThisFormset.QuimicaM.txtCod_quimica.value)
+*		Replace Quimejor.Resultado WITH (ThisForm.Container2.Grid1.Resultado.Text1.Value) FOR Quimejor.Cod_quimica=(ThisFormset.QuimicaM.txtCod_quimica.value)
+	ENDIF
+ENDIF 
+****
+*Replace Quimejor.Codigo_pru WITH ;
+(ThisForm.Container2.Grid1.Codigo_pru.Text1.value),;
+Quimejor.Resultado WITH (ThisForm.Container2.Grid1.Resultado.Text1.Value) ;
+FOR Quimejor.Cod_quimica=(ThisFormset.QuimicaM.txtCod_quimica.value)
+	*Replace Quimejor.Cod_paciente WITH (ThisForm.txtCod_paciente.Value)
+	*Replace Quimejor.Cod_quimica WITH (ThisForm.txtCod_quimica.value)
+	*Replace Quimejor.Fecha_examen WITH (ThisForm.txtFecha_examen.Value)
+	*Replace Quimejor.Codigo_pru WITH (ThisForm.Container2.Grid1.Codigo_pru.Text1.value)
+	*Replace Quimejor.Resultado WITH (ThisForm.Container2.Grid1.Resultado.Text1.Value)
+	*Replace Quimejor.numero WITH (ThisForm.Container2.Grid1.Numero.Text1.value)
+*ENDIF
+
+*=== undefined :: Valid
+IF (consulta=.F.) THEN 
+	IF !SEEK(This.Value,"prue_qui") THEN 
+		MESSAGEBOX("Prueba no Existe",0,"Error")
+		RETURN 0
+	ELSE
+		Consulta=.F.	
+		SELECT Nombre_pru,Rango_refe,Unidad_med FROM Prue_qui WHERE codigo_pru=(This.value) INTO CURSOR ACTUAL
+		Thisform.Refresh 
+	ENDIF
+ENDIF
+
+*=== undefined :: KeyPress
+LPARAMETERS nKeyCode, nShiftAltCtrl
+IF nKeyCode=-8
+	ThisFormset.Prueba.Visible= .T.
+	ThisFormset.Prueba.Enabled= .T.
+	consulta=.T.
+ENDIF
+
+*=== undefined :: LostFocus
+******Dejar esto
+*IF VieneM=1 THEN
+*	Replace Quimejor.Resultado WITH (ThisForm.Container2.Grid1.Resultado.Text1.Value) FOR Quimejor.Cod_quimica=(ThisFormset.QuimicaM.txtCod_quimica.value)
+*ENDIF
+******
+*Replace Detalle.Cod_paciente WITH (ThisFormset.QuimicaM.txtCod_paciente.value)
+*Replace Detalle.Cod_quimica WITH (ThisFormset.QuimicaM.txtCod_quimica.Value)
+*Replace Detalle.Fecha_examen WITH (ThisFormset.QuimicaM.txtFecha_examen.Value)
+*Replace Detalle.Codigo_pru WITH (ThisFormset.QuimicaM.Container2.Grid1.Codigo_pru.Text1.Value)
+*Replace Detalle.Nombre_pru WITH (ThisFormset.QuimicaM.Container2.Grid1.Nombre_pru.Text1.Value)
+*Replace Detalle.Resultado WITH (ThisFormset.QuimicaM.Container2.Grid1.Resultado.Text1.Value)
+*Replace Detalle.Rango_refe WITH (ThisFormset.QuimicaM.Container2.Grid1.Rango_refe.Text1.Value)
+*Replace Detalle.Unidad_med WITH (ThisFormset.QuimicaM.Container2.Grid1.Unidad_med.Text1.Value)
+*Replace Quimejor.Cod_paciente WITH (ThisFormset.QuimicaM.txtCod_paciente.Value)
+*Replace Quimejor.Cod_quimica WITH (ThisFormset.QuimicaM.txtCod_quimica.value)
+*Replace Quimejor.Codigo_pru WITH (ThisFormset.QuimicaM.Container2.Grid1.Codigo_pru.Text1.value)
+*Replace Quimejor.Resultado WITH (ThisFormset.QuimicaM.Container2.Grid1.Resultado.Text1.Value)
+*Replace Quimejor.numero WITH (ThisFormset.QuimicaM.Container2.Grid1.Numero.Text1.value)
+*Pregunta=MESSAGEBOX("Desea agregar otra prueba quimica a este paciente",4+32+0,"+ Pruebas +")
+*IF Pregunta=6 THEN
+*	Thisformset.QuimicaM.Container2.Grid1.CODIGO_PRU.Text1.enabled= .T.
+*	Thisformset.QuimicaM.Container2.Grid1.CODIGO_PRU.Text1.SetFocus 
+*ELSE
+*	ThisFormset.QuimicaM.Container3.Guardado.SetFocus
+*	Thisformset.Botones(.F.)
+*ENDIF
+
+*=== undefined :: Click
+SELECT Detalle
+APPEND BLANK
+SELECT Quimejor
+APPEND BLANK
+Fecha=DATETIME()
+*SELECT MAX(numero) as cuantas FROM Detalle WHERE Cod_paciente=(ThisForm.txtCod_paciente.value)
+ThisFormset.QuimicaM.Container2.Grid1.NUMERO.Text1.Value=cuantas+1
+numero=(ThisFormset.QuimicaM.Container2.Grid1.NUMERO.text1.Value)
+ThisFormset.QuimicaM.Container2.Grid1.Enabled=.T.
+ThisFormset.QuimicaM.txtFecha_examen.Value=Fecha
+ThisFormset.QuimicaM.Container2.Grid1.CODIGO_PRU.Text1.SetFocus
+
+*=== undefined :: Click
+Thisformset.Botones(.F.)
+Fecha=DATETIME()
+IF presion=.F. THEN
+	ThisFormset.QuimicaM.Adic_exa.Visible= .T. 
+	ThisFormset.QuimicaM.Adic_exa.Setfocus
+    ThisFormset.QuimicaM.txtCod_paciente.Enabled= .F.
+    SELECT Detalle
+    *SELECT Quimejor
+    APPEND BLANK
+    Agregue=1
+    ThisFormset.QuimicaM.txtFecha_examen.Value=Fecha
+	ThisFormset.QuimicaM.Container2.Grid1.Enabled=.F.
+    Thisform.Refresh 
+ELSE 
+	ThisFormset.QuimicaM.Container2.Grid1.Enabled= .F. 
+	TABLEREVERT(.T.,"Detalle")
+	TABLEREVERT(.T.,"Quimejor")
+	*This.Enabled= .F.
+ENDIF
+
+*=== undefined :: Click
+DO FORM "c:\apliocon\formularios\consulta1.scx" WITH "ExámenesQ"
+
+*=== undefined :: Click
+Presion=.T.
+ThisFormset.QuimicaM.Modi_exa.Visible= .T. 
+ThisFormset.QuimicaM.Modi_exa.SetFocus
+
+*=== undefined :: LostFocus
+Thisformset.QuimicaM.Refresh
+
+*=== undefined :: Click
+ThisFormset.QuimicaM.Impresion.Visible= .T. 
+ThisFormset.QuimicaM.Impresion.SetFocus
+
+*=== undefined :: LostFocus
+IF PasoQui=1 THEN 
+	Replace Correlativo.Cod_quimica WITH Correlativo.Cod_quimica+1
+	*Replace Detalle.Cod_paciente WITH (ThisFormset.QuimicaM.txtCod_paciente.value)
+	Replace Detalle.Cod_paciente WITH Cp
+	Replace Detalle.Cod_quimica WITH (ThisFormset.QuimicaM.txtCod_quimica.Value)
+	**Replace Detalle.Fecha_examen WITH (ThisFormset.QuimicaM.txtFecha_examen.Value)
+	*Replace Detalle.Fecha_examen WITH Fecha
+	*Replace Detalle.Codigo_pru WITH (ThisFormset.QuimicaM.Container2.Grid1.Codigo_pru.Text1.Value)
+	*Replace Detalle.Nombre_pru WITH (ThisFormset.QuimicaM.Container2.Grid1.Nombre_pru.Text1.Value)
+	*Replace Detalle.Resultado WITH (ThisFormset.QuimicaM.Container2.Grid1.Resultado.Text1.Value)
+	*Replace Detalle.Rango_refe WITH (ThisFormset.QuimicaM.Container2.Grid1.Rango_refe.Text1.Value)
+	*Replace Detalle.Unidad_med WITH (ThisFormset.QuimicaM.Container2.Grid1.Unidad_med.Text1.Value)
+	**Replace Quimejor.Cod_paciente WITH (ThisFormset.QuimicaM.txtCod_paciente.Value)
+	Replace Quimejor.Cod_paciente WITH Cp
+	Replace Quimejor.Cod_quimica WITH (ThisFormset.QuimicaM.txtCod_quimica.value)
+	Replace Quimejor.Codigo_pru WITH (ThisFormset.QuimicaM.Container2.Grid1.Codigo_pru.Text1.value)
+	Replace Quimejor.Resultado WITH (ThisFormset.QuimicaM.Container2.Grid1.Resultado.Text1.Value)
+	Replace Quimejor.numero WITH (ThisFormset.QuimicaM.Container2.Grid1.Numero.Text1.value)
+	Replace Quimejor.Fecha_examen WITH Fecha
+	ThisFormset.QuimicaM.Container2.Grid1.Enabled= .F.
+ELSE 
+	Thisformset.QuimicaM.Refresh
+ENDIF
+
+*=== undefined :: Click
+Thisformset.botones(.F.)
+TABLEUPDATE(1,.T.,"Quimejor")
+TABLEUPDATE(1,.T.,"Detalle")
+ThisFormset.QuimicaM.Añadir.Enabled= .F.
+Thisformset.QuimicaM.Refresh
+
+*=== undefined :: Click
+Thisformset.Botones(.F.)
+TABLEREVERT(.T.,"Detalle")
+TABLEREVERT(.T.,"Quimejor")
+*SKIP -1
+Thisformset.QuimicaM.Refresh
+
+*=== undefined :: Click
+Thisformset.QuimicaM.Release
+
+*=== undefined :: Click
+SELECT Detalle
+GO TOP 
+Thisform.Refresh
+
+*=== undefined :: Click
+SELECT Detalle
+IF NOT(EOF())
+	SKIP +1
+ELSE 
+	GO BOTTOM
+ENDIF
+Thisform.Refresh
+
+*=== undefined :: Click
+SELECT Detalle
+IF NOT(BOF()) THEN 
+	SKIP -1
+ELSE 
+	GO TOP 
+ENDIF 
+Thisform.Refresh
+
+*=== undefined :: Click
+SELECT Detalle
+GO BOTTOM 
+Thisform.Refresh
+
+*=== undefined :: Valid
+Thisformset.QuimicaM.txtCod_paciente.Refresh
+
+*=== undefined :: LostFocus
+Modi_exa=MESSAGEBOX("Es correcto el código de Exámen",4+32+0,"Agregar")
+IF Modi_exa=6
+	Thisformset.Botones(.T.)
+	This.Visible= .F.
+	PasoQui=0
+	ThisFormset.QuimicaM.txtCod_paciente.Enabled= .F.
+	ThisFormset.QuimicaM.txtNombres.Enabled= .F.
+	ThisFormset.QuimicaM.txtApellidos.Enabled= .F.
+	ThisFormset.QuimicaM.cboSexo.Enabled= .F.
+	ThisFormset.QuimicaM.txtEdad.Enabled= .F.
+	ThisFormset.QuimicaM.txtCodigo_medico.Enabled= .F.
+	ThisFormset.QuimicaM.txtDireccion.Enabled= .F.
+	ThisFormset.QuimicaM.txtTelefono.Enabled= .F.
+	ThisFormset.QuimicaM.txtCod_quimica.Enabled= .F.
+	Thisform.Refresh
+	ThisFormset.QuimicaM.Container2.Grid1.Codigo_pru.Text1.SetFocus
+	VieneM=1
+	**SELECT Cod_paciente FROM Detalle WHERE Detalle.Cod_quimica=(ThisFormset.QuimicaM.txtCod_quimica.value) INTO CURSOR JALADATO	
+	*SELECT a.Cod_paciente, b.Nombres, b.Apellidos, b.Sexo, b.edad, b.direccion, ;
+	b.codigo_medico, b.Telefono FROM Detalle a, Paciente b ;
+	WHERE a.Cod_quimica=(ThisFormset.QuimicaM.txtCod_quimica.value) ;
+	AND b.Cod_paciente=a.Cod_paciente INTO CURSOR JALADATO
+	**ThisFormset.QuimicaM.txtCod_paciente.value=JALADATO.Cod_paciente
+*	ThisFormset.QuimicaM.txtNombres.value=JALADATO.Nombres 
+*	ThisFormset.QuimicaM.txtApellidos.value=JALADATO.Apellidos
+*	ThisFormset.QuimicaM.cboSexo.value=JALADATO.Sexo
+*	ThisFormset.QuimicaM.txtEdad.value=JALADATO.edad
+*	ThisFormset.QuimicaM.txtCodigo_medico.value=JALADATO.codigo_medico
+*	ThisFormset.QuimicaM.txtDireccion.value=JALADATO.direccion
+*	ThisFormset.QuimicaM.txtTelefono.value=JALADATO.Telefono
+	Thisform.Refresh 
+ELSE
+	This.Visible= .F.
+ENDIF
+
+*=== undefined :: Valid
+Thisformset.QuimicaM.Refresh
+
+*=== undefined :: LostFocus
+Impresion=MESSAGEBOX("El código de Exámen a Imprimir es correcto",4+32+0,"Impresión")
+IF Impresion=6
+	Thisformset.Botones(.F.)
+	This.Visible= .F.
+	ThisFormset.QuimicaM.txtCod_paciente.Enabled= .F.
+	ThisFormset.QuimicaM.txtNombres.Enabled= .F.
+	ThisFormset.QuimicaM.txtApellidos.Enabled= .F.
+	ThisFormset.QuimicaM.cboSexo.Enabled= .F.
+	ThisFormset.QuimicaM.txtEdad.Enabled= .F.
+	ThisFormset.QuimicaM.txtCodigo_medico.Enabled= .F.
+	ThisFormset.QuimicaM.txtDireccion.Enabled= .F.
+	ThisFormset.QuimicaM.txtTelefono.Enabled= .F.
+	ThisFormset.QuimicaM.txtCod_quimica.Enabled= .F.
+*    REPORT FORM "C:\ApliOcon\Reportes\Quimicok.Frx" TO PRINTER PROMPT NOCONSOLE
+	REPORT FORM "C:\ApliOcon\Reportes\Quimimok.Frx" FOR Detalle.Cod_quimica=(ThisFormset.QuimicaM.txtCod_quimica.Value) PREVIEW WINDOWS W_Output NOEJECT NOCONSOLE
+	Thisformset.QuimicaM.Refresh
+ELSE
+	This.Visible= .F.
+ENDIF
+
+*=== undefined :: Init
+LPARAMETERS Consulta1
+PUBLIC Consulta,a
+Consulta=Consulta1
+a=""
+ThisForm.Text1.Lostfocus
+DO case
+	CASE Consulta=.T.
+		Thisform.Text1.Value=""
+ENDCASE
+
+*=== undefined :: Activate
+DO CASE
+	CASE Consulta=.T.
+		SELECT Prue_qui
+		SEEK Vconsulta 
+		Thisform.Refresh
+ENDCASE
+
+*=== undefined :: LostFocus
+a=(ALLTRIM(this.value))
+SELECT codigo_pru,nombre_pru,rango_refe,unidad_med FROM Prue_qui ;
+WHERE Prue_qui.nombre_pru=a INTO CURSOR TEMPORAL
+ThisForm.List1.ColumnCount=4
+ThisForm.List1.ColumnWidths="50,50,50,50"
+ThisForm.List1.ColumnLines= .T.
+ThisForm.List1.RowSourceType= 2
+ThisForm.List1.RowSource="TEMPORAL"
+
+*=== undefined :: Valid
+*IF EMPTY(This.Value)
+*	MESSAGEBOX("Debe escribir en Buscar")
+*	RETURN 0
+*ENDIF
+
+*=== undefined :: GotFocus
+DO CASE 
+	CASE Consulta=.T.
+		This.value=[]
+ENDCASE
+
+*=== undefined :: DblClick
+DO CASE
+	CASE Consulta=.T.
+		vconsulta=TEMPORAL.Nombre_pru
+		ThisFormset.QuimicaM.Container2.Grid1.Codigo_pru.Text1.Value=TEMPORAL.Codigo_pru
+		ThisFormset.QuimicaM.Container2.Grid1.Nombre_pru.Text1.Value=TEMPORAL.Nombre_pru
+		ThisFormset.QuimicaM.Container2.Grid1.Rango_refe.Text1.Value=TEMPORAL.Rango_refe
+		ThisFormset.QuimicaM.Container2.Grid1.Unidad_med.Text1.Value=TEMPORAL.Unidad_med
+		Thisform.Refresh
+		ThisFormset.QuimicaM.Container2.Grid1.Resultado.Text1.SetFocus
+		ThisForm.Visible= .F.
+		WAIT CLEAR 
+		ThisForm.Hide()
+ENDCASE
+Thisform.Refresh
+vconsulta=""
+presion=.F.
+Consulta=.F.
+ThisFormset.Prueba.Enabled= .F.
+Thisformset.Prueba.Visible= .F.
+Thisform.Release

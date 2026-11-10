@@ -1,0 +1,291 @@
+Formulario: Formularios/hematolo.scx  registros=98  metodos=21
+
+*=== undefined :: botones
+LPARAMETERS Botones
+IF Nivel_C!=3 THEN 
+	ThisForm.txtCod_paciente.enabled       =Botones
+	ThisForm.txtNombres.enabled            =Botones
+	ThisForm.txtApellidos.enabled          =Botones
+	ThisForm.cboSexo.enabled               =Botones
+	ThisForm.txtEdad.enabled               =Botones
+	ThisForm.txtMeses.enabled              =Botones
+	ThisForm.cboCodigo_medico.enabled      =Botones
+	ThisForm.edtDireccion.enabled          =Botones
+	ThisForm.txtTelefono.enabled           =Botones
+	ThisForm.txtCod_hemo.enabled           =Botones
+	ThisForm.txtGlobulos_rojo.enabled      =Botones
+	ThisForm.txtHemoglobina.enabled        =Botones
+	ThisForm.txtHematocrito.enabled        =Botones
+	ThisForm.txtVcm.enabled                =Botones
+	ThisForm.txtGbcm.enabled               =Botones
+	ThisForm.txtChbcm.enabled              =Botones
+	ThisForm.txtGlobulos_blan.enabled      =Botones
+	ThisForm.txtNeutro_banda.enabled       =Botones
+	ThisForm.txtNeutro_segme.enabled       =Botones
+	ThisForm.txtLinfocitos.enabled         =Botones
+	ThisForm.txtEosinofilos.enabled        =Botones
+	ThisForm.txtBasofilos.enabled          =Botones
+	ThisForm.txtMonocitos.enabled          =Botones
+	ThisForm.txtReticulocitos.enabled      =Botones
+	ThisForm.txtPlaquetas.enabled          =Botones
+	ThisForm.txtEritrosedimen.enabled      =Botones
+	ThisForm.txtSangramiento.enabled       =Botones
+	ThisForm.txtCoagulacion.enabled        =Botones
+	ThisForm.txtGota_gruesa.enabled        =Botones
+	ThisForm.edtObservaciones.enabled      =Botones
+	ThisForm.Guardar.Enabled               =Botones
+	ThisForm.Cancelar.Enabled              =Botones
+	ThisForm.Consultar.Enabled             =!Botones
+	ThisForm.Adicionar.Enabled             =!Botones
+	ThisForm.Modificar.Enabled             =!Botones
+	ThisForm.Imprimir.Enabled              =!Botones
+	ThisForm.Salir.Enabled                 =!Botones
+ELSE
+	Thisform.SetAll("Enabled",Botones,"TextBox")
+	ThisForm.cboSexo.enabled               =Botones
+	ThisForm.cboCodigo_medico.enabled      =Botones
+	Thisform.SetAll("Enabled",Botones,"EditBox")
+	ThisForm.Guardar.Enabled               =.F.
+	ThisForm.Cancelar.Enabled              =.F.
+	ThisForm.Consultar.Enabled             =!Botones
+	ThisForm.Adicionar.Enabled             =.F.
+	ThisForm.Modificar.Enabled             =.F.
+	ThisForm.Imprimir.Enabled              =!Botones
+	ThisForm.Salir.Enabled                 =!Botones
+ENDIF
+
+*=== undefined :: Activate
+SELECT Paciente
+SELECT Correlativo
+SELECT Hematologia
+SELECT Esta_med
+SELECT Esta_pac
+SELECT Examenes
+SELECT Esta_hem
+Thisform.Refresh
+
+*=== undefined :: Init
+SET DATE BRITISH
+Thisform.Botones(.F.)
+Public Fecha,PasoHe,vconsulta,W_Output,Nivel_C,Usuario_C,Valorg
+*Fecha=Datetime()
+PasoHe=0
+vconsulta=""
+Valorg=""
+ThisForm.txtFecha_examen.Enabled= .F.
+Thisform.Refresh
+***	Definicion de Ventana para Reportes
+DEFINE WINDOW W_Output FROM 4,20 TO 50,125 ;
+TITLE '»» UFG «« Informes Ocón Representaciones, S.A. de C.V.' ;
+NOCLOSE NOFLOAT NOGROW NOZOOM NOMDI SYSTEM
+
+*=== undefined :: Click
+SELECT MAX(Cod_hemo) Codhema FROM Hematologia INTO CURSOR Codhema
+IF Correlativo.Cod_hemo=Codhema+1 THEN 
+	Thisform.Botones(.F.)
+	Fecha=Datetime()
+	ThisForm.Adic_exa.Visible= .T.
+	ThisForm.Adic_exa.SetFocus
+	SELECT Hematologia
+	APPEND BLANK
+	Thisform.Refresh
+	ThisForm.txtFecha_examen.Value=Fecha
+	ThisForm.txtCod_paciente.Enabled= .F.
+	Thisform.Refresh
+ELSE
+	REPLACE Correlativo.Cod_hemo WITH Codhema+1
+ENDIF
+
+*=== undefined :: Click
+InfoHe=MESSAGEBOX("Desea modificar la informacion del Examen",4+48+0,"Informacion")
+IF InfoHe=6 THEN 
+	ThisForm.Modi_exa.Visible= .T.
+	ThisForm.Modi_exa.SetFocus
+ELSE
+	Inf3=MESSAGEBOX("Desea modificar el Codigo del Paciente",4+48+0,"Informacion")
+	IF Inf3=6 THEN 
+		Valorg=ALLTRIM(STR(ThisForm.txtCod_paciente.value))
+		ThisForm.Modi_paciente.Visible= .T.
+		ThisForm.Modi_paciente.SetFocus
+	ENDIF
+ENDIF
+
+*=== undefined :: LostFocus
+Thisform.Refresh
+
+*=== undefined :: LostFocus
+IF PasoHe=1 THEN 
+	REPLACE Correlativo.Cod_Hemo WITH Correlativo.Cod_Hemo+1
+	REPLACE Hematologia.Cod_paciente WITH ThisForm.txtCod_paciente.Value
+	Replace Hematologia.ingresadox WITH Usuario_C
+	REPLACE Hematologia.Cod_examen WITH 3
+ELSE
+	Thisform.Refresh
+ENDIF
+
+*=== undefined :: Click
+Thisform.Botones(.F.)
+LOCAL vaño,vmes,vdia,vcodigop,vcodigoe,vcodigom,dato7,dato8,dato9
+*vcodigop= codigo de paciente para estadisticas
+*vcodigom= codigo de medico para estadisticas
+vaño=ALLTRIM(STR(YEAR(ThisForm.txtFecha_examen.value)))
+vmes=ALLTRIM(STR(MONTH(ThisForm.txtFecha_examen.value)))
+vdia=ALLTRIM(STR(DAY(ThisForm.txtFecha_examen.value)))
+vcodigop=ALLTRIM(STR(ThisForm.txtCod_paciente.value))
+vcodigoe=3
+vcodigom=ALLTRIM(STR(ThisForm.cboCodigo_medico.value))
+dato7=vaño+vmes+vcodigop+STR(vcodigoe)
+dato8=vaño+vmes+vcodigom+STR(vcodigoe)
+dato9=vaño+vmes+vdia+STR(vcodigoe)
+***	Actualizacion de Estadisticas de Medico
+SELECT Esta_med
+TABLEUPDATE(1,.T.,"Esta_med")
+IF !SEEK(dato8,"Esta_med") THEN 
+	FOUND()
+	INSERT INTO Esta_med(año,mes,codigo_medico) values(vaño,vmes,vcodigom)
+ENDIF 
+Replace Esta_med.n_examen WITH Esta_med.n_examen+1
+***	Actualizacion de Estadisticas de Paciente
+SELECT Esta_pac
+TABLEUPDATE(1,.T.,"Esta_pac")
+IF !SEEK(dato7,"Esta_pac") THEN 
+	FOUND()
+	INSERT INTO Esta_pac(año,mes,cod_paciente,cod_examen) values(vaño,vmes,vcodigop,vcodigoe)
+ENDIF 
+Replace Esta_pac.n_examen WITH Esta_pac.n_examen+1
+***	Actualizacion de Estadisticas de Hematologia mejorar ***
+*SELECT Esta_hem
+*IF !SEEK(dato1,"Esta_hem")
+*	INSERT INTO Esta_hem(año,mes,cod_ehem) values(vaño,vmes,vcodigom)
+*ENDIF 
+*Replace Esta_med.n_examen WITH Esta_med.n_examen+1
+SELECT Esta_exa
+TABLEUPDATE(1,.T.,"Esta_exa")
+IF !SEEK(dato9,"Esta_exa") THEN
+	FOUND()
+	INSERT INTO Esta_exa(año,mes,dia,cod_examen) values(vaño,vmes,vdia,vcodigoe)
+ENDIF 
+REPLACE Esta_exa.cantidad WITH Esta_exa.cantidad+1
+TABLEUPDATE()
+Thisform.Refresh
+
+*=== undefined :: Click
+Thisform.Botones(.F.)
+TABLEREVERT()
+SKIP -1
+Thisform.Refresh
+
+*=== undefined :: LostFocus
+Thisform.Refresh
+
+*=== undefined :: Click
+ThisForm.Impresion.Visible= .T.
+ThisForm.Impresion.SetFocus
+
+*=== undefined :: Click
+Thisform.Release
+
+*=== undefined :: Valid
+Thisform.Refresh
+
+*=== undefined :: LostFocus
+Modi_exa=MESSAGEBOX("Es correcto el código del Exámen",4+32+0,"Modificación")
+IF Modi_exa=6 THEN 
+	Thisform.Botones(.T.)
+	PasoHe=0
+	This.Visible= .F.
+	ThisForm.txtCod_paciente.Enabled=.F.
+	ThisForm.txtNombres.Enabled=.F.
+	ThisForm.txtApellidos.Enabled=.F.
+	ThisForm.cboSexo.Enabled=.F.
+	ThisForm.txtEdad.Enabled=.F.
+	ThisForm.txtMeses.Enabled=.F.
+	ThisForm.cboCodigo_medico.Enabled=.F.
+	ThisForm.edtDireccion.Enabled=.F.
+	ThisForm.txtTelefono.Enabled=.F.
+	ThisForm.txtCod_hemo.Enabled=.F.
+	Thisform.Refresh
+	ThisForm.txtGlobulos_rojo.SetFocus
+ELSE
+	This.Visible= .F.
+ENDIF
+
+*=== undefined :: LostFocus
+Adicion=MESSAGEBOX("Es correcto el código del Paciente",4+32+0,"Agregar")
+IF Adicion=6 THEN 
+	Thisform.Botones(.T.)
+	This.Visible= .F.
+	PasoHe=1
+	ThisForm.txtCod_paciente.Enabled=.F.
+	ThisForm.txtNombres.Enabled=.F.
+	ThisForm.txtApellidos.Enabled=.F.
+	ThisForm.cboSexo.Enabled=.F.
+	ThisForm.txtEdad.Enabled=.F.
+	ThisForm.txtMeses.Enabled= .F. 
+	ThisForm.cboCodigo_medico.Enabled=.F.
+	ThisForm.edtDireccion.Enabled=.F.
+	ThisForm.txtTelefono.Enabled=.F.
+	ThisForm.txtCod_hemo.Enabled=.F.
+	Thisform.Refresh
+	ThisForm.txtGlobulos_rojo.SetFocus
+ELSE
+	This.Visible= .F.
+	TABLEREVERT()
+ENDIF
+
+*=== undefined :: Valid
+Thisform.Refresh
+
+*=== undefined :: LostFocus
+Impresion=MESSAGEBOX("El código de Exámen a Imprimir es correcto",4+32+0,"Impresión")
+IF Impresion=6 THEN 
+	Thisform.Botones(.F.)
+	This.Visible= .F.
+	ThisForm.txtCod_paciente.Enabled= .F.
+	ThisForm.txtNombres.Enabled= .F.
+	ThisForm.txtApellidos.Enabled= .F.
+	ThisForm.cboSexo.Enabled= .F.
+	ThisForm.txtEdad.Enabled= .F.
+	ThisForm.cboCodigo_medico.Enabled= .F.
+	ThisForm.edtDireccion.Enabled= .F.
+	ThisForm.txtTelefono.Enabled= .F.
+	ThisForm.txtCod_hemo.Enabled= .F.
+*    REPORT FORM "c:\apliocon\reportes\hematook.frx" FOR cod_hemo=ThisForm.txtCod_hemo.value TO PRINTER PROMPT NOCONSOLE
+    REPORT FORM "c:\apliocon\reportes\hematook.frx" FOR cod_hemo=ThisForm.txtCod_hemo.value PREVIEW WINDOWS W_Output NOEJECT NOCONSOLE
+	Thisform.Refresh
+ELSE
+	This.Visible= .F.
+ENDIF
+
+*=== undefined :: Valid
+Thisform.Refresh
+
+*=== undefined :: Click
+DO FORM "c:\apliocon\formularios\consulta1.scx" WITH "ExámenesHEM"
+
+*=== undefined :: Valid
+Thisform.Refresh
+
+*=== undefined :: LostFocus
+Modi_pac=MESSAGEBOX("Es correcto el código del Paciente",4+32+0,"Modificar")
+IF Modi_pac=6 THEN 
+	Thisform.Botones(.T.)
+	This.Visible= .F.
+	PasoHe=0
+	ThisForm.txtCod_paciente.Enabled =.F.
+	ThisForm.txtNombres.Enabled      =.F.
+	ThisForm.txtApellidos.Enabled    =.F.
+	ThisForm.cboSexo.Enabled         =.F.
+	ThisForm.txtEdad.Enabled         =.F.
+	ThisForm.txtMeses.Enabled        =.F. 
+	ThisForm.cboCodigo_medico.Enabled=.F.
+	ThisForm.edtDireccion.Enabled    =.F.
+	ThisForm.txtTelefono.Enabled     =.F.
+	ThisForm.txtCod_hemo.Enabled     =.F.
+	Replace Hematologia.Cod_paciente WITH (VAL(This.Value))
+	Thisform.Refresh
+	ThisForm.txtGlobulos_rojo.SetFocus
+ELSE
+	This.Visible= .F.
+	This.Value=Valorg
+ENDIF

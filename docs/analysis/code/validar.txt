@@ -1,0 +1,127 @@
+Formulario: Formularios/validar.scx  registros=15  metodos=11
+
+*=== undefined :: convertir
+LPARAMETERS Clavereal
+PUBLIC Claveirreal
+Claveirreal=""
+FOR I=1 TO LEN(Clavereal)
+	Claveirreal=(Claveirreal+CHR(ASC(SUBSTR(Clavereal,I))+17)+"û")
+ENDFOR
+
+*=== undefined :: Init
+PUBLIC Intentos,Clavereal,Claveirreal,Nivel_C,Usuario_C,Clave_C,valor,Estado
+Claveirreal=""
+Nivel_C=0
+Usuario_C=""
+Clave_C=""
+Intentos=0
+valor=0
+Estado=""
+
+*=== undefined :: Valid
+SELECT Usuario
+valor=1
+DO CASE
+	CASE EMPTY(This.value)
+		MESSAGEBOX(("No debe dejar en blanco")+(CHR(13))+("el cuadro de Usuario"),0+64+0,"Ayuda de Mensaje")
+		RETURN 0
+	CASE SEEK (This.value)
+		RETURN 1
+ENDCASE
+
+*=== undefined :: LostFocus
+Usuario_C=ALLTRIM(This.text)
+IF valor=1 THEN 
+	SELECT Nivel,Estado FROM Usuario WHERE Usuario.Usuario==(This.text) INTO CURSOR Respuesta
+	This.parent.textAcceso.Value=Respuesta.Nivel
+	Nivel_C=Respuesta.Nivel
+	Estado=Respuesta.Estado
+ENDIF
+
+*=== undefined :: LostFocus
+*Nivel_C=VAL(This.value)
+Nivel_C=Respuesta.Nivel
+
+*=== undefined :: Valid
+SELECT Usuario
+IF EMPTY(This.value) THEN 
+	MESSAGEBOX(("No debe dejar en blanco")+(CHR(13))+("el cuadro de Nivel"),0+64+0,"Ayuda de Mensaje")
+	RETURN 0
+ELSE 
+	SEEK (This.value)
+	RETURN 1
+ENDIF
+
+*=== undefined :: LostFocus
+Clave_C=ALLTRIM(This.text)
+Thisform.Convertir(ALLTRIM(This.value))
+Clave_C=Claveirreal
+
+*=== undefined :: Valid
+SELECT Usuario
+IF EMPTY(This.value) THEN 
+	MESSAGEBOX(("No debe dejar en blanco")+(CHR(13))+("el cuadro de Contraseña"),0+64+0,"Ayuda de Mensaje")
+	RETURN 0
+ELSE 
+	SEEK(This.value)
+	RETURN 1
+ENDIF
+
+*=== undefined :: GotFocus
+*U=Usuario_C
+*A=Nivel_A
+*C=Clave_C
+*IF Usuario.Usuario=Usuario_C AND Usuario.Nivel=Nivel_A AND Usuario.Clave=Clave_C THEN
+SELECT Cod_usuario,Usuario,Clave,Nivel FROM Usuario WHERE USUARIO.Usuario=Usuario_C INTO CURSOR PRUEBAS
+IF Usuario_C==ALLTRIM(PRUEBAS.Usuario) AND Nivel_C==(PRUEBAS.Nivel) AND Clave_C==ALLTRIM(PRUEBAS.Clave) THEN
+	IF Estado=="A" THEN 
+		DO "C:\Apliocon\Menu\Barramenu.mpr"
+		Thisform.Release
+	ELSE 
+		MESSAGEBOX(("¡¡ACCESO DENEGADO!!")+(CHR(13))+(CHR(32))+(CHR(32))+(CHR(32))+("a SACIPELAC"),0+64+0,"Usuario Desactivado")
+		Thisform.Release 
+		QUIT 
+		CLEAR EVENTS 
+	ENDIF 
+ELSE 
+	MESSAGEBOX(("No tiene el acceso")+(CHR(13))+("al sistema"),0+48+0,"Mensaje Crítico")
+	Thisform.container1.textUsuario.SetFocus 
+	Intentos=Intentos+1
+ENDIF
+IF Intentos=3 THEN 
+	MESSAGEBOX(("¡¡Acceso Denegado!!")+(CHR(13))+(CHR(32))+(CHR(32))+(CHR(32))+("a SACIPELAC"),0+64+0,"Usuario no Autorizado")
+	Thisform.Release 
+	CLEAR EVENTS 
+ENDIF
+
+*=== undefined :: Click
+*U=Usuario_C
+*A=Nivel_A
+*C=Clave_C
+*IF Usuario.Usuario=Usuario_C AND Usuario.Nivel=Nivel_C AND Usuario.Clave=Clave_C THEN
+SELECT Cod_usuario,Usuario,Clave,Nivel FROM Usuario WHERE USUARIO.Usuario=Usuario_C INTO CURSOR PRUEBAS
+*IF Usuario_C==ALLTRIM(PRUEBAS.Usuario) AND Nivel_C==(PRUEBAS.Nivel) AND Clave_C==ALLTRIM(PRUEBAS.Clave) THEN
+IF Usuario_C==ALLTRIM(PRUEBAS.Usuario) AND Nivel_C==(PRUEBAS.Nivel) AND Clave_C==ALLTRIM(PRUEBAS.Clave) THEN
+	IF Estado=="A" THEN 
+		DO "C:\Apliocon\Menu\Barramenu.mpr"
+		Thisform.Release
+	ELSE 
+		MESSAGEBOX(("¡¡ACCESO DENEGADO!!")+(CHR(13))+(CHR(32))+(CHR(32))+(CHR(32))+("a SACIPELAC"),0+64+0,"Usuario Desactivado")
+		Thisform.Release 
+		QUIT 
+		CLEAR EVENTS
+	ENDIF 
+ELSE 
+	MESSAGEBOX(("No tiene el acceso")+(CHR(13))+("al sistema"),0+48+0,"Mensaje Crítico")
+	Thisform.container1.textUsuario.SetFocus 
+	Intentos=Intentos+1
+ENDIF
+IF Intentos=3 THEN 
+	MESSAGEBOX(("¡¡Acceso Denegado!!")+(CHR(13))+(CHR(32))+(CHR(32))+(CHR(32))+("a SACIPELAC"),0+64+0,"Usuario no Autorizado")
+	Thisform.Release 
+	CLEAR EVENTS 
+ENDIF
+
+*=== undefined :: Click
+Thisform.Release 
+CLEAR EVENTS

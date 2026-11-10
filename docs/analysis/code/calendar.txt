@@ -1,0 +1,25 @@
+Formulario: Formularios/calendar.scx  registros=8  metodos=2
+
+*=== undefined :: Init
+SET DATE BRITISH
+
+*=== undefined :: Click
+#DEFINE c_calcaption_loc "Calendario"
+oCalForm=CREATEOBJECT('Form')
+oCalForm.newobject("oleCalendar","_olecalendar",HOME()+"FFC\_datetime.vcx")
+WITH oCalForm.oleCalendar
+.date_column="Paciente.Fecha_naci"
+.RefreshDisplay()
+.Backcolor=Thisform.BackColor
+.visible=.T.
+ENDWITH
+WITH oCalForm
+.Autocenter=.T.
+.BorderStyle=2
+.Maxbutton=.F.
+.Height=oCalForm.oleCalendar.Height
+.Width=oCalForm.oleCalendar.Width
+.Caption=c_calcaption_loc
+ENDWITH
+oCalForm.Show(1)
+Thisform.Refresh

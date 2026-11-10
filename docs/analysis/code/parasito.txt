@@ -1,0 +1,125 @@
+Formulario: Formularios/parasito.scx  registros=26  metodos=17
+
+*=== undefined :: botones
+LPARAMETERS Botones
+ThisForm.Container1.txtIndicador.Enabled  =Botones
+ThisForm.Container1.txtValores.Enabled    =Botones
+ThisForm.Container1.txtDescripcion.Enabled=Botones
+ThisForm.Container2.Adicionar.Enabled     =!Botones
+ThisForm.Container2.Modificar.Enabled     =!Botones
+ThisForm.Container2.Guardar.Enabled       =Botones
+ThisForm.Container2.Cancelar.Enabled      =Botones
+ThisForm.Container2.Salir.Enabled         =!Botones
+ThisForm.Container3.Primero.Enabled       =!Botones
+ThisForm.Container3.Siguiente.Enabled     =!Botones
+ThisForm.Container3.Anterior.Enabled      =!Botones
+ThisForm.Container3.Ultimo.Enabled        =!Botones
+
+*=== undefined :: Activate
+SELECT Cant_par
+Thisform.Refresh
+
+*=== undefined :: Init
+SET DATE BRITISH 
+Thisform.Botones(.F.)
+PUBLIC FechaP,UsoP
+UsoP=0
+Thisform.Refresh
+
+*=== undefined :: Valid
+DO CASE 
+	CASE SEEK(This.Value,"Cant_par1")
+		MESSAGEBOX("Tiene que escribir otro valor, este ya existe",0,"Ayuda")
+		RETURN 0
+	CASE EMPTY(This.value)
+		MESSAGEBOX("Tiene que escribir valor de la forma: +")
+		RETURN 0
+ENDCASE
+
+*=== undefined :: Valid
+IF EMPTY(This.value) THEN 
+	MESSAGEBOX("Tiene que escribir una breve descripción")
+	RETURN 0
+ENDIF
+
+*=== undefined :: LostFocus
+MensajePar=MESSAGEBOX("Desea Modificar el Registro",4+32+0,"Modificacion")
+IF MensajePar=6 THEN 
+	Thisform.Botones(.T.)
+	This.Visible= .F.
+	UsoP=0
+	ThisForm.Container1.txtIndicador.Enabled=.F.
+	Thisform.Refresh
+	ThisForm.Container1.txtValores.SetFocus
+ELSE
+	This.Visible= .F.
+	TABLEREVERT()
+ENDIF
+
+*=== undefined :: Valid
+Thisform.Refresh
+
+*=== undefined :: Click
+Thisform.Botones(.T.)
+SELECT Cant_par
+APPEND BLANK
+FechaP=DATETIME()
+UsoP=1
+Thisform.Refresh 
+ThisForm.Container1.txtIndicador.Enabled= .F.
+ThisForm.Container1.txtValores.SetFocus
+
+*=== undefined :: Click
+ThisForm.Container1.Modificar.Visible= .T.
+ThisForm.Container1.Modificar.SetFocus
+
+*=== undefined :: Click
+Thisform.Botones(.F.)
+TABLEUPDATE()
+Thisform.Refresh
+
+*=== undefined :: LostFocus
+IF UsoP=1 THEN 
+	REPLACE Correlativo.Indicador WITH Correlativo.Indicador+1
+	REPLACE Cant_par.Fecha_agre WITH FechaP
+	REPLACE Cant_par.Cod_usuario WITH Usuario_C
+ELSE
+	Thisform.Refresh 
+ENDIF
+
+*=== undefined :: Click
+Thisform.Botones(.F.)
+TABLEREVERT()
+SKIP -1
+Thisform.Refresh
+
+*=== undefined :: Click
+Thisform.Release
+
+*=== undefined :: Click
+SELECT Cant_par
+GO TOP
+THISFORM.REFRESH
+
+*=== undefined :: Click
+SELECT Cant_par
+IF NOT(EOF()) THEN
+	SKIP +1
+ELSE
+	GO BOTTOM
+ENDIF
+THISFORM.REFRESH
+
+*=== undefined :: Click
+SELECT Cant_par
+IF NOT(BOF()) THEN
+	SKIP -1
+ELSE
+	GO TOP
+ENDIF
+THISFORM.REFRESH
+
+*=== undefined :: Click
+SELECT Cant_par
+GO BOTTOM 
+THISFORM.REFRESH

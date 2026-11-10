@@ -1,0 +1,298 @@
+Formulario: Formularios/orden.scx  registros=59  metodos=25
+
+*=== undefined :: botones
+LPARAMETERS Botones
+IF Nivel_C!=3 THEN 
+	Thisformset.Orden_Exa.SetAll("Enabled",Botones,"TextBox")
+	ThisFormset.Orden_Exa.Container1.cboSexo.Enabled=Botones
+	ThisFormset.Orden_Exa.Container1.cboCodigo_medico.Enabled=Botones
+	Thisformset.Orden_Exa.SetAll("Enabled",Botones,"Editbox")
+	*Thisformset.Orden_Exa.SetAll("Enabled",Botones,"Grid")
+	ThisFormset.Orden_Exa.Container3.Guardar.Enabled  =Botones
+	ThisFormset.Orden_Exa.Container3.Cancelar.Enabled =Botones
+	ThisFormset.Orden_Exa.Container3.Adicionar.Enabled=!Botones
+	ThisFormset.Orden_Exa.Container3.Consultar.Enabled=!Botones
+	ThisFormset.Orden_Exa.Container3.Modificar.Enabled=!Botones
+	ThisFormset.Orden_Exa.Container3.Imprimir.Enabled =!Botones
+	ThisFormset.Orden_Exa.Container3.Salir.Enabled    =!Botones
+ELSE 
+	Thisformset.Orden_Exa.SetAll("Enabled",Botones,"TextBox")
+	Thisformset.Orden_Exa.SetAll("Enabled",Botones,"Combobox")
+	Thisformset.Orden_Exa.SetAll("Enabled",Botones,"Editbox")
+	*Thisformset.Orden_Exa.SetAll("Enabled",Botones,"Grid")
+	ThisFormset.Orden_Exa.Container3.Guardar.Enabled  =.F.
+	ThisFormset.Orden_Exa.Container3.Cancelar.Enabled =.F.
+	ThisFormset.Orden_Exa.Container3.Adicionar.Enabled=.F.
+	*ThisFormset.Orden_Exa.Container3.Consultar.Enabled=!Botones
+	ThisFormset.Orden_Exa.Container3.Modificar.Enabled=.F.
+	ThisFormset.Orden_Exa.Container3.Imprimir.Enabled =!Botones
+	ThisFormset.Orden_Exa.Container3.Salir.Enabled    =!Botones
+ENDIF
+
+*=== undefined :: Activate
+SELECT Paciente
+SELECT Medico
+SELECT Examenes
+SELECT Orden_de
+SELECT Correlativo
+Thisformset.Orden_Exa.Refresh
+
+*=== undefined :: Init
+SET DATE BRITISH 
+Thisformset.Botones(.F.)
+PUBLIC FechaOrden,PasoOrden,W_Output,Nivel_C,Valorg,Usuario_C,Salida
+PasoOrden=0
+Valorg=""
+Salida=.F.
+ThisFormset.Orden_Exa.Container1.txtFecha_val.Enabled=.F.
+ThisFormset.Orden_Exa.Container1.txtCod_paciente.Enabled=.F.
+Thisformset.Orden_Exa.Refresh 
+***Definicion de Ventana para Reportes
+DEFINE WINDOW W_Output FROM 4,20 TO 50,90 ;
+TITLE '»» UFG «« Informes Ocón Representaciones, S.A. de C.V.' ;
+NOCLOSE NOFLOAT NOGROW NOZOOM NOMDI SYSTEM
+
+*=== undefined :: Valid
+Thisformset.Orden_Exa.Refresh
+
+*=== undefined :: LostFocus
+Adicion=MESSAGEBOX("Es correcto el código de Paciente",4+32+0,"Agregar")
+IF Adicion=6 THEN 
+	Thisformset.Botones(.T.)
+	Thisformset.Orden_Exa.Container1.Adic_exa.Visible= .F. 
+	PasoOrden=1
+	Thisformset.Orden_Exa.Container1.txtCod_paciente.Enabled= .F. 
+	Thisformset.Orden_Exa.Container1.txtNombres.Enabled= .F.
+	Thisformset.Orden_Exa.Container1.txtApellidos.Enabled= .F.
+	Thisformset.Orden_Exa.Container1.cboSexo.Enabled= .F.
+	Thisformset.Orden_Exa.Container1.txtEdad.Enabled= .F.
+	Thisformset.Orden_Exa.Container1.cboCodigo_medico.Enabled= .F.
+	Thisformset.Orden_Exa.Container1.edtDireccion.Enabled= .F.
+	Thisformset.Orden_Exa.Container1.txtTelefono.Enabled= .F.
+	Thisformset.Orden_Exa.Container1.txtId_orden.Enabled= .F.
+	ThisFormset.Orden_Exa.Container1.txtFecha_val.Enabled=.F.
+	ThisFormset.Orden_Exa.Container1.txtFecha_val.Value=FechaOrden
+	Thisformset.Orden_Exa.Container1.Grid1.Enabled=.T.
+	Thisformset.Orden_Exa.Refresh 
+	SELECT Orden_de
+	APPEND BLANK
+	Thisformset.Orden_Exa.Container1.Grid1.Codigo_ex.Text1.SetFocus 
+ELSE
+	Thisformset.Orden_Exa.Container1.Adic_exa.Visible= .F. 
+	TABLEREVERT()
+	Thisformset.Botones(.F.)
+ENDIF
+
+*=== undefined :: Valid
+Thisformset.Orden_Exa.Refresh
+
+*=== undefined :: LostFocus
+Modi_exa=MESSAGEBOX("Es correcto el código de Paciente",4+32+0,"Agregar")
+IF Modi_exa=6 THEN 
+	Thisformset.Botones(.T.)
+	Thisformset.Orden_Exa.Container1.Modi_exa.Visible= .F. 
+	PasoOrden=0
+	Thisformset.Orden_Exa.Container1.txtCod_paciente.Enabled= .F. 
+	Thisformset.Orden_Exa.Container1.txtNombres.Enabled= .F.
+	Thisformset.Orden_Exa.Container1.txtApellidos.Enabled= .F.
+	Thisformset.Orden_Exa.Container1.cboSexo.Enabled= .F.
+	Thisformset.Orden_Exa.Container1.txtEdad.Enabled= .F.
+	Thisformset.Orden_Exa.Container1.cboCodigo_medico.Enabled= .F.
+	Thisformset.Orden_Exa.Container1.edtDireccion.Enabled= .F.
+	Thisformset.Orden_Exa.Container1.txtTelefono.Enabled= .F.
+	Thisformset.Orden_Exa.Container1.txtId_orden.Enabled= .F.
+	Thisformset.Orden_Exa.Container1.Grid1.Enabled=.T.
+	Thisformset.Orden_Exa.Refresh 
+	Thisformset.Orden_Exa.Container1.Grid1.Codigo_ex.Text1.SetFocus
+ELSE
+	Thisformset.Orden_Exa.Container1.Adic_exa.Visible= .F. 
+ENDIF
+
+*=== undefined :: Valid
+Thisformset.Orden_Exa.Container1.Impresion.Refresh
+
+*=== undefined :: LostFocus
+ImpresionO=MESSAGEBOX("El Código de Orden de Exámen a Imprimir es correcto",4+32+0,"Impresión")
+IF ImpresionO=6 THEN
+	*Thisformset.Orden_Exa.Refresh 
+	Thisformset.Botones(.F.)
+	Thisformset.Orden_Exa.Container1.Impresion.Visible= .F. 
+	Thisformset.Orden_Exa.Container1.txtCod_paciente.Enabled= .F.
+	Thisformset.Orden_Exa.Container1.txtNombres.Enabled= .F.
+	Thisformset.Orden_Exa.Container1.txtApellidos.Enabled= .F.
+	Thisformset.Orden_Exa.Container1.cboSexo.Enabled= .F.
+	Thisformset.Orden_Exa.Container1.txtEdad.Enabled= .F.
+	*Thisformset.Orden_Exa.Container1.txtMeses.Enabled= .F.
+	Thisformset.Orden_Exa.Container1.cboCodigo_medico.Enabled= .F.
+	Thisformset.Orden_Exa.Container1.edtDireccion.Enabled= .F.
+	Thisformset.Orden_Exa.Container1.txtTelefono.Enabled= .F.
+	Thisformset.Orden_Exa.Container1.txtId_orden.Enabled= .F.
+*    REPORT FORM "c:\Apliocon\Reportes\Ordeneok.frx" FOR Id_orden=(Thisformset.Orden_Exa.Container1.txtId_orden.Value) TO PRINTER PROMPT NOCONSOLE
+	REPORT FORM "c:\Apliocon\Reportes\Ordeneok.frx" FOR Id_orden=(Thisformset.Orden_Exa.Container1.txtId_orden.Value) ;
+	PREVIEW WINDOWS W_Output NOEJECT NOCONSOLE
+	Thisformset.Orden_Exa.Refresh 
+ELSE 
+	Thisformset.Orden_Exa.Container1.Impresion.Visible= .F. 
+	Thisformset.Orden_Exa.Refresh 
+ENDIF
+
+*=== undefined :: KeyPress
+LPARAMETERS nKeyCode, nShiftAltCtrl
+IF nKeyCode=-8 THEN 
+	va_idexamen=.T.
+	ThisFormset.COD_EXAMEN.Visible=.T. 
+ELSE 
+	va_idexamen=.F.
+	Thisformset.COD_EXAMEN.Visible=.F.
+ENDIF
+
+*=== undefined :: LostFocus
+Pregunta=MESSAGEBOX("Desea agregar otra prueba a este paciente",4+32+0,[+ Pruebas +])
+IF Pregunta=6 THEN 
+	Thisformset.Orden_Exa.Container1.Grid1.Validado.Check1.Value=.T.
+	APPEND BLANK
+	SKIP+1
+	Thisformset.Orden_Exa.Container1.Grid1.Codigo_ex.Text1.SetFocus
+ELSE 
+	Salida=.T.
+	Pregunta=7
+	Thisformset.Orden_Exa.Container1.Grid1.Validado.Check1.Value=.T.
+	Thisformset.Orden_Exa.Container1.Grid1.Enabled= .F.
+	ThisFormset.Orden_Exa.Container3.Guardar.SetFocus
+ENDIF
+
+*=== undefined :: Click
+SELECT MAX(Id_orden) Orden FROM Orden_de INTO CURSOR Orden
+IF Correlativo.Id_orden=Orden+1 THEN 
+	Thisformset.Botones(.F.)
+	FechaOrden=DATETIME()
+	ThisFormset.Orden_Exa.Container1.Adic_exa.Visible=.T.
+	ThisFormset.Orden_Exa.Container1.Adic_exa.SetFocus
+	Thisformset.Orden_Exa.Refresh
+	ThisFormset.Orden_Exa.Container1.txtFecha_val.Value=FechaOrden
+	ThisFormset.Orden_Exa.Container1.txtFecha_val.Enabled=.F.
+	ThisFormset.Orden_Exa.Container1.txtCod_paciente.Enabled=.F.
+	ThisFormset.Orden_Exa.Refresh
+ELSE
+	Replace Correlativo.Id_orden WITH Orden+1
+ENDIF
+
+*=== undefined :: Click
+DO FORM "c:\apliocon\formularios\consulta1.scx" WITH "ExámenesQ"
+
+*=== undefined :: Click
+Informacion=MESSAGEBOX("Desea modificar la informacion del Examen",4+48+0,"Informacion")
+IF Informacion=6 THEN 
+	ThisFormset.Orden_Exa.Container1.Modi_exa.Visible=.T.
+	ThisFormset.Orden_Exa.Container1.Modi_exa.SetFocus
+ELSE 
+	Inf2=MESSAGEBOX("Desea modificar el Codigo del Paciente",4+48+0,"Informacion")
+	IF Inf2=6 THEN 
+		Valorg=ALLTRIM(STR(ThisFormset.Orden_Exa.Container1.txtCod_paciente.value))
+		ThisFormset.Orden_Exa.Container1.Modi_paciente.Visible= .T.
+		ThisFormset.Orden_Exa.Container1.Modi_paciente.SetFocus 
+	ENDIF 
+ENDIF
+
+*=== undefined :: LostFocus
+Thisformset.Orden_Exa.Refresh
+
+*=== undefined :: Click
+*IF DELETED()
+*	RECALL
+*ELSE
+*	DELETE
+*ENDIF
+*THISFORM.Refresh
+
+*=== undefined :: Click
+THISFORMSET.Botones(.F.)
+*LOCAL vaño,vmes,vcodigop,vcodigoe,vcodigom,dato1,dato2,dato3
+*vaño=ALLTRIM(STR(YEAR(ThisForm.Container1.txtFecha_examen.value)))
+*vmes=ALLTRIM(STR(MONTH(ThisForm.Container1.txtFecha_examen.value)))
+*vdia=ALLTRIM(STR(DAY(ThisForm.Container1.txtFecha_examen.value)))
+*vcodigop=ALLTRIM(STR(ThisForm.Container1.txtCod_paciente.value))
+*vcodigoe=6
+*vcodigom=ALLTRIM(STR(ThisForm.Container1.cboCodigo_medico.value))
+*dato1=vaño+vmes+vcodigop+STR(vcodigoe)
+*dato2=vaño+vmes+vcodigom+STR(vcodigoe)
+*dato3=vaño+vmes+vdia+STR(vcodigoe)
+*SELECT Esta_med
+*TABLEUPDATE(1,.T.,"Esta_med")
+*IF !SEEK(dato2,"Esta_med") THEN 
+*	FOUND()
+*	INSERT INTO Esta_med(año,mes,codigo_medico) values(vaño,vmes,vcodigom)
+*ENDIF 
+*REPLACE Esta_med.n_examen WITH Esta_med.n_examen+1
+*SELECT Esta_pac
+*TABLEUPDATE(1,.T.,"Esta_pac")
+*IF !SEEK(dato1,"Esta_pac") THEN 
+*	FOUND()
+*	INSERT INTO Esta_pac(año,mes,cod_paciente,cod_examen) values(vaño,vmes,vcodigop,vcodigoe)
+*ENDIF 
+*REPLACE Esta_pac.n_examen WITH Esta_pac.n_examen+1
+*SELECT Esta_exa
+*TABLEUPDATE(1,.T.,"Esta_exa")
+*IF !SEEK(dato3,"Esta_exa") THEN 
+*	FOUND()
+*	INSERT INTO Esta_exa(año,mes,dia,cod_examen) values(vaño,vmes,vdia,vcodigoe)
+*ENDIF
+*REPLACE Esta_exa.cantidad WITH Esta_exa.cantidad+1
+TABLEUPDATE(1,.T.,"Orden_de")
+THISFORMSET.Orden_Exa.Refresh
+
+*=== undefined :: LostFocus
+IF PasoOrden=1 AND Salida=.T. THEN 
+	REPLACE Correlativo.id_orden WITH Correlativo.id_orden+1
+	REPLACE Orden_de.Cod_Paciente WITH (ThisFormset.Orden_Exa.Container1.txtCod_paciente.value)
+	REPLACE Orden_de.Cod_usuario WITH Usuario_C
+	REPLACE Orden_de.Cod_usuario WITH Usuario_C WHILE Orden_de.id_orden=(Thisformset.Orden_Exa.Container1.txtId_orden.Value)
+ELSE
+	Thisformset.Orden_Exa.Refresh
+ENDIF
+
+*=== undefined :: Click
+Thisformset.Botones(.F.)
+TABLEREVERT(.T.,"Orden_de")
+SKIP -1
+THISFORMSET.Orden_Exa.Refresh
+
+*=== undefined :: Click
+Thisformset.Orden_Exa.Release
+
+*=== undefined :: Click
+ThisFormset.Orden_Exa.Container1.Impresion.Visible=.T.
+ThisFormset.Orden_Exa.Container1.Impresion.SetFocus
+
+*=== undefined :: LostFocus
+Thisformset.Orden_Exa.Refresh
+
+*=== undefined :: Activate
+DO CASE 
+	CASE va_idexamen=.T.
+		SELECT Cod_examen,Agregado FROM Examenes INTO CURSOR Ordenid
+ENDCASE
+
+*=== undefined :: Init
+PUBLIC va_idexamen
+
+*=== undefined :: DblClick
+DO CASE 
+	CASE va_idexamen=.T.
+		e=VAL(Thisformset.COD_EXAMEN.Detalle_idexa.value)
+		SELECT Cod_examen,Agregado FROM Examenes WHERE Cod_examen=e INTO CURSOR Identificador
+		IF Identificador.Cod_examen=e THEN 
+			REPLACE Orden_de.Cod_examen WITH Examenes.Cod_examen
+			REPLACE Orden_de.Cod_paciente WITH (Thisformset.Orden_Exa.Container1.TxtCod_paciente.value)
+			REPLACE Orden_de.Apellidos_p WITH (ThisFormset.Orden_Exa.Container1.txtApellidos.value)
+			REPLACE Orden_de.Nombres_p WITH (ThisFormset.Orden_Exa.Container1.txtNombres.value)
+			REPLACE Orden_de.Descripcion WITH Examenes.Agregado
+			REPLACE Orden_de.Fecha_val WITH FechaOrden
+			REPLACE Orden_de.Codigo_medico WITH (ThisFormset.Orden_Exa.Container1.cboCodigo_medico.Value)
+			*Replace Orden_de.Apellidos_m WITH Medico.Apellidos FOR Orden_de.Codigo_medico=VAL(ThisFormset.Orden_Exa.Container1.cboCodigo_medico.value)
+		ENDIF 
+		Thisformset.COD_EXAMEN.Visible=.F. 
+		va_idexamen=.F.
+		e=0
+		ThisFormset.Orden_Exa.Container1.Grid1.Validado.Check1.SetFocus 
+ENDCASE

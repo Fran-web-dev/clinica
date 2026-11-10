@@ -1,0 +1,261 @@
+Formulario: Formularios/diversos.scx  registros=60  metodos=21
+
+*=== undefined :: botones
+LPARAMETERS Botones
+IF Nivel_C!=3 THEN 
+	ThisForm.txtCod_paciente.Enabled    =Botones
+	ThisForm.txtCod_diverso.Enabled     =Botones
+	ThisForm.txtNombres.Enabled         =Botones
+	ThisForm.txtApellidos.Enabled       =Botones
+	ThisForm.cboSexo.Enabled            =Botones
+	ThisForm.txtEdad.Enabled            =Botones
+	ThisForm.cboCodigo_medico.Enabled   =Botones
+	ThisForm.txtDireccion.Enabled       =Botones
+	ThisForm.txtTelefono.Enabled        =Botones
+	ThisForm.txtExa_realizado.Enabled   =Botones
+	ThisForm.edtObservacion1.Enabled    =Botones
+	ThisForm.edtObservacion2.Enabled    =Botones
+	ThisForm.edtObservacion3.Enabled    =Botones
+	ThisForm.edtObservacion4.Enabled    =Botones
+	ThisForm.txtMuestra.Enabled         =Botones
+	ThisForm.Guardar.Enabled            =Botones
+	ThisForm.Cancelar.Enabled           =Botones
+	ThisForm.Consultar.Enabled          =!Botones
+	ThisForm.Adicionar.Enabled          =!Botones
+	ThisForm.Modificar.Enabled          =!Botones
+	ThisForm.Imprimir.Enabled           =!Botones
+	ThisForm.Salir.Enabled              =!Botones
+ELSE
+	Thisform.SetAll("Enabled",Botones,"TextBox")
+	ThisForm.cboSexo.Enabled            =Botones
+	ThisForm.cboCodigo_medico.Enabled   =Botones
+	Thisform.SetAll("Enabled",Botones,"EditBox")
+	ThisForm.Guardar.Enabled            =.F.
+	ThisForm.Cancelar.Enabled           =.F.
+	ThisForm.Consultar.Enabled          =!Botones
+	ThisForm.Adicionar.Enabled          =.F.
+	ThisForm.Modificar.Enabled          =.F.
+	ThisForm.Imprimir.Enabled           =!Botones
+	ThisForm.Salir.Enabled              =!Botones
+ENDIF
+
+*=== undefined :: Init
+SET DATE BRITISH
+Thisform.Botones(.F.)
+PUBLIC Fecha_Di,PasoDi,vconsulta,W_Output,Nivel_C,Valorg
+*Fecha_Di=DATETIME()
+PasoDi=0
+vconsulta=""
+Valorg=""
+ThisForm.txtFecha_examen.Enabled= .F.
+Thisform.Refresh
+***	Definicion de Ventana para Reportes
+DEFINE WINDOW W_Output FROM 4,20 TO 50,125 ;
+TITLE '»» UFG «« Informes Ocón Representaciones, S.A. de C.V.' ;
+NOCLOSE NOFLOAT NOGROW NOZOOM NOMDI SYSTEM
+
+*=== undefined :: Activate
+SELECT Paciente
+SELECT Diversos
+SELECT Correlativo
+SELECT Esta_exa
+SELECT Esta_pac
+SELECT Esta_med
+Thisform.Refresh
+
+*=== undefined :: Click
+SELECT MAX(Cod_diverso) Coddi FROM Diversos INTO CURSOR Coddi
+IF Correlativo.Cod_diverso=Coddi+1 then
+	Thisform.Botones(.F.)
+	Fecha_Di=DATETIME()
+	ThisForm.Adic_exa.Visible= .T.
+	ThisForm.Adic_exa.SetFocus
+	SELECT Diversos
+	APPEND BLANK
+	ThisForm.txtFecha_examen.Value=Fecha_Di
+	ThisForm.txtCod_paciente.Enabled= .F.
+	Thisform.Refresh
+ELSE 
+	REPLACE Correlativo.Cod_diverso WITH Coddi+1
+ENDIF
+
+*=== undefined :: LostFocus
+Thisform.Refresh
+
+*=== undefined :: Click
+Informacion=MESSAGEBOX("Desea modificar la informacion del Examen",4+48+0,"Informacion")
+IF Informacion=6 THEN 
+	ThisForm.Modi_exa.Visible= .T.
+	ThisForm.Modi_exa.SetFocus
+ELSE 
+	Inf2=MESSAGEBOX("Desea modificar el Codigo del Paciente",4+48+0,"Informacion")
+	IF INF2=6 THEN 
+		Valorg=ALLTRIM(STR(ThisForm.txtCod_paciente.value))
+		ThisForm.Modi_paciente.Visible= .T. 
+		ThisForm.Modi_paciente.SetFocus
+	ENDIF 
+ENDIF
+
+*=== undefined :: Click
+Thisform.Botones(.F.)
+LOCAL vaño,vmes,vcodigop,vcodigoe,vcodigom,dato4,dato5,dato6
+vaño=ALLTRIM(STR(YEAR(ThisForm.txtFecha_examen.value)))
+vmes=ALLTRIM(STR(MONTH(ThisForm.txtFecha_examen.value)))
+vdia=ALLTRIM(STR(DAY(ThisForm.txtFecha_examen.value)))
+vcodigop=ALLTRIM(STR(ThisForm.txtCod_paciente.value))
+vcodigoe=4
+vcodigom=ALLTRIM(STR(ThisForm.cboCodigo_medico.value))
+dato4=vaño+vmes+vcodigop+STR(vcodigoe)
+dato5=vaño+vmes+vcodigom+STR(vcodigoe)
+dato6=vaño+vmes+vdia+STR(vcodigoe)
+SELECT Esta_med
+TABLEUPDATE(1,.T.,"Esta_med")
+IF !SEEK(dato5,"Esta_med") THEN 
+	FOUND()
+	INSERT INTO Esta_med(año,mes,codigo_medico) values(vaño,vmes,vcodigom)
+ENDIF 
+REPLACE Esta_med.n_examen WITH Esta_med.n_examen+1
+SELECT Esta_pac
+TABLEUPDATE(1,.T.,"Esta_pac")
+IF !SEEK(dato4,"Esta_pac") THEN 
+	FOUND()
+	INSERT INTO Esta_pac(año,mes,cod_paciente,cod_examen) values(vaño,vmes,vcodigop,vcodigoe)
+ENDIF 
+REPLACE Esta_pac.n_examen WITH Esta_pac.n_examen+1
+SELECT Esta_exa
+TABLEUPDATE(1,.T.,"Esta_exa")
+IF !SEEK(dato6,"Esta_exa") THEN 
+	FOUND()
+	INSERT INTO Esta_exa(año,mes,dia,cod_examen) values(vaño,vmes,vdia,vcodigoe)
+ENDIF
+REPLACE Esta_exa.cantidad WITH Esta_exa.cantidad+1
+TABLEUPDATE()
+Thisform.Refresh
+
+*=== undefined :: LostFocus
+IF PasoDi=1 THEN 
+	REPLACE Correlativo.Cod_diverso WITH Correlativo.Cod_diverso+1
+	REPLACE Diversos.Cod_paciente WITH (ThisForm.txtCod_paciente.value)
+	REPLACE Diversos.Cod_usuario WITH Usuario_C
+	REPLACE Diversos.Cod_examen WITH 4
+ELSE
+	Thisform.Refresh
+ENDIF
+
+*=== undefined :: Click
+Thisform.Botones(.F.)
+TABLEREVERT()
+SKIP -1
+Thisform.Refresh
+
+*=== undefined :: LostFocus
+Thisform.Refresh
+
+*=== undefined :: Click
+ThisForm.Impresion.Visible= .T.
+ThisForm.Impresion.SetFocus
+
+*=== undefined :: Click
+Thisform.Release
+
+*=== undefined :: Valid
+Thisform.Refresh
+
+*=== undefined :: LostFocus
+Adicion=MESSAGEBOX("Es correcto el código del Paciente",4+32+0,"Agregar")
+IF Adicion=6 THEN 
+	Thisform.Botones(.T.)
+	This.Visible= .F.
+	PasoDi=1
+	ThisForm.txtCod_paciente.Enabled= .F.
+	ThisForm.txtNombres.Enabled= .F.
+	ThisForm.txtApellidos.Enabled= .F.
+	ThisForm.cboSexo.Enabled= .F.
+	ThisForm.txtEdad.Enabled= .F.
+	ThisForm.cboCodigo_medico.Enabled= .F.
+	ThisForm.txtDireccion.Enabled= .F.
+	ThisForm.txtTelefono.Enabled= .F.
+	ThisForm.txtCod_diverso.Enabled= .F.
+	Thisform.Refresh
+	ThisForm.txtMuestra.SetFocus
+ELSE
+	This.Visible= .F.
+	TABLEREVERT()
+ENDIF
+
+*=== undefined :: LostFocus
+Modi_exa=MESSAGEBOX("Es correcto el código del Examen",4+32+0,"Modificar")
+IF Modi_exa=6
+	Thisform.Botones(.T.)
+	PasoDi=0
+	This.Visible= .F.
+	ThisForm.txtCod_paciente.Enabled= .F.
+	ThisForm.txtNombres.Enabled= .F.
+	ThisForm.txtApellidos.Enabled= .F.
+	ThisForm.cboSexo.Enabled= .F.
+	ThisForm.txtEdad.Enabled= .F.
+	ThisForm.cboCodigo_medico.Enabled= .F.
+	ThisForm.txtDireccion.Enabled= .F.
+	ThisForm.txtTelefono.Enabled= .F.
+	ThisForm.txtCod_diverso.Enabled= .F.
+	Thisform.Refresh
+	ThisForm.txtMuestra.SetFocus
+ELSE
+	This.Visible= .F.
+ENDIF
+
+*=== undefined :: Valid
+Thisform.Refresh
+
+*=== undefined :: LostFocus
+Impresion=MESSAGEBOX("El código de Exámen a Imprimir es correcto",4+32+0,"Impresión")
+IF Impresion=6 THEN 
+	Thisform.Botones(.F.)
+	This.Visible= .F.
+	ThisForm.txtCod_paciente.Enabled= .F.
+	ThisForm.txtNombres.Enabled= .F.
+	ThisForm.txtApellidos.Enabled= .F.
+	ThisForm.cboSexo.Enabled= .F.
+	ThisForm.txtEdad.Enabled= .F.
+	ThisForm.cboCodigo_medico.Enabled= .F.
+	ThisForm.txtDireccion.Enabled= .F.
+	ThisForm.txtTelefono.Enabled= .F.
+	ThisForm.txtCod_diverso.Enabled= .F.
+*    REPORT FORM "c:\apliocon\reportes\diversok.frx" FOR cod_diverso=ThisForm.txtCod_diverso.value TO PRINTER PROMPT NOCONSOLE
+    REPORT FORM "c:\apliocon\reportes\diversok.frx" FOR (cod_diverso=ThisForm.txtCod_diverso.value) PREVIEW WINDOWS W_Output NOEJECT NOCONSOLE
+	Thisform.Refresh
+ELSE
+	This.Visible= .F.
+ENDIF
+
+*=== undefined :: Valid
+Thisform.Refresh
+
+*=== undefined :: Click
+DO FORM "c:\apliocon\formularios\consulta1.scx" WITH "ExámenesD"
+
+*=== undefined :: Valid
+Thisform.Refresh
+
+*=== undefined :: LostFocus
+Modi_pac=MESSAGEBOX("Es correcto el código del Paciente",4+32+0,"Modificar")
+IF Modi_pac=6 THEN 
+	Thisform.Botones(.T.)
+	PasoDi=0
+	This.Visible= .F.
+	ThisForm.txtCod_paciente.Enabled= .F.
+	ThisForm.txtNombres.Enabled= .F.
+	ThisForm.txtApellidos.Enabled= .F.
+	ThisForm.cboSexo.Enabled= .F.
+	ThisForm.txtEdad.Enabled= .F.
+	ThisForm.cboCodigo_medico.Enabled= .F.
+	ThisForm.txtDireccion.Enabled= .F.
+	ThisForm.txtTelefono.Enabled= .F.
+	ThisForm.txtCod_diverso.Enabled= .F.
+	Replace Diversos.Cod_paciente WITH (VAL(This.value))
+	Thisform.Refresh
+	ThisForm.txtMuestra.SetFocus
+ELSE
+	This.Visible= .F.
+	This.Value=Valorg
+ENDIF

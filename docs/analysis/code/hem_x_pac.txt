@@ -1,0 +1,30 @@
+Formulario: Formularios/hem_x_pac.scx  registros=14  metodos=2
+
+*=== undefined :: Click
+Thisform.Container1.OlbOlegraph.Visible= .T. 
+#DEFINE CRLF CHR(13)+CHR(10)
+#DEFINE TAB CHR(9)
+LOCAL Lcdata
+SELECT Cod_paciente,n_examen FROM Esta_pac ;
+WHERE año=ALLTRIM(Thisform.Container1.TxtAño.value) ;
+AND mes=ALLTRIM(Thisform.Container1.TxtMes.value) ;
+AND cod_examen=3 ORDER BY Cod_paciente INTO CURSOR Hgraf
+#DEFINE Cap_loc "Pacientes"
+SELECT Hgraf
+IF RECCOUNT()!=0 THEN 
+	Lcdata=""+TAB+Cap_loc+CRLF
+	SCAN
+		Lcdata=Lcdata+ALLTRIM((Cod_paciente))
+		Lcdata=Lcdata+TAB
+		Lcdata=Lcdata+ALLTRIM(STR(n_examen))+CRLF
+	ENDSCAN 
+	SELECT EstHEMpa
+	APPEND GENERAL Olegraph DATA Lcdata
+ELSE 
+	MESSAGEBOX("No hay registros")
+ENDIF
+USE IN Hgraf
+Thisform.Refresh
+
+*=== undefined :: Click
+Thisform.Release

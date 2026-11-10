@@ -1,0 +1,122 @@
+Formulario: Formularios/a_prueba.scx  registros=31  metodos=16
+
+*=== undefined :: botones
+LPARAMETERS Botones
+ThisForm.Container1.txtCodigo_pru.Enabled=Botones
+ThisForm.Container1.txtNombre_pru.Enabled=Botones
+ThisForm.Container1.txtRango_refe.Enabled=Botones
+ThisForm.Container1.cboUnidad_med.Enabled=Botones
+ThisForm.Container2.Guardado.Enabled     =Botones
+ThisForm.Container2.Cancelacion.Enabled  =Botones
+ThisForm.Container2.Adicion.Enabled      =!Botones
+ThisForm.Container2.Modificacion.Enabled =!Botones
+ThisForm.Container2.Salida.Enabled       =!Botones
+ThisForm.Container3.Primero.Enabled      =!Botones
+ThisForm.Container3.Siguiente.Enabled    =!Botones
+ThisForm.Container3.Anterior.Enabled     =!Botones
+ThisForm.Container3.Ultimo.Enabled       =!Botones
+
+*=== undefined :: Activate
+SELECT Prue_qui
+Thisform.Refresh
+
+*=== undefined :: Init
+Thisform.Botones(.F.)
+SET DATE BRITISH 
+PUBLIC Fechain,Pasopru,Usuario_C
+Fechain=DATETIME()
+Pasopru=0
+ThisForm.Container1.txtFecha_ing.Enabled=.F.
+Thisform.Refresh
+
+*=== undefined :: Valid
+DO CASE 
+	CASE SEEK (This.Value,"Prue_qui1")
+		MESSAGEBOX("Codigo ya se encuentra en base",0,"Error")
+		RETURN=0
+	CASE EMPTY(This.value)
+		TABLEREVERT()
+		skip-1
+		Thisform.Botones(.F.)
+ENDCASE
+
+*=== undefined :: LostFocus
+Modifi=MESSAGEBOX("Desea Cambiar el Registro",4+32+0,"Modificacion")
+IF Modifi=6 THEN 
+	Thisform.Botones(.T.)
+	*Pasopru=1
+	This.Visible= .F. 
+	This.parent.txtCodigo_pru.Enabled= .F. 
+	Thisform.Refresh 
+	This.parent.txtNombre_pru.SetFocus 
+ELSE 
+	This.Visible= .F. 
+ENDIF
+
+*=== undefined :: Valid
+Thisform.Refresh
+
+*=== undefined :: Click
+Thisform.Botones(.T.)
+SELECT Prue_qui
+APPEND BLANK 
+Pasopru=1
+Thisform.Refresh
+ThisForm.Container1.txtFecha_ing.value=Fechain
+ThisForm.Container1.txtFecha_ing.Enabled= .F. 
+ThisForm.Container1.txtCodigo_pru.Enabled= .F.
+ThisForm.Container1.txtNombre_pru.SetFocus
+
+*=== undefined :: Click
+ThisForm.Container1.Cambio.Visible= .T. 
+ThisForm.Container1.Cambio.SetFocus
+
+*=== undefined :: LostFocus
+IF Pasopru=1 THEN 
+	REPLACE correlativo.codigo_pru WITH codigo_pru+1
+	REPLACE prue_qui.cod_usuario WITH Usuario_C
+ELSE 
+	Thisform.Refresh
+ENDIF
+
+*=== undefined :: Click
+Thisform.Botones(.F.)
+TABLEUPDATE()
+Thisform.Refresh
+
+*=== undefined :: Click
+Thisform.Botones(.F.)
+TABLEREVERT()
+SKIP -1 
+Thisform.Refresh
+
+*=== undefined :: Click
+Thisform.Release
+
+*=== undefined :: Click
+SELECT Prue_qui
+GO TOP
+THISFORM.REFRESH
+
+*=== undefined :: Click
+SELECT Prue_qui
+IF NOT(EOF()) THEN
+	SKIP +1
+ELSE
+	GO BOTTOM
+ENDIF
+THISFORM.REFRESH
+
+*=== undefined :: Click
+SELECT Prue_qui
+IF NOT(BOF()) THEN
+	SKIP -1
+ELSE
+	GO TOP
+ENDIF
+THISFORM.REFRESH
+
+*=== undefined :: Click
+SELECT Prue_qui
+GO BOTTOM 
+THISFORM.REFRESH

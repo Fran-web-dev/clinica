@@ -1,0 +1,67 @@
+Formulario: Formularios/datos_la.scx  registros=23  metodos=5
+
+*=== undefined :: botones
+LPARAMETERS Botones
+Thisform.SetAll("Enabled",Botones,"textbox")
+Thisform.SetAll("Enabled",Botones,"editbox")
+ThisForm.Ruta.Enabled=Botones
+ThisForm.Actualizar.Enabled=!Botones
+ThisForm.Cerrar.Enabled=!Botones
+
+*=== undefined :: Init
+Thisform.Botones(.F.)
+
+*=== undefined :: Click
+DO CASE 
+	CASE This.Caption="\<Actualizar" AND ThisForm.Cerrar.Caption="\<Cerrar"
+		#DEFINE MSGBOX_YES 6
+		#DEFINE C_MSGBOX1 36
+		#DEFINE C_DELETE_LOC"Desea Actualizar los datos"
+		IF MESSAGEBOX(C_DELETE_LOC,C_MSGBOX1,"Confirmación")=MSGBOX_YES
+			Thisform.Botones(.T.)
+			IF EOF() AND BOF()
+				APPEND BLANK
+			ENDIF
+			This.Caption="\<Guardar"
+			ThisForm.Actualizar.Enabled=.T.
+			ThisForm.Cerrar.Caption="\<Cancelar"
+			ThisForm.Cerrar.Enabled=.T.
+			ThisForm.edtNombre.SetFocus 
+		ELSE
+			GATHER MEMVAR
+			THISFORM.REFRESH()
+		ENDIF
+	CASE This.Caption="\<Guardar" AND ThisForm.Cerrar.Caption="\<Cancelar"
+			SELECT Datos_Labo
+			=TABLEUPDATE()
+			This.Caption="\<Actualizar"
+			ThisForm.Cerrar.Caption="\<Cerrar"
+			Thisform.botones(.F.)
+			MESSAGEBOX("El registro fue actualizado",0,"Aviso")
+ENDCASE 
+*SELECT DATOS_LABO
+IF EOF() AND BOF()
+	APPEND BLANK
+	GATHER MEMVAR
+*ELSE
+*		GATHER MEMVAR
+ENDIF
+*THISFORM.REFRESH()
+
+*=== undefined :: Click
+DO CASE
+	CASE ThisForm.Actualizar.Caption="\<Guardar" AND This.Caption="\<Cancelar"
+		=TABLEREVERT()
+		thisform.Botones(.F.)
+		ThisForm.Actualizar.Caption="\<Actualizar"
+		This.Caption="\<Cerrar"
+		Thisform.Refresh
+	CASE This.Caption="\<Cerrar"
+		THISFORM.Release
+ENDCASE
+
+*=== undefined :: Click
+PUBLIC Destino
+Destino=GETFILE("*")
+ThisForm.txtRuta_imagen.Value=Destino
+Thisform.Refresh

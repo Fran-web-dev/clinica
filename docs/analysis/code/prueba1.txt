@@ -1,0 +1,891 @@
+Formulario: Formularios/prueba1.scx  registros=128  metodos=49
+
+*=== undefined :: botones
+LPARAMETERS Botones
+IF Nivel_C!=3 THEN 
+	Thisformset.heces.SetAll("Enabled",Botones,"Textbox")
+	*ThisForm.txtCod_paciente.Enabled      =Botones
+	*ThisForm.txtNombres.Enabled           =Botones
+	*ThisForm.txtApellidos.Enabled         =Botones
+	*ThisForm.txtEdad.Enabled              =Botones
+	*ThisForm.txtCodigo_medico.Enabled     =Botones
+	*ThisForm.txtDireccion.Enabled         =Botones
+	*ThisForm.txtTelefono.Enabled          =Botones
+	*ThisForm.txtCod_heces.Enabled         =Botones
+	*ThisForm.txtColor.Enabled             =Botones
+	ThisFormset.heces.cboSexo.Enabled              =Botones
+	ThisFormset.heces.cboConsistencia.Enabled      =Botones
+	ThisFormset.heces.cboMucus.Enabled             =Botones
+	ThisFormset.heces.cboSangre_oculta.Enabled     =Botones
+	ThisFormset.heces.cboLevaduras.Enabled         =Botones
+	ThisFormset.heces.cboBacterias.Enabled         =Botones
+	ThisFormset.heces.cboCodigo_medico.Enabled     =Botones
+	*ThisForm.txtLeucocitos.Enabled        =Botones
+	*ThisForm.txtHematies.Enabled          =Botones
+	*ThisForm.txtMacroscopicos.Enabled     =Botones
+	*ThisForm.txtMicroscopicos.Enabled     =Botones
+	Thisformset.heces.SetAll("Enabled",Botones,"Editbox")
+	*ThisForm.edtObservacion.Enabled       =Botones
+	*ThisForm.txtFecha_examen.Enabled      =Botones
+	Thisformset.heces.SetAll("Enabled",Botones,"Checkbox")
+	*ThisForm.chkAscaris_huevo.Enabled     =Botones
+	*ThisForm.chkLarvas_ascaris.Enabled    =Botones
+	*ThisForm.chkTrichuris_huevo.Enabled   =Botones
+	*ThisForm.chkLarvas_trichuris.Enabled  =Botones
+	*ThisForm.chkUncina_huevo.Enabled      =Botones
+	*ThisForm.chkLarvas_uncina.Enabled     =Botones
+	*ThisForm.chkHymen_huevo.Enabled       =Botones
+	*ThisForm.chkLarvas_hymen.Enabled      =Botones
+	*ThisForm.chkStrongy_huevo.Enabled     =Botones
+	*ThisForm.chkLarvas_strongy.Enabled    =Botones
+	*ThisForm.chkOtros_huevo.Enabled       =Botones
+	*ThisForm.chkLarvas_otros.Enabled      =Botones
+	*ThisForm.chkEntamoh_quis.Enabled      =Botones
+	*ThisForm.chkActi_entamoh.Enabled      =Botones
+	*ThisForm.chkEntamoc_quis.Enabled      =Botones
+	*ThisForm.chkActi_entamoc.Enabled      =Botones
+	*ThisForm.chkGiardia_quis.Enabled      =Botones
+	*ThisForm.chkActi_giardia.Enabled      =Botones
+	*ThisForm.chkChiloma_quis.Enabled      =Botones
+	*ThisForm.chkActi_chiloma.Enabled      =Botones
+	*ThisForm.chkEndolima_quis.Enabled     =Botones
+	*ThisForm.chkActi_endolima.Enabled     =Botones
+	*ThisForm.chkOtro_quis.Enabled         =Botones
+	*ThisForm.chkActi_otro.Enabled         =Botones
+	ThisFormset.heces.Guardar.Enabled              =Botones
+	ThisFormset.heces.Cancelar.Enabled             =Botones
+	ThisFormset.heces.Adicionar.Enabled            =!Botones
+	ThisFormset.heces.Modificar.Enabled            =!Botones
+	ThisFormset.heces.Salir.Enabled                =!Botones
+	ThisFormset.heces.Consultar.Enabled            =!Botones
+	ThisFormset.heces.Eliminar.Enabled             =!Botones
+	ThisFormset.heces.Imprimir.Enabled             =!Botones
+ELSE 
+	Thisformset.heces.SetAll("Enabled",Botones,"Textbox")
+	*ThisForm.txtCod_paciente.Enabled      =Botones
+	*ThisForm.txtNombres.Enabled           =Botones
+	*ThisForm.txtApellidos.Enabled         =Botones
+	*ThisForm.txtEdad.Enabled              =Botones
+	ThisFormset.Heces.cboCodigo_medico.Enabled     =Botones
+	*ThisForm.txtDireccion.Enabled         =Botones
+	*ThisForm.txtTelefono.Enabled          =Botones
+	*ThisForm.txtCod_heces.Enabled         =Botones
+	*ThisForm.txtColor.Enabled             =Botones
+	ThisFormset.heces.cboSexo.Enabled              =Botones
+	ThisFormset.heces.cboConsistencia.Enabled      =Botones
+	ThisFormset.heces.cboMucus.Enabled             =Botones
+	ThisFormset.heces.cboSangre_oculta.Enabled     =Botones
+	ThisFormset.heces.cboLevaduras.Enabled         =Botones
+	ThisFormset.heces.cboBacterias.Enabled         =Botones
+	*ThisForm.txtLeucocitos.Enabled        =Botones
+	*ThisForm.txtHematies.Enabled          =Botones
+	*ThisForm.txtMacroscopicos.Enabled     =Botones
+	*ThisForm.txtMicroscopicos.Enabled     =Botones
+	Thisformset.heces.SetAll("Enabled",Botones,"Editbox")
+	*ThisForm.edtObservacion.Enabled       =Botones
+	*ThisForm.txtFecha_examen.Enabled      =Botones
+	Thisformset.heces.SetAll("Enabled",Botones,"Checkbox")
+	*ThisForm.chkAscaris_huevo.Enabled     =Botones
+	*ThisForm.chkLarvas_ascaris.Enabled    =Botones
+	*ThisForm.chkTrichuris_huevo.Enabled   =Botones
+	*ThisForm.chkLarvas_trichuris.Enabled  =Botones
+	*ThisForm.chkUncina_huevo.Enabled      =Botones
+	*ThisForm.chkLarvas_uncina.Enabled     =Botones
+	*ThisForm.chkHymen_huevo.Enabled       =Botones
+	*ThisForm.chkLarvas_hymen.Enabled      =Botones
+	*ThisForm.chkStrongy_huevo.Enabled     =Botones
+	*ThisForm.chkLarvas_strongy.Enabled    =Botones
+	*ThisForm.chkOtros_huevo.Enabled       =Botones
+	*ThisForm.chkLarvas_otros.Enabled      =Botones
+	*ThisForm.chkEntamoh_quis.Enabled      =Botones
+	*ThisForm.chkActi_entamoh.Enabled      =Botones
+	*ThisForm.chkEntamoc_quis.Enabled      =Botones
+	*ThisForm.chkActi_entamoc.Enabled      =Botones
+	*ThisForm.chkGiardia_quis.Enabled      =Botones
+	*ThisForm.chkActi_giardia.Enabled      =Botones
+	*ThisForm.chkChiloma_quis.Enabled      =Botones
+	*ThisForm.chkActi_chiloma.Enabled      =Botones
+	*ThisForm.chkEndolima_quis.Enabled     =Botones
+	*ThisForm.chkActi_endolima.Enabled     =Botones
+	*ThisForm.chkOtro_quis.Enabled         =Botones
+	*ThisForm.chkActi_otro.Enabled         =Botones
+	*ThisFormset.heces.Guardar.Enabled              =Botones
+	ThisFormset.heces.Guardar.Enabled              =.F.
+	*ThisFormset.heces.Cancelar.Enabled             =Botones
+	ThisFormset.heces.Cancelar.Enabled             =.F.
+	*ThisFormset.heces.Adicionar.Enabled            =Botones
+	ThisFormset.heces.Adicionar.Enabled            =.F.
+	*ThisFormset.heces.Modificar.Enabled            =Botones
+	ThisFormset.heces.Modificar.Enabled            =.F.
+	ThisFormset.heces.Salir.Enabled                =!Botones
+	ThisFormset.heces.Consultar.Enabled            =!Botones
+	*ThisFormset.heces.Eliminar.Enabled             =Botones
+	ThisFormset.heces.Eliminar.Enabled             =.F.
+	ThisFormset.heces.Imprimir.Enabled             =!Botones
+ENDIF
+
+*=== undefined :: Activate
+SELECT Paciente
+SELECT Heces_enca
+SELECT Correlativo
+SELECT Esta_exa
+SELECT Esta_med
+SELECT Esta_pac
+*SEEK vconsulta
+Thisformset.heces.Refresh
+
+*=== undefined :: Init
+SET DATE BRITISH
+IF Nivel_C!=3 THEN 
+	Thisformset.Botones(.F.)
+	PUBLIC Fecha,PasoHc,vconsulta,W_Output,Nivel_C,Usuario_C,Valorg
+	*Fecha=DATETIME()
+	PasoHc=0
+	vconsulta=""
+	Valorg=""
+	ThisFormset.heces.txtFecha_examen.Enabled= .F.
+	Thisformset.heces.Refresh
+	***	Definicion de Ventana para Reportes
+	DEFINE WINDOW W_Output FROM 4,20 TO 50,125 ;
+	TITLE '»» UFG «« Informes Ocón Representaciones, S.A. de C.V.' ;
+	NOCLOSE NOFLOAT NOGROW NOZOOM NOMDI SYSTEM
+ELSE 
+	Thisformset.Botones(.F.)
+	PUBLIC Fecha,PasoHc,vconsulta,W_Output,Nivel_C,Usuario_C,Valorg
+	*Fecha=DATETIME()
+	PasoHc=0
+	vconsulta=""
+	Valorg=""
+	ThisFormset.heces.txtFecha_examen.Enabled= .F.
+	Thisformset.heces.Refresh
+	***	Definicion de Ventana para Reportes
+	DEFINE WINDOW W_Output FROM 4,20 TO 50,125 ;
+	TITLE '»» UFG «« Informes Ocón Representaciones, S.A. de C.V.' ;
+	NOCLOSE NOFLOAT NOGROW NOZOOM NOMDI SYSTEM
+ENDIF
+
+*=== undefined :: Click
+IF (This.Value=.T.) then
+	va_laascar1=.T.
+	Thisformset.Parasito.Visible= .T. 
+ELSE 
+	va_laascar1=.F.
+	Thisformset.Parasito.Visible= .F. 
+ENDIF
+
+*=== undefined :: Click
+IF (This.Value=.T.) then
+	va_trhuevo1=.T.
+	Thisformset.Parasito.Visible= .T. 
+ELSE 
+	va_trhuevo1=.F.
+	Thisformset.Parasito.Visible= .F. 
+ENDIF
+
+*=== undefined :: Click
+IF (This.Value=.T.) then
+	va_latrich1=.T.
+	Thisformset.Parasito.Visible= .T. 
+ELSE 
+	va_latrich1=.F.
+	Thisformset.Parasito.Visible= .F. 
+ENDIF
+
+*=== undefined :: Click
+IF (This.Value=.T.) then
+	va_unhuevo1=.T.
+	Thisformset.Parasito.Visible= .T. 
+ELSE 
+	va_unhuevo1=.F.
+	Thisformset.Parasito.Visible= .F. 
+ENDIF
+
+*=== undefined :: Click
+IF (This.Value=.T.) then
+	va_launcin1=.T.
+	Thisformset.Parasito.Visible= .T. 
+ELSE 
+	va_launcin1=.F.
+	Thisformset.Parasito.Visible= .F. 
+ENDIF
+
+*=== undefined :: Click
+IF (This.Value=.T.) then
+	va_hyhuevo1=.T.
+	Thisformset.Parasito.Visible= .T. 
+ELSE 
+	va_hyhuevo1=.F.
+	Thisformset.Parasito.Visible= .F. 
+ENDIF
+
+*=== undefined :: Click
+IF (This.Value=.T.) then
+	va_lahymen1=.T.
+	Thisformset.Parasito.Visible= .T. 
+ELSE 
+	va_lahymen1=.F.
+	Thisformset.Parasito.Visible= .F. 
+ENDIF
+
+*=== undefined :: Click
+IF (This.Value=.T.) then
+	va_sthuevo1=.T.
+	Thisformset.Parasito.Visible= .T. 
+ELSE 
+	va_sthuevo1=.F.
+	Thisformset.Parasito.Visible= .F. 
+ENDIF
+
+*=== undefined :: Click
+IF (This.Value=.T.) then
+	va_lastron1=.T.
+	Thisformset.Parasito.Visible= .T. 
+ELSE 
+	va_lastron1=.F.
+	Thisformset.Parasito.Visible= .F. 
+ENDIF
+
+*=== undefined :: Click
+IF (This.Value=.T.) then
+	va_othuevo1=.T.
+	Thisformset.Parasito.Visible= .T. 
+ELSE 
+	va_othuevo1=.F.
+	Thisformset.Parasito.Visible= .F. 
+ENDIF
+
+*=== undefined :: Click
+IF (This.Value=.T.) then
+	va_laotros1=.T.
+	Thisformset.Parasito.Visible= .T. 
+ELSE 
+	va_laotros1=.F.
+	Thisformset.Parasito.Visible= .F. 
+ENDIF
+
+*=== undefined :: Click
+IF (This.Value=.T.) then
+	va_enhquis1=.T.
+	Thisformset.Parasito.Visible= .T. 
+ELSE 
+	va_enhquis1=.F.
+	Thisformset.Parasito.Visible= .F. 
+ENDIF
+
+*=== undefined :: Click
+IF (This.Value=.T.) then
+	va_acentamh1=.T.
+	Thisformset.Parasito.Visible= .T. 
+ELSE 
+	va_acentamh1=.F.
+	Thisformset.Parasito.Visible= .F. 
+ENDIF
+
+*=== undefined :: Click
+IF (This.Value=.T.) then
+	va_encquis1=.T.
+	Thisformset.Parasito.Visible= .T. 
+ELSE 
+	va_encquis1=.F.
+	Thisformset.Parasito.Visible= .F. 
+ENDIF
+
+*=== undefined :: Click
+IF (This.Value=.T.) then
+	va_acentamc1=.T.
+	Thisformset.Parasito.Visible= .T. 
+ELSE 
+	va_acentamc1=.F.
+	Thisformset.Parasito.Visible= .F. 
+ENDIF
+
+*=== undefined :: Click
+IF (This.Value=.T.) then
+	va_giquist1=.T.
+	Thisformset.Parasito.Visible= .T. 
+ELSE 
+	va_giquist1=.F.
+	Thisformset.Parasito.Visible= .F. 
+ENDIF
+
+*=== undefined :: Click
+IF (This.Value=.T.) then
+	va_acgiard1=.T.
+	Thisformset.Parasito.Visible= .T. 
+ELSE 
+	va_acgiard1=.F.
+	Thisformset.Parasito.Visible= .F. 
+ENDIF
+
+*=== undefined :: Click
+IF (This.Value=.T.) then
+	va_chquist1=.T. 
+	Thisformset.Parasito.Visible= .T. 
+ELSE 
+	va_chquist1=.F.
+	Thisformset.Parasito.Visible= .F. 
+ENDIF
+
+*=== undefined :: Click
+IF (This.Value=.T.) then
+	va_acchilo1=.T.
+	Thisformset.Parasito.Visible= .T. 
+ELSE 
+	va_acchilo1=.F.
+	Thisformset.Parasito.Visible= .F. 
+ENDIF
+
+*=== undefined :: Click
+IF (This.Value=.T.) then
+	va_enquist1=.T.
+	Thisformset.Parasito.Visible= .T. 
+ELSE 
+	va_enquist1=.F.
+	Thisformset.Parasito.Visible= .F. 
+ENDIF
+
+*=== undefined :: Click
+IF (This.Value=.T.) then
+	va_acendol1=.T.
+	Thisformset.Parasito.Visible= .T. 
+ELSE 
+	va_acendol1=.F.
+	Thisformset.Parasito.Visible= .F. 
+ENDIF
+
+*=== undefined :: Click
+IF (This.Value=.T.) then
+	va_otquist1=.T.
+	Thisformset.Parasito.Visible= .T. 
+ELSE 
+	va_otquist1=.F.
+	Thisformset.Parasito.Visible= .F. 
+ENDIF
+
+*=== undefined :: Click
+IF (This.Value=.T.) then
+	va_acotro1=.T.
+	Thisformset.Parasito.Visible= .T. 
+ELSE 
+	va_acotro1=.F.
+	Thisformset.Parasito.Visible= .F. 
+ENDIF
+
+*=== undefined :: Click
+SELECT MAX(Cod_heces) Codhec FROM Heces_enca INTO CURSOR Codhec
+IF Correlativo.Cod_heces=Codhec+1 THEN 
+	THISFORMSET.Botones(.F.)
+	Fecha=DATETIME()
+	ThisFormset.heces.Combo1.Visible=.T.
+	ThisFormset.heces.Combo1.SetFocus
+	SELECT HECES_ENCA
+	APPEND BLANK
+	THISFORMSET.Heces.Refresh
+	ThisFormset.heces.txtFecha_examen.Value=Fecha
+	ThisFormset.heces.txtCod_paciente.Enabled=.F.
+	ThisFormset.heces.Refresh
+ELSE 
+	REPLACE Correlativo.Cod_heces WITH Codhec+1
+ENDIF
+
+*=== undefined :: Click
+DO FORM "c:\apliocon\formularios\consulta1.scx" WITH "ExámenesH"
+
+*=== undefined :: Click
+Informacion=MESSAGEBOX("Desea Modificar la Informacion del Examen",4+48+0,"Informacion")
+IF Informacion=6 THEN 
+	ThisFormset.heces.Modi_exa.Visible=.T.
+	ThisFormset.heces.Modi_exa.SetFocus
+ELSE 
+	Inf6=MESSAGEBOX("Desea Modificar el Codigo del Paciente",4+48+0,"Informacion")
+	IF Inf6=6 THEN 
+		Valorg=ALLTRIM(STR(ThisForm.txtCod_paciente.Value))
+		ThisForm.Modi_paciente.Visible= .T.
+		ThisForm.Modi_paciente.SetFocus 
+	ENDIF 
+ENDIF
+
+*=== undefined :: LostFocus
+THISFORMSET.heces.Refresh
+
+*=== undefined :: Click
+*IF DELETED()
+*	RECALL
+*ELSE
+*	DELETE
+*ENDIF
+*THISFORM.Refresh
+
+*=== undefined :: Click
+THISFORMSET.Botones(.F.)
+LOCAL vaño,vmes,vdia,vcodigop,vcodigoe,vcodigom,dato16,dato17,dato18
+vaño=ALLTRIM(STR(YEAR(ThisForm.txtFecha_examen.value)))
+vmes=ALLTRIM(STR(MONTH(ThisForm.txtFecha_examen.value)))
+vdia=ALLTRIM(STR(DAY(ThisForm.txtFecha_examen.value)))
+vcodigop=ALLTRIM(STR(ThisForm.txtCod_paciente.value))
+vcodigoe=1
+vcodigom=ALLTRIM(STR(ThisForm.cboCodigo_medico.value))
+dato16=vaño+vmes+vcodigop+STR(vcodigoe)
+dato17=vaño+vmes+vcodigom+STR(vcodigoe)
+dato18=vaño+vmes+vdia+STR(vcodigoe)
+SELECT Esta_med
+TABLEUPDATE(1,.T.,"Esta_med")
+IF !SEEK(dato17,"Esta_med") THEN 
+	FOUND()
+	INSERT INTO Esta_med(año,mes,codigo_medico) values(vaño,vmes,vcodigom)
+ENDIF 
+REPLACE Esta_med.n_examen WITH Esta_med.n_examen+1
+SELECT Esta_pac
+TABLEUPDATE(1,.T.,"Esta_pac")
+IF !SEEK(dato16,"Esta_pac") THEN 
+	FOUND()
+	INSERT INTO Esta_pac(año,mes,cod_paciente,cod_examen) values(vaño,vmes,vcodigop,vcodigoe)
+ENDIF 
+REPLACE Esta_pac.n_examen WITH Esta_pac.n_examen+1
+SELECT Esta_exa
+TABLEUPDATE(1,.T.,"Esta_exa")
+IF !SEEK(dato18,"Esta_exa") THEN 
+	FOUND()
+	INSERT INTO Esta_exa(año,mes,dia,cod_examen) values(vaño,vmes,vdia,vcodigoe)
+ENDIF
+REPLACE Esta_exa.cantidad WITH Esta_exa.cantidad+1
+TABLEUPDATE()
+THISFORMSET.heces.Refresh
+
+*=== undefined :: LostFocus
+IF PasoHc=1 THEN 
+	REPLACE CORRELATIVO.COD_HECES WITH CORRELATIVO.COD_HECES+1
+	REPLACE Heces_Enca.Cod_Paciente WITH (ThisFormset.heces.txtCod_paciente.value)
+	REPLACE Heces_enca.Cod_Usuario WITH Usuario_C
+	REPLACE Heces_enca.Cod_examen WITH 1
+ELSE
+	Thisformset.heces.Refresh
+ENDIF
+
+*=== undefined :: Click
+THISFORMSET.Botones(.F.)
+TABLEREVERT()
+SKIP -1
+THISFORMSET.heces.Refresh
+
+*=== undefined :: Click
+Thisformset.heces.Release
+
+*=== undefined :: LostFocus
+Adicion=MESSAGEBOX("Es correcto el código de Paciente",4+32+0,"Agregar")
+IF Adicion=6 THEN 
+	Thisformset.Botones(.T.)
+	Thisformset.heces.combo1.Visible= .F.
+	PasoHc=1
+	ThisFormset.heces.txtCod_paciente.Enabled= .F.
+	ThisFormset.heces.txtNombres.Enabled= .F.
+	ThisFormset.heces.txtApellidos.Enabled= .F.
+	ThisFormset.heces.cboSexo.Enabled= .F.
+	ThisFormset.heces.txtEdad.Enabled= .F.
+	ThisFormset.heces.cboCodigo_medico.Enabled= .F.
+	ThisFormset.heces.txtDireccion.Enabled= .F.
+	ThisFormset.heces.txtTelefono.Enabled= .F.
+	ThisFormset.heces.txtCod_heces.Enabled= .F.
+	ThisFormset.heces.txtFecha_examen.Enabled= .F. 
+	Thisformset.heces.Refresh
+	ThisFormset.heces.txtColor.SetFocus
+ELSE
+	Thisformset.heces.combo1.Visible= .F.
+	TABLEREVERT()
+ENDIF
+
+*=== undefined :: Valid
+Thisformset.heces.Refresh
+
+*=== undefined :: Valid
+Thisformset.heces.Refresh
+
+*=== undefined :: LostFocus
+Modi_exa=MESSAGEBOX("Es correcto el código de Exámen",4+32+0,"Agregar")
+IF Modi_exa=6 THEN 
+	Thisformset.Botones(.T.)
+	PasoHc=0
+	Thisformset.heces.modi_exa.Visible= .F.
+	ThisFormset.heces.txtCod_paciente.Enabled= .F.
+	ThisFormset.heces.txtNombres.Enabled= .F.
+	ThisFormset.heces.txtApellidos.Enabled= .F.
+	ThisFormset.heces.cboSexo.Enabled= .F.
+	ThisFormset.heces.txtEdad.Enabled= .F.
+	ThisFormset.heces.cboCodigo_medico.Enabled= .F.
+	ThisFormset.heces.txtDireccion.Enabled= .F.
+	ThisFormset.heces.txtTelefono.Enabled= .F.
+	ThisFormset.heces.txtCod_heces.Enabled= .F.
+	ThisFormset.heces.txtFecha_examen.Enabled= .F. 
+	Thisformset.heces.Refresh
+	ThisFormset.heces.txtColor.SetFocus
+ELSE
+	Thisformset.heces.modi_exa.Visible= .F.
+ENDIF
+
+*=== undefined :: Click
+ThisFormset.heces.Impresion.Visible=.T.
+ThisFormset.heces.Impresion.SetFocus
+
+*=== undefined :: LostFocus
+THISFORMSET.Heces.Refresh
+
+*=== undefined :: Click
+IF (This.Value=.T.) then
+	va_ashuevo1=.T.
+	Thisformset.Parasito.Visible= .T. 
+ELSE 
+	va_ashuevo1=.F.
+	Thisformset.Parasito.Visible= .F. 
+ENDIF
+
+*=== undefined :: LostFocus
+Impresion=MESSAGEBOX("El código de Exámen a Imprimir es correcto",4+32+0,"Impresion")
+IF Impresion=6 THEN 
+	Thisformset.Botones(.F.)
+	Thisformset.heces.Impresion.Visible= .F.
+	ThisFormset.heces.txtCod_paciente.Enabled= .F.
+	ThisFormset.heces.txtNombres.Enabled= .F.
+	ThisFormset.heces.txtApellidos.Enabled= .F.
+	ThisFormset.heces.cboSexo.Enabled= .F.
+	ThisFormset.heces.txtEdad.Enabled= .F.
+	ThisFormset.heces.cboCodigo_medico.Enabled= .F.
+	ThisFormset.heces.txtDireccion.Enabled= .F.
+	ThisFormset.heces.txtTelefono.Enabled= .F.
+	ThisFormset.heces.txtCod_heces.Enabled= .F.
+*    REPORT FORM "c:\apliocon\reportes\hecesok.frx" FOR cod_heces=ThisForm.txtCod_heces.value TO PRINTER PROMPT NOCONSOLE
+	REPORT FORM "c:\apliocon\reportes\hecesok.frx" FOR cod_heces=ThisFormset.heces.txtCod_heces.value PREVIEW WINDOWS W_Output NOEJECT NOCONSOLE
+	Thisformset.heces.Refresh
+ELSE
+	Thisformset.heces.Impresion.Visible= .F.
+	Thisformset.heces.Refresh
+ENDIF
+
+*=== undefined :: Valid
+Thisformset.heces.Refresh
+
+*=== undefined :: Valid
+Thisform.Refresh
+
+*=== undefined :: LostFocus
+Modi_pac=MESSAGEBOX("Es correcto el Codigo del Paciente",4+32+0,"Modificar")
+IF Modi_pac=6 THEN 
+	Thisformset.Botones(.T.)
+	PasoHc=0
+	This.Visible= .F.
+	ThisForm.txtCod_paciente.Enabled= .F. 
+	ThisForm.txtNombres.Enabled= .F.
+	ThisForm.txtApellidos.Enabled= .F.
+	ThisForm.cboSexo.Enabled= .F.
+	ThisForm.txtEdad.Enabled= .F.
+	ThisForm.cboCodigo_medico.Enabled= .F.
+	ThisForm.txtDireccion.Enabled= .F.
+	ThisForm.txtTelefono.Enabled= .F.
+	ThisForm.txtCod_heces.Enabled= .F.
+	Replace Heces_enca.Cod_paciente WITH (VAL(This.Value))
+	Thisform.Refresh 
+	ThisForm.txtColor.SetFocus 
+ELSE 
+	This.Visible= .F. 
+	This.Value=Valorg
+ENDIF
+
+*=== undefined :: Activate
+DO CASE 
+	CASE va_enhquis1=.T.
+		SELECT valores,descripcion FROM Cant_par INTO CURSOR Parasitos
+	CASE va_acentamh1=.T.
+		SELECT valores,descripcion from Cant_par INTO CURSOR Parasitos
+	CASE va_encquis1=.T.
+		SELECT valores,descripcion FROM Cant_par INTO CURSOR Parasitos
+	CASE va_acentamc1=.T.
+		SELECT valores,descripcion FROM Cant_par INTO CURSOR Parasitos
+	CASE va_giquist1=.T.
+		SELECT valores,descripcion FROM Cant_par INTO CURSOR Parasitos
+	CASE va_acgiard1=.T.
+		SELECT valores,descripcion FROM Cant_par INTO CURSOR Parasitos
+	CASE va_chquist1=.T.
+		SELECT valores,descripcion FROM Cant_par INTO CURSOR Parasitos
+	CASE va_acchilo1=.T.
+		SELECT valores,descripcion FROM Cant_par INTO CURSOR Parasitos
+	CASE va_enquist1=.T.
+		SELECT valores,descripcion FROM Cant_par INTO CURSOR Parasitos
+	CASE va_acendol1=.T.
+		SELECT valores,descripcion FROM Cant_par INTO CURSOR Parasitos
+	CASE va_otquist1=.T.
+		SELECT valores,descripcion FROM Cant_par INTO CURSOR Parasitos
+	CASE va_acotro1=.T.
+		SELECT valores,descripcion FROM Cant_par INTO CURSOR Parasitos
+	CASE va_ashuevo1=.T.
+		SELECT valores,descripcion FROM Cant_par INTO CURSOR Parasitos
+	CASE va_laascar1=.T.
+		SELECT valores,descripcion FROM Cant_par INTO CURSOR Parasitos
+	CASE va_trhuevo1=.T.
+		SELECT valores,descripcion FROM Cant_par INTO CURSOR Parasitos
+	CASE va_latrich1=.T.
+		SELECT valores,descripcion FROM Cant_par INTO CURSOR Parasitos
+	CASE va_unhuevo1=.T.
+		SELECT valores,descripcion FROM Cant_par INTO CURSOR Parasitos
+	CASE va_launcin1=.T.
+		SELECT valores,descripcion FROM Cant_par INTO CURSOR Parasitos
+	CASE va_hyhuevo1=.T.
+		SELECT valores,descripcion FROM Cant_par INTO CURSOR Parasitos
+	CASE va_lahymen1=.T.
+		SELECT valores,descripcion FROM Cant_par INTO CURSOR Parasitos
+	CASE va_sthuevo1=.T.
+		SELECT valores,descripcion FROM Cant_par INTO CURSOR Parasitos
+	CASE va_lastron1=.T.
+		SELECT valores,descripcion FROM Cant_par INTO CURSOR Parasitos
+	CASE va_othuevo1=.T.
+		SELECT valores,descripcion FROM Cant_par INTO CURSOR Parasitos
+	CASE va_laotros1=.T.
+		SELECT valores,descripcion FROM Cant_par INTO CURSOR Parasitos
+ENDCASE
+
+*=== undefined :: Init
+PUBLIC va_enhquis1,va_acentamh1,va_encquis1,va_acentamc1,;
+va_giquist1,va_acgiard1,va_chquist1,va_acchilo1,va_enquist1,;
+va_acendol1,va_otquist1,va_acotro1,va_ashuevo1,va_laascar1,;
+va_trhuevo1,va_latrich1,va_unhuevo1,va_launcin1,va_hyhuevo1,;
+va_lahymen1,va_sthuevo1,va_lastron1,va_othuevo1,va_laotros1
+
+*=== undefined :: DblClick
+DO CASE 
+	CASE va_enhquis1=.T.
+		p=VAL(Thisformset.Parasito.Detalle_par.value)
+		SELECT Indicador FROM Cant_par WHERE Indicador=p INTO CURSOR Codipar
+		*IF alltrim(Thisformset.parasito.detalle_par.Value)="1" THEN 
+		IF Codipar.Indicador=p THEN 
+			*REPLACE Heces_enca.va_enhquis WITH alltrim(Thisformset.parasito.detalle_par.Value)
+			*REPLACE Heces_enca.va_enhquis WITH "NO SE OBSERVAN"
+			REPLACE Heces_enca.va_enhquis WITH Cant_par.Valores
+		*ELSE 
+		*	IF alltrim(Thisformset.parasito.detalle_par.Value)="2" THEN 
+		*		*REPLACE Heces_enca.va_enhquis WITH alltrim(Thisformset.parasito.detalle_par.Value)
+		*		REPLACE Heces_enca.va_enhquis WITH "+"
+		*	ELSE 
+		*		IF alltrim(Thisformset.parasito.detalle_par.Value)="3" THEN 
+		*			*REPLACE Heces_enca.va_enhquis WITH alltrim(Thisformset.parasito.detalle_par.Value)
+		*			REPLACE Heces_enca.va_enhquis WITH "++"
+		*		ELSE 
+		*			IF alltrim(Thisformset.parasito.detalle_par.Value)="4" THEN 
+		*				*REPLACE Heces_enca.va_enhquis WITH alltrim(Thisformset.parasito.detalle_par.Value)
+		*				REPLACE Heces_enca.va_enhquis WITH "+++"
+		*			ENDIF 
+		*		ENDIF 
+		*	ENDIF
+		ENDIF
+		*IF Heces_enca.va_enhquis="4" THEN 
+		*	REPLACE Heces_enca.va_enhquis WITH alltrim(Thisformset.parasito.detalle_par.Value)
+		*	REPLACE Heces_enca.va_enhquis WITH "+++"
+		*ENDIF
+		Thisformset.Parasito.Visible= .F.
+		va_enhquis1=.F.
+		p=0
+	CASE va_acentamh1=.T.
+		p=VAL(Thisformset.Parasito.Detalle_par.value)
+		SELECT Indicador FROM Cant_par WHERE Indicador=p INTO CURSOR Codipar
+		IF Codipar.Indicador=p THEN
+			REPLACE Heces_enca.va_acentamh WITH Cant_par.Valores
+		ENDIF
+		Thisformset.Parasito.Visible= .F.
+		va_acentamh1=.F.
+		p=0
+	CASE va_encquis1=.T.
+		p=VAL(Thisformset.Parasito.Detalle_par.value)
+		SELECT Indicador FROM Cant_par WHERE Indicador=p INTO CURSOR Codipar
+		IF Codipar.Indicador=p THEN
+			REPLACE Heces_enca.va_encquis WITH Cant_par.Valores
+		ENDIF
+		Thisformset.Parasito.Visible= .F.
+		va_encquis1=.F.
+		p=0
+	CASE va_acentamc1=.T.
+		p=VAL(Thisformset.Parasito.Detalle_par.value)
+		SELECT Indicador FROM Cant_par WHERE Indicador=p INTO CURSOR Codipar
+		IF Codipar.Indicador=p THEN
+			REPLACE Heces_enca.va_acentamc WITH Cant_par.Valores
+		ENDIF
+		Thisformset.Parasito.Visible= .F.
+		va_acentamc1=.F.
+		p=0
+	CASE va_giquist1=.T.
+		p=VAL(Thisformset.Parasito.Detalle_par.value)
+		SELECT Indicador FROM Cant_par WHERE Indicador=p INTO CURSOR Codipar
+		IF Codipar.Indicador=p THEN
+			REPLACE Heces_enca.va_giquist WITH Cant_par.Valores
+		ENDIF
+		Thisformset.Parasito.Visible= .F.
+		va_giquist1=.F.
+		p=0
+	CASE va_acgiard1=.T.
+		p=VAL(Thisformset.Parasito.Detalle_par.value)
+		SELECT Indicador FROM Cant_par WHERE Indicador=p INTO CURSOR Codipar
+		IF Codipar.Indicador=p THEN
+			REPLACE Heces_enca.va_acgiard WITH Cant_par.Valores
+		ENDIF
+		Thisformset.Parasito.Visible= .F.
+		va_acgiard1=.F.
+		p=0
+	CASE va_chquist1=.T.
+		p=VAL(Thisformset.Parasito.Detalle_par.value)
+		SELECT Indicador FROM Cant_par WHERE Indicador=p INTO CURSOR Codipar
+		IF Codipar.Indicador=p THEN
+			REPLACE Heces_enca.va_chquist WITH Cant_par.Valores
+		ENDIF
+		Thisformset.Parasito.Visible= .F.
+		va_chquist1=.F.
+		p=0
+	CASE va_acchilo1=.T.
+		p=VAL(Thisformset.Parasito.Detalle_par.value)
+		SELECT Indicador FROM Cant_par WHERE Indicador=p INTO CURSOR Codipar
+		IF Codipar.Indicador=p THEN
+			REPLACE Heces_enca.va_acchilo WITH Cant_par.Valores
+		ENDIF
+		Thisformset.Parasito.Visible= .F.
+		va_acchilo1=.F.
+		p=0
+	CASE va_enquist1=.T.
+		p=VAL(Thisformset.Parasito.Detalle_par.value)
+		SELECT Indicador FROM Cant_par WHERE Indicador=p INTO CURSOR Codipar
+		IF Codipar.Indicador=p THEN
+			REPLACE Heces_enca.va_enquist WITH Cant_par.Valores
+		ENDIF
+		Thisformset.Parasito.Visible= .F.
+		va_enquist1=.F.
+		p=0
+	CASE va_acendol1=.T.
+		p=VAL(Thisformset.Parasito.Detalle_par.value)
+		SELECT Indicador FROM Cant_par WHERE Indicador=p INTO CURSOR Codipar
+		IF Codipar.Indicador=p THEN
+			REPLACE Heces_enca.va_acendol WITH Cant_par.Valores
+		ENDIF
+		Thisformset.Parasito.Visible= .F.
+		va_acendol1=.F.
+		p=0
+	CASE va_otquist1=.T.
+		p=VAL(Thisformset.Parasito.Detalle_par.value)
+		SELECT Indicador FROM Cant_par WHERE Indicador=p INTO CURSOR Codipar
+		IF Codipar.Indicador=p THEN
+			REPLACE Heces_enca.va_otquist WITH Cant_par.Valores
+		ENDIF
+		Thisformset.Parasito.Visible= .F.
+		va_otquist1=.F.
+		p=0
+	CASE va_acotro1=.T.
+		p=VAL(Thisformset.Parasito.Detalle_par.value)
+		SELECT Indicador FROM Cant_par WHERE Indicador=p INTO CURSOR Codipar
+		IF Codipar.Indicador=p THEN
+			REPLACE Heces_enca.va_acotro WITH Cant_par.Valores
+		ENDIF
+		Thisformset.Parasito.Visible= .F.
+		va_acotro1=.F.
+		p=0
+	CASE va_ashuevo1=.T.
+		p=VAL(Thisformset.Parasito.Detalle_par.value)
+		SELECT Indicador FROM Cant_par WHERE Indicador=p INTO CURSOR Codipar
+		IF Codipar.Indicador=p THEN
+			REPLACE Heces_enca.va_ashuevo WITH Cant_par.Valores
+		ENDIF
+		Thisformset.Parasito.Visible= .F.
+		va_ashuevo1=.F.
+		p=0
+	CASE va_laascar1=.T.
+		p=VAL(Thisformset.Parasito.Detalle_par.value)
+		SELECT Indicador FROM Cant_par WHERE Indicador=p INTO CURSOR Codipar
+		IF Codipar.Indicador=p THEN
+			REPLACE Heces_enca.va_laascar WITH Cant_par.Valores
+		ENDIF
+		Thisformset.Parasito.Visible= .F.
+		va_laascar1=.F.
+		p=0
+	CASE va_trhuevo1=.T.
+		p=VAL(Thisformset.Parasito.Detalle_par.value)
+		SELECT Indicador FROM Cant_par WHERE Indicador=p INTO CURSOR Codipar
+		IF Codipar.Indicador=p THEN
+			REPLACE Heces_enca.va_trhuevo WITH Cant_par.Valores
+		ENDIF
+		Thisformset.Parasito.Visible= .F.
+		va_trhuevo1=.F.
+		p=0
+	CASE va_latrich1=.T.
+		p=VAL(Thisformset.Parasito.Detalle_par.value)
+		SELECT Indicador FROM Cant_par WHERE Indicador=p INTO CURSOR Codipar
+		IF Codipar.Indicador=p THEN
+			REPLACE Heces_enca.va_latrich WITH Cant_par.Valores
+		ENDIF
+		Thisformset.Parasito.Visible= .F.
+		va_latrich1=.F.
+		p=0
+	CASE va_unhuevo1=.T.
+		p=VAL(Thisformset.Parasito.Detalle_par.value)
+		SELECT Indicador FROM Cant_par WHERE Indicador=p INTO CURSOR Codipar
+		IF Codipar.Indicador=p THEN
+			REPLACE Heces_enca.va_unhuevo WITH Cant_par.Valores
+		ENDIF
+		Thisformset.Parasito.Visible= .F.
+		va_unhuevo1=.F.
+		p=0
+	CASE va_launcin1=.T.
+		p=VAL(Thisformset.Parasito.Detalle_par.value)
+		SELECT Indicador FROM Cant_par WHERE Indicador=p INTO CURSOR Codipar
+		IF Codipar.Indicador=p THEN
+			REPLACE Heces_enca.va_launcin WITH Cant_par.Valores
+		ENDIF
+		Thisformset.Parasito.Visible= .F.
+		va_launcin1=.F.
+		p=0
+	CASE va_hyhuevo1=.T.
+		p=VAL(Thisformset.Parasito.Detalle_par.value)
+		SELECT Indicador FROM Cant_par WHERE Indicador=p INTO CURSOR Codipar
+		IF Codipar.Indicador=p THEN
+			REPLACE Heces_enca.va_hyhuevo WITH Cant_par.Valores
+		ENDIF
+		Thisformset.Parasito.Visible= .F.
+		va_hyhuevo1=.F.
+		p=0
+	CASE va_lahymen1=.T.
+		p=VAL(Thisformset.Parasito.Detalle_par.value)
+		SELECT Indicador FROM Cant_par WHERE Indicador=p INTO CURSOR Codipar
+		IF Codipar.Indicador=p THEN
+			REPLACE Heces_enca.va_lahymen WITH Cant_par.Valores
+		ENDIF
+		Thisformset.Parasito.Visible= .F.
+		va_lahymen1=.F.
+		p=0
+	CASE va_sthuevo1=.T.
+		p=VAL(Thisformset.Parasito.Detalle_par.value)
+		SELECT Indicador FROM Cant_par WHERE Indicador=p INTO CURSOR Codipar
+		IF Codipar.Indicador=p THEN
+			REPLACE Heces_enca.va_sthuevo WITH Cant_par.Valores
+		ENDIF
+		Thisformset.Parasito.Visible= .F.
+		va_sthuevo1=.F.
+		p=0
+	CASE va_lastron1=.T.
+		p=VAL(Thisformset.Parasito.Detalle_par.value)
+		SELECT Indicador FROM Cant_par WHERE Indicador=p INTO CURSOR Codipar
+		IF Codipar.Indicador=p THEN
+			REPLACE Heces_enca.va_lastron WITH Cant_par.Valores
+		ENDIF
+		Thisformset.Parasito.Visible= .F.
+		va_lastron1=.F.
+		p=0
+	CASE va_othuevo1=.T.
+		p=VAL(Thisformset.Parasito.Detalle_par.value)
+		SELECT Indicador FROM Cant_par WHERE Indicador=p INTO CURSOR Codipar
+		IF Codipar.Indicador=p THEN
+			REPLACE Heces_enca.va_othuevo WITH Cant_par.Valores
+		ENDIF
+		Thisformset.Parasito.Visible= .F.
+		va_othuevo1=.F.
+		p=0
+	CASE va_laotros1=.T.
+		p=VAL(Thisformset.Parasito.Detalle_par.value)
+		SELECT Indicador FROM Cant_par WHERE Indicador=p INTO CURSOR Codipar
+		IF Codipar.Indicador=p THEN
+			REPLACE Heces_enca.va_laotros WITH Cant_par.Valores
+		ENDIF
+		Thisformset.Parasito.Visible= .F.
+		va_laotros1=.F.
+		p=0
+ENDCASE

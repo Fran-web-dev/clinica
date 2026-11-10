@@ -1,0 +1,90 @@
+Formulario: Formularios/agre_exa.scx  registros=22  metodos=10
+
+*=== undefined :: Init
+SET DATE BRITISH 
+PUBLIC HoraCrea
+HoraCrea=DATETIME()
+Thisform.refresh
+
+*=== undefined :: Activate
+SELECT Examenes
+Thisform.Refresh
+
+*=== undefined :: QueryUnload
+Respuesta=MESSAGEBOX("¿Desea terminar la agregación?",4+32+0,"Pregunta")
+IF Respuesta=6 THEN 
+	FOR nI=1 TO ThisForm.lstAgregado.ListCount 
+		APPEND BLANK
+		REPLACE Examenes.Cod_examen WITH Correlativo.Cod_examen
+		REPLACE Examenes.Agregado WITH (ThisForm.lstAgregado.List(nI))
+		REPLACE Examenes.Fecha_agrega WITH HoraCrea
+		REPLACE Examenes.Cod_usuario WITH Usuario_C
+		REPLACE Correlativo.Cod_examen WITH Correlativo.Cod_examen+1
+	ENDFOR 
+	Thisform.Release 
+ELSE 
+	NODEFAULT
+ENDIF
+
+*=== undefined :: Click
+cExamen=ThisForm.List_Seleccionar.Value 
+nExamen=ThisForm.List_Seleccionar.ListIndex 
+IF ThisForm.List_Seleccionar.ListCount > 0 THEN 
+	ThisForm.lstAgregado.AddItem (cExamen)
+	ThisForm.List_Seleccionar.RemoveItem (nExamen)
+	ThisForm.List_Seleccionar.ListIndex = 0
+	This.Enabled = .F. 
+	ThisForm.Agregar_todo.Enabled = .F. 
+ENDIF
+Thisform.Refresh
+
+*=== undefined :: Click
+FOR nI=1 TO ThisForm.List_Seleccionar.ListCount
+	ThisForm.lstAgregado.AddItem;
+	(ThisForm.List_Seleccionar.List(nI))
+NEXT 
+	ThisForm.List_Seleccionar.Clear 
+	ThisForm.Agregar.Enabled = .F. 
+	This.Enabled = .F. 
+	Thisform.Refresh
+
+*=== undefined :: Click
+cExamen=ThisForm.lstAgregado.Value 
+nExamen=ThisForm.lstAgregado.ListIndex 
+IF ThisForm.lstAgregado.ListCount > 0 THEN 
+	ThisForm.List_Seleccionar.AddItem(cExamen)
+	ThisForm.lstAgregado.RemoveItem(nExamen)
+	ThisForm.lstAgregado.ListIndex = 0
+	This.Enabled = .F. 
+	ThisForm.Quitar_todo.Enabled = .F.
+ENDIF
+Thisform.Refresh
+
+*=== undefined :: Click
+FOR nI=1 TO ThisForm.lstAgregado.ListCount 
+	ThisForm.List_Seleccionar.AddItem;
+	(ThisForm.lstAgregado.List(nI))
+NEXT 
+	ThisForm.lstAgregado.Clear 
+	ThisForm.Quitar.Enabled = .F. 
+	This.Enabled = .F. 
+	Thisform.Refresh
+
+*=== undefined :: Click
+Thisform.List_Seleccionar.AddItem(ThisForm.Text_Examen.Value)
+ThisForm.Text_Examen.Value=""
+ThisForm.Text_Examen.SetFocus
+
+*=== undefined :: Click
+IF This.ListIndex != 0 THEN 
+	ThisForm.Agregar.Enabled = .T. 
+	ThisForm.Agregar_todo.Enabled = .T. 
+ENDIF
+Thisform.Refresh
+
+*=== undefined :: Click
+IF This.ListIndex != 0 THEN 
+	ThisForm.Quitar.Enabled = .T. 
+	ThisForm.Quitar_todo.Enabled = .T. 
+ENDIF
+Thisform.Refresh

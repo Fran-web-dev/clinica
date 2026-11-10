@@ -1,0 +1,25 @@
+Formulario: Formularios/copia_se.scx  registros=11  metodos=3
+
+*=== undefined :: Click
+PUBLIC Destino
+Destino=GETDIR()
+ThisForm.Container1.Text1.Value=Destino
+ThisForm.Container2.Iniciar.Enabled= .T.
+ThisForm.Refresh
+
+*=== undefined :: Click
+SET SAFETY OFF 
+CLOSE DATABASE
+COPY FILE CURDIR()+"\proyecto\*.dbf" TO Destino+"*.dbk"
+COPY FILE CURDIR()+"\proyecto\*.BAK" TO Destino+"*.DBK"
+COPY FILE CURDIR()+"\proyecto\*.cdx" TO Destino+"*.cdk"
+COPY FILE CURDIR()+"\proyecto\*.CDX" TO Destino+"*.CDK"
+COPY FILE CURDIR()+"\proyecto\*.fpt" TO Destino+"*.fpk"
+COPY FILE CURDIR()+"\proyecto\*.FPT" TO Destino+"*.FPK"
+COPY FILE CURDIR()+"\proyecto\*.dbc" TO Destino+"*.DBK"
+COPY FILE CURDIR()+"\proyecto\*.DBC" TO Destino+"*.DBK"
+SET DEFAULT TO C:\Apliocon
+MESSAGEBOX("La Copia de Seguridad se ha realizado con Éxito",0,"BACKUP")
+
+*=== undefined :: Click
+Thisform.Release

@@ -1,0 +1,56 @@
+Formulario: Formularios/reindexa.scx  registros=10  metodos=2
+
+*=== undefined :: Click
+CLOSE DATABASES 
+CLOSE ALL 
+USE "c:\Apliocon\Proyecto\Antibiot" EXCLUSIVE 
+REINDEX 
+USE "c:\Apliocon\Proyecto\Bacteria" EXCLUSIVE 
+REINDEX 
+USE "c:\Apliocon\Proyecto\Bacteriolo" EXCLUSIVE 
+REINDEX 
+USE "c:\Apliocon\Proyecto\Cabeza" EXCLUSIVE 
+REINDEX 
+USE "c:\Apliocon\Proyecto\Cant_par" EXCLUSIVE 
+REINDEX 
+USE "c:\Apliocon\Proyecto\Datos_labo" EXCLUSIVE 
+REINDEX 
+USE "c:\Apliocon\Proyecto\Diversos" EXCLUSIVE 
+REINDEX 
+USE "c:\Apliocon\Proyecto\Esta_exa" EXCLUSIVE 
+REINDEX 
+USE "c:\Apliocon\Proyecto\Esta_hem" EXCLUSIVE 
+REINDEX 
+USE "c:\Apliocon\Proyecto\Esta_med" EXCLUSIVE 
+REINDEX 
+USE "c:\Apliocon\Proyecto\Esta_pac" EXCLUSIVE 
+REINDEX 
+USE "c:\Apliocon\Proyecto\Examenes" EXCLUSIVE 
+REINDEX 
+USE "c:\Apliocon\Proyecto\Flagelo" EXCLUSIVE 
+REINDEX 
+USE "c:\Apliocon\Proyecto\Heces_enca" EXCLUSIVE 
+REINDEX 
+USE "c:\Apliocon\Proyecto\Hematologia" EXCLUSIVE 
+REINDEX 
+USE "c:\Apliocon\Proyecto\Hemograma" EXCLUSIVE 
+REINDEX 
+USE "c:\Apliocon\Proyecto\Medico" EXCLUSIVE 
+REINDEX 
+USE "c:\Apliocon\Proyecto\Orina_fis" EXCLUSIVE 
+REINDEX 
+USE "c:\Apliocon\Proyecto\Paciente" EXCLUSIVE 
+REINDEX 
+USE "c:\Apliocon\Proyecto\Prue_qui" EXCLUSIVE 
+REINDEX 
+USE "c:\Apliocon\Proyecto\Quimica" EXCLUSIVE 
+REINDEX 
+USE "c:\Apliocon\Proyecto\Tipo_cul" EXCLUSIVE 
+REINDEX 
+USE "c:\Apliocon\Proyecto\Usuario" EXCLUSIVE 
+REINDEX 
+WAIT WINDOW '...Reindexación Terminada...' NOWAIT 
+MESSAGEBOX([La Base de Datos fue Indexada],0+64+0,[SACIPELAC])
+
+*=== undefined :: Click
+Thisform.Release

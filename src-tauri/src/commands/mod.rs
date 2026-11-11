@@ -2,7 +2,12 @@ pub mod auth;
 pub mod patients;
 pub mod doctors;
 pub mod dashboard;
-
+pub mod users;
+pub mod exams;
+pub mod results;
+pub mod reports;
+pub mod settings;
+pub mod migration;
 use serde::Serialize;
 
 #[derive(Serialize)]

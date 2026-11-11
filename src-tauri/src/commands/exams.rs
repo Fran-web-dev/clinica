@@ -32,7 +32,7 @@ pub fn create_exam(new_exam: NewExam, state: State<DbConnection>) -> Result<i64,
         (new_exam.code, new_exam.name, new_exam.description, new_exam.fee),
     ).map_err(|e| e.to_string())?;
     let id = conn.last_insert_rowid();
-    let _ = log_action(&conn, "create_exam", "system", &format!("Created exam {id}"));
+    let _ = log_action(&conn, 0, "create_exam", &format!("Created exam {}", id));
     Ok(id)
 }
 

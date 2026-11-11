@@ -53,8 +53,8 @@ pub struct User {
     pub username: String,
     pub password_hash: String,
     pub role: String,
-    pub created_at: NaiveDateTime,
-    pub updated_at: NaiveDateTime,
+    pub created_at: String,
+    pub updated_at: String,
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
@@ -111,7 +111,7 @@ pub struct ExamResult {
     pub patient_id: i64,
     pub doctor_id: i64,
     pub exam_id: i64,
-    pub performed_at: NaiveDateTime,
+    pub performed_at: String,
     pub result_data: Option<String>,
     pub notes: Option<String>,
 }
@@ -121,7 +121,7 @@ pub struct NewExamResult {
     pub patient_id: i64,
     pub doctor_id: i64,
     pub exam_id: i64,
-    pub performed_at: NaiveDateTime,
+    pub performed_at: String,
     pub result_data: Option<String>,
     pub notes: Option<String>,
 }

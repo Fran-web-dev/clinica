@@ -3,7 +3,10 @@ use tauri::State;
 use crate::database::DbConnection;
 use crate::shared::types::{User, NewUser};
 use crate::services::audit::log_action;
-use argon2::{self, Config};
+use argon2::{self, Argon2};
+use argon2::PasswordHasher;
+use argon2::PasswordVerifier;
+use argon2::PasswordHash;
 
 #[tauri::command]
 pub fn get_users(state: State<DbConnection>) -> Result<Vec<User>, String> {
@@ -36,11 +39,13 @@ pub fn get_users(state: State<DbConnection>) -> Result<Vec<User>, String> {
 #[tauri::command]
 pub fn create_user(new_user: NewUser, state: State<DbConnection>) -> Result<i64, String> {
     let conn = state.conn.lock().map_err(|e| e.to_string())?;
-    // hash password
-    let salt = b"static_salt"; // TODO: random per user
-    let config = Config::default();
-    let hash = argon2::hash_encoded(new_user.password.as_bytes(), salt, &config)
-        .map_err(|e| e.to_string())?;
+    // hash password using Argon2
+    let salt = b"static_salt"; // TODO: use a random per‑user salt
+    let argon2 = argon2::Argon2::default();
+    let hash = argon2
+        .hash_password(new_user.password.as_bytes(), salt)
+        .map_err(|e| e.to_string())?
+        .to_string();
     conn.execute(
         "INSERT INTO usuarios (username, password_hash, role) VALUES (?1, ?2, ?3)",
         (new_user.username, hash, new_user.role),
@@ -48,7 +53,7 @@ pub fn create_user(new_user: NewUser, state: State<DbConnection>) -> Result<i64,
     .map_err(|e| e.to_string())?;
     let id = conn.last_insert_rowid();
     // audit
-    let _ = log_action(&conn, "create_user", &new_user.username, "Created new user");
+    let _ = log_action(&conn, 0, "create_user", &new_user.username);
     Ok(id)
 }
 
@@ -60,7 +65,7 @@ pub fn update_user(user: User, state: State<DbConnection>) -> Result<bool, Strin
         (user.username, user.password_hash, user.role, user.id),
     )
     .map_err(|e| e.to_string())?;
-    let _ = log_action(&conn, "update_user", &user.username, "Updated user");
+    let _ = log_action(&conn, 0, "update_user", &user.username);
     Ok(true)
 }
 
@@ -69,6 +74,6 @@ pub fn delete_user(user_id: i64, state: State<DbConnection>) -> Result<bool, Str
     let conn = state.conn.lock().map_err(|e| e.to_string())?;
     conn.execute("DELETE FROM usuarios WHERE id = ?1", [user_id])
         .map_err(|e| e.to_string())?;
-    let _ = log_action(&conn, "delete_user", "system", &format!("Deleted user {user_id}"));
+    let _ = log_action(&conn, 0, "delete_user", &format!("Deleted user {}", user_id));
     Ok(true)
 }

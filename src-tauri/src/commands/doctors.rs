@@ -41,7 +41,7 @@ pub fn create_doctor(new_doctor: NewDoctor, state: State<DbConnection>) -> Resul
         ),
     ).map_err(|e| e.to_string())?;
     let id = conn.last_insert_rowid();
-    let _ = log_action(&conn, "create_doctor", "system", &format!("Created doctor {id}"));
+    let _ = log_action(&conn, 0, "create_doctor", &format!("Created doctor {}", id));
     Ok(id)
 }
 
@@ -60,7 +60,7 @@ pub fn update_doctor(doctor: Doctor, state: State<DbConnection>) -> Result<bool,
             doctor.id,
         ),
     ).map_err(|e| e.to_string())?;
-    let _ = log_action(&conn, "update_doctor", "system", &format!("Updated doctor {}", doctor.id));
+    let _ = log_action(&conn, 0, "update_doctor", &format!("Updated doctor {}", doctor.id));
     Ok(true)
 }
 
@@ -69,6 +69,6 @@ pub fn delete_doctor(doctor_id: i64, state: State<DbConnection>) -> Result<bool,
     let conn = state.conn.lock().map_err(|e| e.to_string())?;
     conn.execute("DELETE FROM medicos WHERE id = ?1", [doctor_id])
         .map_err(|e| e.to_string())?;
-    let _ = log_action(&conn, "delete_doctor", "system", &format!("Deleted doctor {doctor_id}"));
+    let _ = log_action(&conn, 0, "delete_doctor", &format!("Deleted doctor {}", doctor_id));
     Ok(true)
 }

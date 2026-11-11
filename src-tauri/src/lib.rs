@@ -3,6 +3,7 @@ use tauri::Manager;
 pub mod commands;
 pub mod database;
 pub mod services;
+pub mod shared;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {

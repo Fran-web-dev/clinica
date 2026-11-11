@@ -1,6 +1,8 @@
 use serde::{Deserialize, Serialize};
 use tauri::State;
 use crate::database::DbConnection;
+use argon2::PasswordVerifier;
+use argon2::PasswordHash;
 
 #[derive(Deserialize)]
 pub struct LoginPayload {

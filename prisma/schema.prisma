@@ -1,0 +1,82 @@
+datasource db {
+  provider = "sqlite"
+}
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src-tauri/prisma"
+}
+
+model User {
+  id          Int      @id @default(autoincrement())
+  email       String   @unique
+  password    String
+  roleId      Int
+  role        Role     @relation(fields: [roleId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  // relations
+  patients    Patient[] @relation("UserPatients")
+}
+
+model Role {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  description String?
+  users       User[]
+}
+
+model Patient {
+  id            Int      @id @default(autoincrement())
+  firstName     String
+  lastName      String
+  documentId    String   @unique
+  birthDate     DateTime
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  // relations
+  createdById   Int
+  createdBy     User     @relation("UserPatients", fields: [createdById], references: [id])
+  exams         Exam[]
+}
+
+model Exam {
+  id            Int      @id @default(autoincrement())
+  code          String   @unique
+  name          String
+  description   String?
+  referenceMin Float?
+  referenceMax Float?
+  unit          String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  // relations
+  patientId     Int
+  patient       Patient  @relation(fields: [patientId], references: [id])
+  result        Result?
+}
+
+model Result {
+  id            Int      @id @default(autoincrement())
+  examId        Int      @unique
+  exam          Exam     @relation(fields: [examId], references: [id])
+  value         String
+  performedAt   DateTime @default(now())
+  createdById   Int
+  createdBy     User     @relation(fields: [createdById], references: [id])
+}
+
+model AuditLog {
+  id          Int      @id @default(autoincrement())
+  action      String
+  performedAt DateTime @default(now())
+  userId      Int?
+  user        User?    @relation(fields: [userId], references: [id])
+  details     Json?
+}
+
+model Config {
+  id          Int      @id @default(autoincrement())
+  key         String   @unique
+  value       String
+}

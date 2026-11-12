@@ -1,2 +1,7 @@
 allowBuilds:
+  '@prisma/engines': set this to true or false
+  '@prisma/engines@7.10.1': true
   esbuild: false
+  esbuild@0.21.5: true
+  prisma: set this to true or false
+  prisma@7.10.1: true

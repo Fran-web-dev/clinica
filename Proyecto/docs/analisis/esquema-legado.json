@@ -1,0 +1,4707 @@
+[
+  {
+    "file": "antibiot.dbf",
+    "recordCount": 41,
+    "recordLength": 147,
+    "headerLength": 456,
+    "fields": [
+      {
+        "name": "COD_ANTIBI",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "NOM_ABREVI",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 8,
+        "decimals": 0
+      },
+      {
+        "name": "NOMBRE",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "FECHA_AGRE",
+        "type": "T",
+        "typeLabel": "FechaHora",
+        "length": 8,
+        "decimals": 0
+      },
+      {
+        "name": "COD_USUARI",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 20,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "bacteria.dbf",
+    "recordCount": 37,
+    "recordLength": 147,
+    "headerLength": 456,
+    "fields": [
+      {
+        "name": "COD_BACTER",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "NOM_ABREVI",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 8,
+        "decimals": 0
+      },
+      {
+        "name": "NOMBRE",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "FECHA_AGRE",
+        "type": "T",
+        "typeLabel": "FechaHora",
+        "length": 8,
+        "decimals": 0
+      },
+      {
+        "name": "COD_USUARI",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 20,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "bacteriolo.dbf",
+    "recordCount": 1857,
+    "recordLength": 3547,
+    "headerLength": 1640,
+    "fields": [
+      {
+        "name": "COD_BATELO",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "COD_BACTER",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "COD_ASENSI",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "COD_ARESIS",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "COD_CULTIV",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "COD_PACIEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "FECHA_EXAM",
+        "type": "T",
+        "typeLabel": "FechaHora",
+        "length": 8,
+        "decimals": 0
+      },
+      {
+        "name": "COD_USUARI",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 20,
+        "decimals": 0
+      },
+      {
+        "name": "NOMBRE_BAC",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "NOMBRE_MUE",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "RECUENTO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 254,
+        "decimals": 0
+      },
+      {
+        "name": "A_SENSIBLE",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "A_SENSIBL2",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "A_SENSIBL3",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "A_SENSIBL4",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "A_SENSIBL5",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "A_SENSIBL6",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "A_SENSIBL7",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "A_SENSIBL8",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "A_SENSIBL9",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "A_SENSIB10",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "A_SENSIB11",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "A_SENSIB12",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "A_SENSIB13",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "A_SENSIB14",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "A_SENSIB15",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "A_RESISTEN",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "A_RESISTE2",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "A_RESISTE3",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "A_RESISTE4",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "A_RESISTE5",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "A_RESISTE6",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "A_RESISTE7",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "A_RESISTE8",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "A_RESISTE9",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "A_RESIST10",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "A_RESIST11",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "A_RESIST12",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "A_RESIST13",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "A_RESIST14",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "A_RESIST15",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "COD_EXAMEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 4,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "borrame.DBF",
+    "recordCount": 0,
+    "recordLength": 23,
+    "headerLength": 456,
+    "fields": [
+      {
+        "name": "AÑO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "MES",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 2,
+        "decimals": 0
+      },
+      {
+        "name": "DIA",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 2,
+        "decimals": 0
+      },
+      {
+        "name": "COD_EXAMEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "CANTIDAD",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "cabeza.dbf",
+    "recordCount": 18,
+    "recordLength": 89,
+    "headerLength": 424,
+    "fields": [
+      {
+        "name": "COD_CABEZA",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "COD_USUARI",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 20,
+        "decimals": 0
+      },
+      {
+        "name": "ANORMA_CAB",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "FECHA_AGRE",
+        "type": "T",
+        "typeLabel": "FechaHora",
+        "length": 8,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "cant_par.dbf",
+    "recordCount": 6,
+    "recordLength": 104,
+    "headerLength": 456,
+    "fields": [
+      {
+        "name": "INDICADOR",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "VALORES",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 15,
+        "decimals": 0
+      },
+      {
+        "name": "DESCRIPCIO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "FECHA_AGRE",
+        "type": "T",
+        "typeLabel": "FechaHora",
+        "length": 8,
+        "decimals": 0
+      },
+      {
+        "name": "COD_USUARI",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 20,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "Copia (1) de diversos.dbf",
+    "recordCount": 1857,
+    "recordLength": 1194,
+    "headerLength": 648,
+    "fields": [
+      {
+        "name": "COD_PACIEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "COD_DIVERS",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "EXA_REALIZ",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "OBSERVACIO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 254,
+        "decimals": 0
+      },
+      {
+        "name": "OBSERVACI2",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 254,
+        "decimals": 0
+      },
+      {
+        "name": "OBSERVACI3",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 254,
+        "decimals": 0
+      },
+      {
+        "name": "OBSERVACI4",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 254,
+        "decimals": 0
+      },
+      {
+        "name": "MUESTRA",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 25,
+        "decimals": 0
+      },
+      {
+        "name": "FECHA_EXAM",
+        "type": "T",
+        "typeLabel": "FechaHora",
+        "length": 8,
+        "decimals": 0
+      },
+      {
+        "name": "COD_EXAMEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "COD_USUARI",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 20,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "correlativo.dbf",
+    "recordCount": 1,
+    "recordLength": 179,
+    "headerLength": 904,
+    "fields": [
+      {
+        "name": "COD_PACIEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "COD_HECES",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "COD_HEMO",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "COD_HEMA",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "COD_QUIMIC",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "COD_ORINA",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "COD_DIVERS",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "CODIGO_MED",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "CODIGO_PRU",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "COD_BATELO",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "COD_CABEZA",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "COD_FLAGEL",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "COD_USUARI",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "COD_ANTIBI",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "COD_BACTER",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "INDICADOR",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "COD_CULTIV",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "COD_EXAMEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "ID_ORDEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "CORRELATIVO.SCX",
+    "recordCount": 18,
+    "recordLength": 109,
+    "headerLength": 1032,
+    "fields": [
+      {
+        "name": "PLATFORM",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 8,
+        "decimals": 0
+      },
+      {
+        "name": "UNIQUEID",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "TIMESTAMP",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "CLASS",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "CLASSLOC",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "BASECLASS",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "OBJNAME",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "PARENT",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "PROPERTIES",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "PROTECTED",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "METHODS",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "OBJCODE",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "OLE",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "OLE2",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "RESERVED1",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "RESERVED2",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "RESERVED3",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "RESERVED4",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "RESERVED5",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "RESERVED6",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "RESERVED7",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "RESERVED8",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "USER",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "datos_labo.dbf",
+    "recordCount": 1,
+    "recordLength": 1047,
+    "headerLength": 520,
+    "fields": [
+      {
+        "name": "NOMBRE",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 254,
+        "decimals": 0
+      },
+      {
+        "name": "DIRECCION",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 254,
+        "decimals": 0
+      },
+      {
+        "name": "COD_REGENT",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "NOMBRE_REG",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 254,
+        "decimals": 0
+      },
+      {
+        "name": "TELEF_LABO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "FAX_LABO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "RUTA_IMAGE",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 254,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "detalle.dbf",
+    "recordCount": 0,
+    "recordLength": 544,
+    "headerLength": 584,
+    "fields": [
+      {
+        "name": "NUMERO",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "CODIGO_PRU",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "NOMBRE_PRU",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 200,
+        "decimals": 0
+      },
+      {
+        "name": "RESULTADO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 85,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_REFE",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 200,
+        "decimals": 0
+      },
+      {
+        "name": "UNIDAD_MED",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "COD_QUIMIC",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "FECHA_EXAM",
+        "type": "T",
+        "typeLabel": "FechaHora",
+        "length": 8,
+        "decimals": 0
+      },
+      {
+        "name": "COD_PACIEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "diversos.dbf",
+    "recordCount": 66123,
+    "recordLength": 1194,
+    "headerLength": 648,
+    "fields": [
+      {
+        "name": "COD_PACIEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "COD_DIVERS",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "EXA_REALIZ",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "OBSERVACIO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 254,
+        "decimals": 0
+      },
+      {
+        "name": "OBSERVACI2",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 254,
+        "decimals": 0
+      },
+      {
+        "name": "OBSERVACI3",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 254,
+        "decimals": 0
+      },
+      {
+        "name": "OBSERVACI4",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 254,
+        "decimals": 0
+      },
+      {
+        "name": "MUESTRA",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 25,
+        "decimals": 0
+      },
+      {
+        "name": "FECHA_EXAM",
+        "type": "T",
+        "typeLabel": "FechaHora",
+        "length": 8,
+        "decimals": 0
+      },
+      {
+        "name": "COD_EXAMEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "COD_USUARI",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 20,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "esta_exa.DBF",
+    "recordCount": 159155,
+    "recordLength": 24,
+    "headerLength": 456,
+    "fields": [
+      {
+        "name": "COD_EXAMEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 5,
+        "decimals": 0
+      },
+      {
+        "name": "AÑO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "MES",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 2,
+        "decimals": 0
+      },
+      {
+        "name": "DIA",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 2,
+        "decimals": 0
+      },
+      {
+        "name": "CANTIDAD",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "esta_hem.dbf",
+    "recordCount": 0,
+    "recordLength": 21,
+    "headerLength": 424,
+    "fields": [
+      {
+        "name": "AÑO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "MES",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 2,
+        "decimals": 0
+      },
+      {
+        "name": "USUARIO_C",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "N_EXAMEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 4,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "esta_med.dbf",
+    "recordCount": 157410,
+    "recordLength": 25,
+    "headerLength": 456,
+    "fields": [
+      {
+        "name": "COD_EXAMEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "AÑO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "MES",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 2,
+        "decimals": 0
+      },
+      {
+        "name": "CODIGO_MED",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "N_EXAMEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 4,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "esta_pac.dbf",
+    "recordCount": 155984,
+    "recordLength": 19,
+    "headerLength": 456,
+    "fields": [
+      {
+        "name": "COD_EXAMEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "AÑO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "MES",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 2,
+        "decimals": 0
+      },
+      {
+        "name": "COD_PACIEN",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "N_EXAMEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 4,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "ESTHEMPA.DBF",
+    "recordCount": 1,
+    "recordLength": 5,
+    "headerLength": 328,
+    "fields": [
+      {
+        "name": "OLEGRAPH",
+        "type": "G",
+        "typeLabel": "General",
+        "length": 4,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "ESTMEDIC.DBF",
+    "recordCount": 1,
+    "recordLength": 5,
+    "headerLength": 328,
+    "fields": [
+      {
+        "name": "OLEGRAPH",
+        "type": "G",
+        "typeLabel": "General",
+        "length": 4,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "ex_hem.dbf",
+    "recordCount": 15,
+    "recordLength": 287,
+    "headerLength": 424,
+    "fields": [
+      {
+        "name": "COD_EXAMEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "AGREGADO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 254,
+        "decimals": 0
+      },
+      {
+        "name": "FECHA_AGRE",
+        "type": "T",
+        "typeLabel": "FechaHora",
+        "length": 8,
+        "decimals": 0
+      },
+      {
+        "name": "COD_USUARI",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 20,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "ex_qui.dbf",
+    "recordCount": 0,
+    "recordLength": 287,
+    "headerLength": 424,
+    "fields": [
+      {
+        "name": "COD_EXAMEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "AGREGADO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 254,
+        "decimals": 0
+      },
+      {
+        "name": "FECHA_AGRE",
+        "type": "T",
+        "typeLabel": "FechaHora",
+        "length": 8,
+        "decimals": 0
+      },
+      {
+        "name": "COD_USUARI",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 20,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "examenes.dbf",
+    "recordCount": 21,
+    "recordLength": 287,
+    "headerLength": 424,
+    "fields": [
+      {
+        "name": "COD_EXAMEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "AGREGADO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 254,
+        "decimals": 0
+      },
+      {
+        "name": "FECHA_AGRE",
+        "type": "T",
+        "typeLabel": "FechaHora",
+        "length": 8,
+        "decimals": 0
+      },
+      {
+        "name": "COD_USUARI",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 20,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "flagelo.dbf",
+    "recordCount": 0,
+    "recordLength": 89,
+    "headerLength": 424,
+    "fields": [
+      {
+        "name": "COD_FLAGEL",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "COD_USUARI",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 20,
+        "decimals": 0
+      },
+      {
+        "name": "FLAGELO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "FECHA_AGRE",
+        "type": "T",
+        "typeLabel": "FechaHora",
+        "length": 8,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "heces_enca.dbf",
+    "recordCount": 26451,
+    "recordLength": 944,
+    "headerLength": 2344,
+    "fields": [
+      {
+        "name": "COD_PACIEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "COD_HECES",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "FECHA_EXAM",
+        "type": "T",
+        "typeLabel": "FechaHora",
+        "length": 8,
+        "decimals": 0
+      },
+      {
+        "name": "COLOR",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 20,
+        "decimals": 0
+      },
+      {
+        "name": "CONSISTENC",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 7,
+        "decimals": 0
+      },
+      {
+        "name": "MUCUS",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 8,
+        "decimals": 0
+      },
+      {
+        "name": "SANGRE_OCU",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 8,
+        "decimals": 0
+      },
+      {
+        "name": "LEVADURAS",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 15,
+        "decimals": 0
+      },
+      {
+        "name": "LEUCOCITOS",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 15,
+        "decimals": 0
+      },
+      {
+        "name": "HEMATIES",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 15,
+        "decimals": 0
+      },
+      {
+        "name": "BACTERIAS",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 15,
+        "decimals": 0
+      },
+      {
+        "name": "MACROSCOPI",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 75,
+        "decimals": 0
+      },
+      {
+        "name": "MICROSCOPI",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 75,
+        "decimals": 0
+      },
+      {
+        "name": "OBSERVACIO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 254,
+        "decimals": 0
+      },
+      {
+        "name": "ASCARIS_HU",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "VA_ASHUEVO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 15,
+        "decimals": 0
+      },
+      {
+        "name": "LARVAS_ASC",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "VA_LAASCAR",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 15,
+        "decimals": 0
+      },
+      {
+        "name": "TRICHURIS_",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "VA_TRHUEVO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 15,
+        "decimals": 0
+      },
+      {
+        "name": "LARVAS_TRI",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "VA_LATRICH",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 15,
+        "decimals": 0
+      },
+      {
+        "name": "UNCINA_HUE",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "VA_UNHUEVO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 15,
+        "decimals": 0
+      },
+      {
+        "name": "LARVAS_UNC",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "VA_LAUNCIN",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 15,
+        "decimals": 0
+      },
+      {
+        "name": "HYMEN_HUEV",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "VA_HYHUEVO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 15,
+        "decimals": 0
+      },
+      {
+        "name": "LARVAS_HYM",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "VA_LAHYMEN",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 15,
+        "decimals": 0
+      },
+      {
+        "name": "STRONGY_HU",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "VA_STHUEVO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 15,
+        "decimals": 0
+      },
+      {
+        "name": "LARVAS_STR",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "VA_LASTRON",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 15,
+        "decimals": 0
+      },
+      {
+        "name": "OTROS_HUEV",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "VA_OTHUEVO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 15,
+        "decimals": 0
+      },
+      {
+        "name": "LARVAS_OTR",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "VA_LAOTROS",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 15,
+        "decimals": 0
+      },
+      {
+        "name": "ENTAMOH_QU",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "VA_ENHQUIS",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 15,
+        "decimals": 0
+      },
+      {
+        "name": "ACTI_ENTAM",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "VA_ACENTAM",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 15,
+        "decimals": 0
+      },
+      {
+        "name": "ENTAMOC_QU",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "VA_ENCQUIS",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 15,
+        "decimals": 0
+      },
+      {
+        "name": "ACTI_ENTA2",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "VA_ACENTA2",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 15,
+        "decimals": 0
+      },
+      {
+        "name": "GIARDIA_QU",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "VA_GIQUIST",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 15,
+        "decimals": 0
+      },
+      {
+        "name": "ACTI_GIARD",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "VA_ACGIARD",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 15,
+        "decimals": 0
+      },
+      {
+        "name": "CHILOMA_QU",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "VA_CHQUIST",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 15,
+        "decimals": 0
+      },
+      {
+        "name": "ACTI_CHILO",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "VA_ACCHILO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 15,
+        "decimals": 0
+      },
+      {
+        "name": "ENDOLIMA_Q",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "VA_ENQUIST",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 15,
+        "decimals": 0
+      },
+      {
+        "name": "ACTI_ENDOL",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "VA_ACENDOL",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 15,
+        "decimals": 0
+      },
+      {
+        "name": "OTRO_QUIS",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "VA_OTQUIST",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 15,
+        "decimals": 0
+      },
+      {
+        "name": "ACTI_OTRO",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "VA_ACOTRO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 15,
+        "decimals": 0
+      },
+      {
+        "name": "COD_EXAMEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "COD_USUARI",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 20,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "hematologia.dbf",
+    "recordCount": 802,
+    "recordLength": 529,
+    "headerLength": 1096,
+    "fields": [
+      {
+        "name": "COD_PACIEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "COD_HEMO",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "FECHA_EXAM",
+        "type": "T",
+        "typeLabel": "FechaHora",
+        "length": 8,
+        "decimals": 0
+      },
+      {
+        "name": "GLOBULOS_R",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 12,
+        "decimals": 0
+      },
+      {
+        "name": "HEMOGLOBIN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 1
+      },
+      {
+        "name": "HEMATOCRIT",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "VCM",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 1
+      },
+      {
+        "name": "GBCM",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 1
+      },
+      {
+        "name": "CHBCM",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 1
+      },
+      {
+        "name": "GLOBULOS_B",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 2
+      },
+      {
+        "name": "NEUTRO_BAN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 2
+      },
+      {
+        "name": "NEUTRO_SEG",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 2
+      },
+      {
+        "name": "LINFOCITOS",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 2
+      },
+      {
+        "name": "EOSINOFILO",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 2
+      },
+      {
+        "name": "BASOFILOS",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 2
+      },
+      {
+        "name": "MONOCITOS",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 2
+      },
+      {
+        "name": "RETICULOCI",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 1
+      },
+      {
+        "name": "PLAQUETAS",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "ERITROSEDI",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "SANGRAMIEN",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 20,
+        "decimals": 0
+      },
+      {
+        "name": "COAGULACIO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 20,
+        "decimals": 0
+      },
+      {
+        "name": "GOTA_GRUES",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 20,
+        "decimals": 0
+      },
+      {
+        "name": "OBSERVACIO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 254,
+        "decimals": 0
+      },
+      {
+        "name": "INGRESADOX",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 20,
+        "decimals": 0
+      },
+      {
+        "name": "COD_EXAMEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 4,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "hemograma.dbf",
+    "recordCount": 2,
+    "recordLength": 293,
+    "headerLength": 1224,
+    "fields": [
+      {
+        "name": "COD_PACIEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "COD_HEMA",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "FECHA_EXAM",
+        "type": "T",
+        "typeLabel": "FechaHora",
+        "length": 8,
+        "decimals": 0
+      },
+      {
+        "name": "COD_EXAMEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "COD_USUARI",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 20,
+        "decimals": 0
+      },
+      {
+        "name": "WBC",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 2
+      },
+      {
+        "name": "NEUT",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 2
+      },
+      {
+        "name": "BAND",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 2
+      },
+      {
+        "name": "LYMP",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 2
+      },
+      {
+        "name": "MONO",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 2
+      },
+      {
+        "name": "EOS",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 2
+      },
+      {
+        "name": "BASO",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 2
+      },
+      {
+        "name": "META",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 2
+      },
+      {
+        "name": "MYELO",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 2
+      },
+      {
+        "name": "BLAST",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 2
+      },
+      {
+        "name": "VAR_LYM",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 2
+      },
+      {
+        "name": "RBC",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 2
+      },
+      {
+        "name": "HGB",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 2
+      },
+      {
+        "name": "HCT",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 2
+      },
+      {
+        "name": "MCV",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 2
+      },
+      {
+        "name": "MCH",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 2
+      },
+      {
+        "name": "MCHC",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 2
+      },
+      {
+        "name": "RDW",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 2
+      },
+      {
+        "name": "PLT",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 2
+      },
+      {
+        "name": "MPV",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 2
+      },
+      {
+        "name": "PCT",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 2
+      },
+      {
+        "name": "PDW",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 2
+      },
+      {
+        "name": "VSG",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "RT",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 2
+      }
+    ]
+  },
+  {
+    "file": "medico.dbf",
+    "recordCount": 6,
+    "recordLength": 621,
+    "headerLength": 648,
+    "fields": [
+      {
+        "name": "CODIGO_MED",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "APELLIDOS",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "NOMBRES",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "SEXO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "DIRECCION_",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 254,
+        "decimals": 0
+      },
+      {
+        "name": "CONSULTORI",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "TELEFONO_C",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "TELEFONO_2",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "TELEFONO_3",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "AGREGADO",
+        "type": "T",
+        "typeLabel": "FechaHora",
+        "length": 8,
+        "decimals": 0
+      },
+      {
+        "name": "DESACTIVAD",
+        "type": "T",
+        "typeLabel": "FechaHora",
+        "length": 8,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "metazoarios.dbf",
+    "recordCount": 4,
+    "recordLength": 23,
+    "headerLength": 712,
+    "fields": [
+      {
+        "name": "COD_HECESM",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "ASCARIS_HU",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "LARVAS_ASC",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "TRICHURIS_",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "LARVAS_TRI",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "UNCINA_HUE",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "LARVAS_UNC",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "HYMEN_HUEV",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "LARVAS_HYM",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "STRONGY_HU",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "LARVAS_STR",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "OTROS_HUEV",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "LARVAS_OTR",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 1,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "ocon_representaciones_app.DBF",
+    "recordCount": 18,
+    "recordLength": 89,
+    "headerLength": 744,
+    "fields": [
+      {
+        "name": "DOC_TYPE",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "DOC_DESCR",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 60,
+        "decimals": 0
+      },
+      {
+        "name": "DOC_EXEC",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "DOC_CLASS",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "DOC_NEW",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "DOC_OPEN",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "DOC_SINGLE",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "DOC_NOSHOW",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "DOC_WRAP",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "DOC_GO",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "DOC_NAV",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "ALT_EXCE",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "PROPERTIES",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "USER_NOTES",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "ocon_representaciones_ref.DBF",
+    "recordCount": 1,
+    "recordLength": 112,
+    "headerLength": 968,
+    "fields": [
+      {
+        "name": "UNIQUEID",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "SETID",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "REFID",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "REFTYPE",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "FINDTYPE",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "FILEID",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "SYMBOL",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "CLASSNAME",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "PROCNAME",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "PROCLINENO",
+        "type": "I",
+        "typeLabel": "Entero",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "LINENO",
+        "type": "I",
+        "typeLabel": "Entero",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "COLPOS",
+        "type": "I",
+        "typeLabel": "Entero",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "MATCHLEN",
+        "type": "I",
+        "typeLabel": "Entero",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "ABSTRACT",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "RECORDID",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "UPDFIELD",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 15,
+        "decimals": 0
+      },
+      {
+        "name": "CHECKED",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "NOREPLACE",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "TIMESTAMP",
+        "type": "T",
+        "typeLabel": "FechaHora",
+        "length": 8,
+        "decimals": 0
+      },
+      {
+        "name": "INACTIVE",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "_NullFlags",
+        "type": "0",
+        "typeLabel": "Desconocido (0)",
+        "length": 1,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "Ocon_Representaciones.pjx",
+    "recordCount": 100,
+    "recordLength": 130,
+    "headerLength": 1192,
+    "fields": [
+      {
+        "name": "NAME",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "TYPE",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "ID",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "TIMESTAMP",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "OUTFILE",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "HOMEDIR",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "EXCLUDE",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "MAINPROG",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "SAVECODE",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "DEBUG",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "ENCRYPT",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "NOLOGO",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "CMNTSTYLE",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "OBJREV",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 5,
+        "decimals": 0
+      },
+      {
+        "name": "DEVINFO",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "SYMBOLS",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "OBJECT",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "CKVAL",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 6,
+        "decimals": 0
+      },
+      {
+        "name": "CPID",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 5,
+        "decimals": 0
+      },
+      {
+        "name": "OSTYPE",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "OSCREATOR",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "COMMENTS",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "RESERVED1",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "RESERVED2",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "SCCDATA",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "LOCAL",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "KEY",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 32,
+        "decimals": 0
+      },
+      {
+        "name": "USER",
+        "type": "M",
+        "typeLabel": "Memo",
+        "length": 4,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "orden_de.dbf",
+    "recordCount": 5,
+    "recordLength": 718,
+    "headerLength": 680,
+    "fields": [
+      {
+        "name": "ID_ORDEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "COD_EXAMEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "COD_PACIEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "CODIGO_MED",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "DESCRIPCIO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 254,
+        "decimals": 0
+      },
+      {
+        "name": "VALIDACION",
+        "type": "L",
+        "typeLabel": "Logico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "FECHA_VAL",
+        "type": "T",
+        "typeLabel": "FechaHora",
+        "length": 8,
+        "decimals": 0
+      },
+      {
+        "name": "COD_USUARI",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 20,
+        "decimals": 0
+      },
+      {
+        "name": "APELLIDOS_",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "APELLIDOS2",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "NOMBRES_M",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "NOMBRES_P",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "orina_fis.dbf",
+    "recordCount": 40301,
+    "recordLength": 1068,
+    "headerLength": 1224,
+    "fields": [
+      {
+        "name": "COD_PACIEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "COD_ORINA",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "FECHA_EXAM",
+        "type": "T",
+        "typeLabel": "FechaHora",
+        "length": 8,
+        "decimals": 0
+      },
+      {
+        "name": "COLOR",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "ASPECTO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "PH",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 2
+      },
+      {
+        "name": "DENSIDAD",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "NITRITOS",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "GLUCOSA",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "PROTEINA",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "P_BILIARES",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "CUERPOS_CE",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 15,
+        "decimals": 0
+      },
+      {
+        "name": "UROBILINOG",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 15,
+        "decimals": 0
+      },
+      {
+        "name": "HEMOGLOBIN",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 15,
+        "decimals": 0
+      },
+      {
+        "name": "SANGRE_OCU",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "HEMATIES",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 15,
+        "decimals": 0
+      },
+      {
+        "name": "CILINDROS",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "GRANULOSOS",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "LEUCOCITAR",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "HEMATICOS",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "HIALINOS",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "OTROS",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "LEUCOCITOS",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 15,
+        "decimals": 0
+      },
+      {
+        "name": "CELULAS_EP",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "ELEMENTOS_",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "BACTERIAS",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "OBSERVACIO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 200,
+        "decimals": 0
+      },
+      {
+        "name": "COD_EXAMEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "COD_USUARI",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 20,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "orina_mic.dbf",
+    "recordCount": 0,
+    "recordLength": 129,
+    "headerLength": 584,
+    "fields": [
+      {
+        "name": "COD_PACIEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "COD_MUESTR",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "LUECOCITOS",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "CILINDROS",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "CELULAS_EP",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "ELEMENTOS_",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "BACTERIAS",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "OBSERVACIO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "FECHA_EXAM",
+        "type": "D",
+        "typeLabel": "Fecha",
+        "length": 8,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "paciente.dbf",
+    "recordCount": 69875,
+    "recordLength": 774,
+    "headerLength": 680,
+    "fields": [
+      {
+        "name": "COD_PACIEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "NOMBRES",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "APELLIDOS",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "SEXO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "FECHA_NACI",
+        "type": "D",
+        "typeLabel": "Fecha",
+        "length": 8,
+        "decimals": 0
+      },
+      {
+        "name": "EDAD",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 3,
+        "decimals": 0
+      },
+      {
+        "name": "MESES",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 6,
+        "decimals": 0
+      },
+      {
+        "name": "CODIGO_MED",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "DIRECCION",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 254,
+        "decimals": 0
+      },
+      {
+        "name": "TELEFONO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "FECHA",
+        "type": "T",
+        "typeLabel": "FechaHora",
+        "length": 8,
+        "decimals": 0
+      },
+      {
+        "name": "EXAMENES",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 254,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "protozoario.dbf",
+    "recordCount": 7,
+    "recordLength": 23,
+    "headerLength": 712,
+    "fields": [
+      {
+        "name": "COD_HECESP",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "ENTAMOH_QU",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "ACTI_ENTAM",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "ENTAMOC_QU",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "ACTI_ENTA2",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "GIARDIA_QU",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "ACTI_GIARD",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "CHILOMA_QU",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "ACTI_CHILO",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "ENDOLIMA_Q",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "ACTI_ENDOL",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "OTRO_QUIS",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "ACTI_OTRO",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 1,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "prue_qui.dbf",
+    "recordCount": 31,
+    "recordLength": 449,
+    "headerLength": 488,
+    "fields": [
+      {
+        "name": "CODIGO_PRU",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "NOMBRE_PRU",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 200,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_REFE",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 200,
+        "decimals": 0
+      },
+      {
+        "name": "UNIDAD_MED",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "FECHA_ING",
+        "type": "T",
+        "typeLabel": "FechaHora",
+        "length": 8,
+        "decimals": 0
+      },
+      {
+        "name": "COD_USUARI",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 20,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "prueba.dbf",
+    "recordCount": 0,
+    "recordLength": 11,
+    "headerLength": 328,
+    "fields": [
+      {
+        "name": "PRUEBA1",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "quimejor.dbf",
+    "recordCount": 0,
+    "recordLength": 544,
+    "headerLength": 584,
+    "fields": [
+      {
+        "name": "COD_PACIEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "COD_QUIMIC",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "FECHA_EXAM",
+        "type": "T",
+        "typeLabel": "FechaHora",
+        "length": 8,
+        "decimals": 0
+      },
+      {
+        "name": "CODIGO_PRU",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "NOMBRE_PRU",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 200,
+        "decimals": 0
+      },
+      {
+        "name": "RESULTADO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 85,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_REFE",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 200,
+        "decimals": 0
+      },
+      {
+        "name": "UNIDAD_MED",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "NUMERO",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "quimica.dbf",
+    "recordCount": 11758,
+    "recordLength": 2573,
+    "headerLength": 3496,
+    "fields": [
+      {
+        "name": "COD_PACIEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "COD_QUIMIC",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "GLUCOSA",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 20,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_GLUC",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "M_RANGLUCO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "GLUCOSA_PP",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 20,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_GLUP",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "M_RANGLUPP",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "GLUCOSA_TA",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 20,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_GLUT",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "M_RANGLUTA",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "CREATININA",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 20,
+        "decimals": 1
+      },
+      {
+        "name": "RANGO_CREA",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "M_RANCREAT",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "ACIDO_URIC",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 20,
+        "decimals": 1
+      },
+      {
+        "name": "RANGO_ACUR",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "M_RANACURI",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "NITROGENO_",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 20,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_NITR",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "M_RANNITRO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "UREA",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 20,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_UREA",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "M_RANUREA",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "COLESTEROL",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 20,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_COLE",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "M_RANCOLES",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "TRIGLICERI",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 20,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_TRIG",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "M_RANTRIGL",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "PROTEINAS_",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 20,
+        "decimals": 1
+      },
+      {
+        "name": "RANGO_PROT",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "M_RANPROTE",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "CALCIO",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 20,
+        "decimals": 1
+      },
+      {
+        "name": "RANGO_CALC",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "M_RANCALC",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "FOSFORO",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 20,
+        "decimals": 1
+      },
+      {
+        "name": "RANGO_FOSF",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "M_RANFOSF",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "CLORO",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 20,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_CLOR",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "M_RANCLORO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "POTASIO",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 20,
+        "decimals": 1
+      },
+      {
+        "name": "RANGO_POTA",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "M_RANPOTA",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "MAGNESIO",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 20,
+        "decimals": 1
+      },
+      {
+        "name": "RANGO_MAGN",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "M_RANMAGN",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "SODIO",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 20,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_SODI",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "M_RANSODIO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "LIPASA",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 20,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_LIPA",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "M_RANLIPA",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "FOSFATASA_",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 20,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_FOSA",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "M_RANFOSAL",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "FOSFATASA2",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 20,
+        "decimals": 1
+      },
+      {
+        "name": "RANGO_FOS2",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "M_RANFOSAC",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "AMILASA",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 20,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_AMIL",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "M_RANAMIL",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "DESHIDROGE",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 20,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_DESH",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "M_RANDESH",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "HIERRO_SER",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 20,
+        "decimals": 0
+      },
+      {
+        "name": "PORCENTAJE",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 20,
+        "decimals": 0
+      },
+      {
+        "name": "HDL",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 20,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_HDL",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "M_RANHDL",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "LDL",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 20,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_LDL",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "M_RANLDL",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "GOT",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 20,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_GOT",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "M_RANGOT",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "GPT",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 20,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_GPT",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "M_RANGPT",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "BILIRRUBIN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 20,
+        "decimals": 1
+      },
+      {
+        "name": "RANGO_BILT",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "M_RANBILTO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "BILIRRUBI2",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 20,
+        "decimals": 1
+      },
+      {
+        "name": "RANGO_BILI",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "M_RANBILIN",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "BILIRRUBI3",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 20,
+        "decimals": 1
+      },
+      {
+        "name": "RANGO_BILD",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "M_RANBILDI",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "ALBUMINA",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 20,
+        "decimals": 1
+      },
+      {
+        "name": "RANGO_ALBU",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "M_RANALBU",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "GLOBULINA",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 20,
+        "decimals": 1
+      },
+      {
+        "name": "RANGO_GLOB",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "M_RANGLOB",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "RELACION_A",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 20,
+        "decimals": 1
+      },
+      {
+        "name": "RANGO_RELA",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "M_RANRELAG",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "FECHA_EXAM",
+        "type": "T",
+        "typeLabel": "FechaHora",
+        "length": 8,
+        "decimals": 0
+      },
+      {
+        "name": "COD_USUARI",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 20,
+        "decimals": 0
+      },
+      {
+        "name": "COD_EXAMEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 4,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "refe_qui.dbf",
+    "recordCount": 7,
+    "recordLength": 1571,
+    "headerLength": 1352,
+    "fields": [
+      {
+        "name": "COD_QUIMIC",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "COD_PACIEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_GLUC",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_GLUP",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_GLUT",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_COLE",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_TRIG",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_ACUR",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_CREA",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_NITR",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_UREA",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_GOT",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_GPT",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_BILT",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_BILD",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_BILI",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_PROT",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_SODI",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_POTA",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_CLOR",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_CALC",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_FOSF",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_MAGN",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_LIPA",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_FOSA",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_FOS2",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_AMIL",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_HDL",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_LDL",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_DESH",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_ALBU",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_GLOB",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      },
+      {
+        "name": "RANGO_RELA",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 50,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "repetido.dbf",
+    "recordCount": 0,
+    "recordLength": 211,
+    "headerLength": 360,
+    "fields": [
+      {
+        "name": "COD_PACIEN",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 10,
+        "decimals": 0
+      },
+      {
+        "name": "VALOR_ENC",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 200,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "tipo_cul.dbf",
+    "recordCount": 35,
+    "recordLength": 133,
+    "headerLength": 424,
+    "fields": [
+      {
+        "name": "COD_CULTIV",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "NOMBRE_TIP",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 100,
+        "decimals": 0
+      },
+      {
+        "name": "FECHA_AGRE",
+        "type": "T",
+        "typeLabel": "FechaHora",
+        "length": 8,
+        "decimals": 0
+      },
+      {
+        "name": "COD_USUARI",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 20,
+        "decimals": 0
+      }
+    ]
+  },
+  {
+    "file": "usuario.dbf",
+    "recordCount": 7,
+    "recordLength": 67,
+    "headerLength": 456,
+    "fields": [
+      {
+        "name": "COD_USUARI",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 4,
+        "decimals": 0
+      },
+      {
+        "name": "USUARIO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 20,
+        "decimals": 0
+      },
+      {
+        "name": "NIVEL",
+        "type": "N",
+        "typeLabel": "Numerico",
+        "length": 1,
+        "decimals": 0
+      },
+      {
+        "name": "CLAVE",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 40,
+        "decimals": 0
+      },
+      {
+        "name": "ESTADO",
+        "type": "C",
+        "typeLabel": "Caracter",
+        "length": 1,
+        "decimals": 0
+      }
+    ]
+  }
+]

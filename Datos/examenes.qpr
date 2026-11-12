@@ -1,0 +1,22 @@
+SELECT DISTINCT Paciente.cod_paciente, Paciente.nombres,;
+  Paciente.apellidos, Diversos.cod_diverso, Diversos.cod_paciente,;
+  Diversos.fecha_examen, Quimica.cod_paciente, Quimica.cod_quimica,;
+  Quimica.fecha_examen, Orina_fis.cod_paciente, Orina_fis.cod_orina,;
+  Orina_fis.fecha_examen, Hematologia.cod_paciente, Hematologia.cod_hemo,;
+  Hematologia.fecha_examen, Heces_enca.cod_paciente,;
+  Heces_enca.cod_heces, Heces_enca.fecha_examen;
+ FROM FORCE ;
+     labocon!paciente ;
+    INNER JOIN labocon!diversos ;
+   ON  Paciente.cod_paciente = Diversos.cod_paciente ;
+    INNER JOIN labocon!quimica ;
+   ON  Paciente.cod_paciente = Quimica.cod_paciente ;
+    INNER JOIN labocon!orina_fis ;
+   ON  Paciente.cod_paciente = Orina_fis.cod_paciente ;
+    INNER JOIN labocon!hematologia ;
+   ON  Paciente.cod_paciente = Hematologia.cod_paciente ;
+    INNER JOIN labocon!heces_enca ;
+   ON  Paciente.cod_paciente = Heces_enca.cod_paciente;
+ ORDER BY Paciente.cod_paciente;
+ INTO CURSOR SYS(2015)  
+

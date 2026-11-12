@@ -1,25 +1,18 @@
-import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
-import { QueryClientProvider } from '@tanstack/react-query';
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter } from 'react-router-dom';
-import { queryClient } from './app/providers/QueryProvider';
-import { AuthProvider } from './app/providers/AuthProvider';
-import { AppRouter } from './app/router';
-import './styles/index.css';
+import AppRouter from './app/router/AppRouter';
+import './index.css';
 
-const rootElement = document.getElementById('root');
-if (!rootElement) {
-  throw new Error('No se encontró el elemento #root en el DOM');
-}
+const queryClient = new QueryClient();
 
-createRoot(rootElement).render(
-  <StrictMode>
+ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
+  <React.StrictMode>
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <AuthProvider>
-          <AppRouter />
-        </AuthProvider>
+      <BrowserRouter>
+        <AppRouter />
       </BrowserRouter>
     </QueryClientProvider>
-  </StrictMode>
+  </React.StrictMode>
 );

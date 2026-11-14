@@ -1,76 +1,55 @@
-# ApliOcon Desktop
+# ApliOcon Desktop — Clinical & Laboratory Management System
 
-Aplicación de escritorio para la administración de una clínica y su laboratorio. Sustituye
-funcionalmente al sistema original desarrollado en Visual FoxPro, cuyo código y datos se
-conservan intactos como referencia.
+Modern cross-platform desktop application for clinical patient management and medical laboratory workflows (**Laboratorio Clínico María Auxiliadora - Salesianos**). It replaces the legacy Visual FoxPro 9.0 system while preserving full compatibility with historical `.dbf` records through an automated native Rust migration engine.
 
-## Stack
+## Tech Stack
 
-| Capa | Tecnología |
+| Layer | Technology |
 | --- | --- |
-| Interfaz | React 18 + TypeScript (strict) + Vite 6 + Tailwind CSS 3 |
-| Navegación y datos | React Router 6, TanStack Query 5 |
-| Formularios | React Hook Form + Zod |
-| Escritorio | Tauri 2 (Rust) |
-| Persistencia | SQLite local mediante `rusqlite` (bundled) |
-| Calidad | ESLint 9, Prettier, Vitest, Testing Library |
+| Frontend UI | React 18 + TypeScript (strict) + Vite 5 + Tailwind CSS 3 |
+| Routing & State | React Router 6, TanStack Query 5 |
+| Forms & Validation | React Hook Form + Zod |
+| Desktop Runtime | Tauri v2 (Rust) |
+| Local Database | Embedded SQLite via `rusqlite` (`bundled`) + Native `.dbf` Binary Reader |
+| Quality & Testing | ESLint, Prettier, Vitest, Testing Library, Playwright |
 
-## Requisitos del entorno
+## System Requirements
 
-- Node.js 20 o superior (probado con 22.12).
-- Rust estable con el toolchain `x86_64-pc-windows-msvc`.
-- Microsoft C++ Build Tools (Visual Studio 2022, carga de trabajo "Desarrollo para el escritorio con C++").
-- WebView2 Runtime (incluido en Windows 10/11).
+- Node.js 20+ and `pnpm`
+- Stable Rust toolchain (`x86_64-pc-windows-msvc`)
+- Microsoft C++ Build Tools (Visual Studio Desktop Development with C++)
+- Microsoft Edge WebView2 Runtime (included in Windows 10/11)
 
-## Instalación y uso
-
-```bash
-npm install          # instala dependencias de la interfaz
-npm run tauri dev    # inicia la aplicación de escritorio
-```
-
-Comandos de verificación:
+## Getting Started
 
 ```bash
-npm run typecheck    # TypeScript estricto
-npm run lint         # ESLint sin advertencias
-npm test             # pruebas unitarias (Vitest + Testing Library)
-npm run build        # compilación de producción de la interfaz
-npm run icons        # regenera los iconos de src-tauri/icons
+pnpm install        # Install frontend dependencies
+pnpm tauri dev      # Launch Vite dev server + Tauri desktop application
 ```
 
-## Estructura
+Build and verification commands:
+
+```bash
+pnpm build          # Production frontend bundle
+pnpm tauri build    # Package native desktop installer
+```
+
+## Project Architecture
 
 ```text
 src/
-  app/            router, providers y layouts
-  modules/        un directorio por módulo funcional
-  shared/         componentes, hooks, tipos y utilidades comunes
-  styles/         Tailwind y estilos globales
-src-tauri/        backend nativo (comandos, base de datos, servicios)
-tests/            pruebas unitarias y de integración
-docs/             documentación técnica por fase
-scripts/          utilidades de build (iconos)
+  app/              Application router, providers, and main clinical layout
+  infrastructure/   Typed Tauri IPC command wrappers + web browser fallback
+  modules/          Feature modules (auth, dashboard, patients, laboratory, examinations, results, reports, users, settings)
+  shared/           Shared TypeScript contracts, hooks, and UI components
+  styles/           Tailwind CSS and global print/screen styles
+src-tauri/          Native Rust backend (SQLite schema, DBF migration engine, Tauri commands)
+Proyecto/           Original Visual FoxPro 9.0 (.dbf / .sct / .frx) reference tables
 ```
 
-La interfaz nunca abre SQLite directamente: cada operación pasa por un comando Tauri que
-usa consultas parametrizadas.
+## Key Features
 
-## Estado del proyecto
-
-- **Fase 1 — Análisis:** completada sobre el sistema original en
-  `../ApliOcon` (32 tablas, 452 campos, 29 formularios, 590 métodos). Ver
-  `docs/fase-1-analisis.md`; inventario crudo en `docs/analysis/` y código extraído en
-  `docs/analysis/code/`.
-- **Fase 2 — Configuración:** completada (ver `docs/fase-2-configuracion.md`).
-- **Fase 3 — Base de datos:** siguiente; el esquema preliminar se reemplaza por migraciones
-  versionadas según el modelo propuesto en el análisis.
-- **Fases 4 a 8:** pendientes.
-
-El análisis no modifica el sistema original: `scripts/foxpro-analyze.mjs` lo abre en modo
-lectura.
-
-## Advertencia
-
-El sistema manejará datos clínicos personales. No se deben incluir bases de datos reales,
-respaldos ni credenciales en el control de versiones.
+- **Automated Visual FoxPro (`.dbf`) Migration**: Directly parses legacy `.dbf` tables (`paciente.dbf`, `usuario.dbf`, `medico.dbf`, `examenes.dbf`, `datos_labo.dbf`, `heces_enca.dbf`, `orina_fis.dbf`, `hematologia.dbf`, `quimica.dbf`, `bacteriolo.dbf`, `diversos.dbf`) into SQLite on startup.
+- **6 Clinical Laboratory Areas**: Stool Analysis (*Heces*), Urinalysis (*Orina*), Hematology (*Hematología*), Blood Chemistry (*Química Sanguínea*), Bacteriology (*Bacteriología*), and Miscellaneous Tests (*Diversos*).
+- **Automated Clinical Formulas**: Real-time calculation of BUN ↔ Urea (`× 2.14`), Globulin (`Total Proteins - Albumin`), A/G Ratio, Indirect Bilirubin, and Hematology indices (`MCV`, `MCH`, `MCHC`).
+- **Official Printable Reports**: Formatted laboratory result sheets ready for printing (`window.print()`).

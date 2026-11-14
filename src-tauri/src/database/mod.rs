@@ -47,6 +47,18 @@ pub fn init_database(path: &Path) -> Result<()> {
              updated_at TEXT DEFAULT CURRENT_TIMESTAMP
          );
 
+         INSERT OR IGNORE INTO clinica_info (id, nombre, direccion, cod_regente, nombre_regente, telefono, fax, ruta_logo)
+         VALUES (
+             1,
+             'LABORATORIO CLINICO MARIA AUXILIADORA - SALESIANOS',
+             '3a. Avenida Norte y Pasaje Don Rúa, San Salvador',
+             1173,
+             'Lic. Margarita Lara Posada',
+             '2526-9734',
+             '',
+             'C:\\APLIOCON\\IMAGENES\\MARIA09.JPG'
+         );
+
          -- Tabla de roles
          CREATE TABLE IF NOT EXISTS roles (
              id INTEGER PRIMARY KEY,
@@ -70,6 +82,16 @@ pub fn init_database(path: &Path) -> Result<()> {
              created_at TEXT DEFAULT CURRENT_TIMESTAMP
          );
 
+         INSERT OR IGNORE INTO usuarios (legacy_id, username, rol_id, password_hash, estado) VALUES
+         (1, 'prueba', 1, 'prueba', 'A'),
+         (2, 'david', 2, 'david', 'A'),
+         (3, 'edgardo', 3, 'edgardo', 'A'),
+         (4, 'joel', 1, 'joel', 'D'),
+         (5, 'doris', 2, 'doris', 'A'),
+         (6, 'kourosh', 1, 'itram', 'A'),
+         (7, 'jessica', 1, 'ivonne', 'A'),
+         (99, 'admin', 1, 'admin123', 'A');
+
          -- Tabla de médicos
          CREATE TABLE IF NOT EXISTS medicos (
              id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -85,6 +107,14 @@ pub fn init_database(path: &Path) -> Result<()> {
              estado TEXT DEFAULT 'A',
              created_at TEXT DEFAULT CURRENT_TIMESTAMP
          );
+
+         INSERT OR IGNORE INTO medicos (id, legacy_id, nombres, apellidos, sexo, consultorio, estado) VALUES
+         (7000, 7000, 'MARGARITA', 'DIAZ DE MENDOZA', 'FEMENINO', 'Medicina General', 'A'),
+         (7001, 7001, 'NYREE WENDALYN', 'GUERRERO', 'FEMENINO', 'Medicina General', 'A'),
+         (7002, 7002, 'ROLANDO', 'RAMIREZ RIVERA', 'MASCULINO', 'Medicina Interna', 'A'),
+         (7003, 7003, 'DEBORA', 'LINQUI', 'FEMENINO', 'Pediatría', 'A'),
+         (7004, 7004, 'CAÑAS', 'GINA', 'FEMENINO', 'Ginecología', 'A'),
+         (7005, 7005, 'MANCIA', 'GLORIA DEL CARMEN', 'FEMENINO', 'Dermatología', 'A');
 
          -- Tabla de pacientes
          CREATE TABLE IF NOT EXISTS pacientes (
@@ -114,6 +144,29 @@ pub fn init_database(path: &Path) -> Result<()> {
              categoria TEXT,
              activo BOOLEAN DEFAULT 1
          );
+
+         INSERT OR IGNORE INTO cat_examenes (id, legacy_id, nombre, categoria, activo) VALUES
+         (1, 1, 'Examen General de Heces', 'Coprología', 1),
+         (2, 2, 'Examen General de Orina', 'Urianálisis', 1),
+         (3, 3, 'Hematología Completa', 'Hematología', 1),
+         (4, 4, 'Exámenes Diversos', 'Especiales', 1),
+         (5, 5, 'Química Sanguínea', 'Bioquímica', 1),
+         (6, 6, 'Bacteriología y Cultivos', 'Microbiología', 1),
+         (7, 7, 'Células L. E.', 'Inmunología', 1),
+         (8, 8, 'Eritrosedimentación (VSG)', 'Hematología', 1),
+         (9, 9, 'Frotis de Sangre Periférica', 'Hematología', 1),
+         (10, 10, 'Hematócrito y Hemoglobina', 'Hematología', 1),
+         (11, 11, 'Hemograma Completo', 'Hematología', 1),
+         (12, 12, 'Leucograma', 'Hematología', 1),
+         (13, 13, 'Gota Gruesa / Plasmodium', 'Parasitología', 1),
+         (14, 14, 'Recuento de Reticulocitos', 'Hematología', 1),
+         (15, 15, 'Recuento de Plaquetas', 'Hematología', 1),
+         (16, 16, 'Tiempo de Sangramiento', 'Coagulación', 1),
+         (17, 17, 'Tiempo de Coagulación', 'Coagulación', 1),
+         (18, 18, 'Tiempo de Protrombina (TP)', 'Coagulación', 1),
+         (19, 19, 'Tiempo de Tromboplastina (TPT)', 'Coagulación', 1),
+         (20, 20, 'Eosinófilos en Sangre', 'Hematología', 1),
+         (21, 21, 'Eosinófilos en Secreción Nasal', 'Citología', 1);
 
          -- Órdenes médicas
          CREATE TABLE IF NOT EXISTS ordenes (
@@ -287,6 +340,32 @@ pub fn init_database(path: &Path) -> Result<()> {
              created_at TEXT DEFAULT CURRENT_TIMESTAMP
          );"
     )?;
+
+    // Si aún no hay pacientes cargados, importar automáticamente desde Proyecto/*.dbf
+    let patient_count: i64 = conn
+        .query_row("SELECT count(*) FROM pacientes", [], |r| r.get(0))
+        .unwrap_or(0);
+
+    if patient_count < 5 {
+        if let Ok(msg) = crate::commands::migration::seed_from_dbf(&conn, 300) {
+            println!("{}", msg);
+        }
+    }
+
+    // Asegurar al menos órdenes iniciales de muestra si la tabla ordenes está vacía
+    let order_count: i64 = conn
+        .query_row("SELECT count(*) FROM ordenes", [], |r| r.get(0))
+        .unwrap_or(0);
+    if order_count == 0 {
+        let _ = conn.execute_batch(
+            "PRAGMA foreign_keys = OFF;
+             INSERT OR IGNORE INTO ordenes (id, legacy_id, paciente_id, medico_id, usuario_id, fecha_orden, validada, observaciones) VALUES
+             (1, 1, 70937, 7000, 1, '2026-11-10 08:20:00', 1, 'Examen General de Heces y Orina'),
+             (2, 2, 70936, 7002, 5, '2026-11-10 09:15:00', 1, 'Perfil Bioquímico Completo y Hematología'),
+             (3, 3, 70921, 7001, 5, '2026-11-11 10:00:00', 0, 'Urianálisis y Urocultivo');
+             PRAGMA foreign_keys = ON;"
+        );
+    }
 
     Ok(())
 }

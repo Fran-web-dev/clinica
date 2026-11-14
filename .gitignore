@@ -7,8 +7,19 @@ dist-ssr/
 coverage/
 
 # Rust / Tauri
+target/
 src-tauri/target/
 src-tauri/gen/
+src-tauri/prisma/
+
+# Bases de datos SQLite locales generadas en ejecución
+apliocon_data/
+src-tauri/apliocon_data/
+src-tauri/database/
+*.db
+*.db-shm
+*.db-wal
+backups/
 
 # Variables de entorno y archivos locales
 .env

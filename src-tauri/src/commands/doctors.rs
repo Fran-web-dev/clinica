@@ -1,4 +1,3 @@
-use serde::{Deserialize, Serialize};
 use tauri::State;
 use crate::database::DbConnection;
 use crate::shared::types::{Doctor, NewDoctor};
@@ -8,21 +7,33 @@ use crate::services::audit::log_action;
 pub fn get_doctors(state: State<DbConnection>) -> Result<Vec<Doctor>, String> {
     let conn = state.conn.lock().map_err(|e| e.to_string())?;
     let mut stmt = conn
-        .prepare("SELECT id, first_name, last_name, specialty, license_number, phone, email FROM medicos ORDER BY id DESC")
+        .prepare(
+            "SELECT id, legacy_id, nombres, apellidos, sexo, consultorio, direccion, \
+                    telefono_consultorio, telefono_secundario, telefono_movil, estado \
+             FROM medicos ORDER BY apellidos ASC, nombres ASC",
+        )
         .map_err(|e| e.to_string())?;
-    let rows = stmt.query_map([], |row| {
-        Ok(Doctor {
-            id: row.get(0)?,
-            first_name: row.get(1)?,
-            last_name: row.get(2)?,
-            specialty: row.get(3)?,
-            license_number: row.get(4)?,
-            phone: row.get(5)?,
-            email: row.get(6)?,
+    let rows = stmt
+        .query_map([], |row| {
+            Ok(Doctor {
+                id: row.get(0)?,
+                legacy_id: row.get(1)?,
+                nombres: row.get(2)?,
+                apellidos: row.get(3)?,
+                sexo: row.get(4)?,
+                consultorio: row.get(5)?,
+                direccion: row.get(6)?,
+                telefono_consultorio: row.get(7)?,
+                telefono_secundario: row.get(8)?,
+                telefono_movil: row.get(9)?,
+                estado: row.get(10)?,
+            })
         })
-    }).map_err(|e| e.to_string())?;
+        .map_err(|e| e.to_string())?;
     let mut doctors = Vec::new();
-    for d in rows { doctors.push(d.map_err(|e| e.to_string())?); }
+    for d in rows {
+        doctors.push(d.map_err(|e| e.to_string())?);
+    }
     Ok(doctors)
 }
 
@@ -30,18 +41,24 @@ pub fn get_doctors(state: State<DbConnection>) -> Result<Vec<Doctor>, String> {
 pub fn create_doctor(new_doctor: NewDoctor, state: State<DbConnection>) -> Result<i64, String> {
     let conn = state.conn.lock().map_err(|e| e.to_string())?;
     conn.execute(
-        "INSERT INTO medicos (first_name, last_name, specialty, license_number, phone, email) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+        "INSERT INTO medicos (nombres, apellidos, sexo, consultorio, direccion, \
+                              telefono_consultorio, telefono_secundario, telefono_movil, estado) \
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
         (
-            new_doctor.first_name,
-            new_doctor.last_name,
-            new_doctor.specialty,
-            new_doctor.license_number,
-            new_doctor.phone,
-            new_doctor.email,
+            &new_doctor.nombres,
+            &new_doctor.apellidos,
+            &new_doctor.sexo,
+            &new_doctor.consultorio,
+            &new_doctor.direccion,
+            &new_doctor.telefono_consultorio,
+            &new_doctor.telefono_secundario,
+            &new_doctor.telefono_movil,
+            new_doctor.estado.as_deref().unwrap_or("A"),
         ),
-    ).map_err(|e| e.to_string())?;
+    )
+    .map_err(|e| e.to_string())?;
     let id = conn.last_insert_rowid();
-    let _ = log_action(&conn, 0, "create_doctor", &format!("Created doctor {}", id));
+    log_action(&conn, 0, "create_doctor", &format!("Created doctor {}", id));
     Ok(id)
 }
 
@@ -49,18 +66,24 @@ pub fn create_doctor(new_doctor: NewDoctor, state: State<DbConnection>) -> Resul
 pub fn update_doctor(doctor: Doctor, state: State<DbConnection>) -> Result<bool, String> {
     let conn = state.conn.lock().map_err(|e| e.to_string())?;
     conn.execute(
-        "UPDATE medicos SET first_name = ?1, last_name = ?2, specialty = ?3, license_number = ?4, phone = ?5, email = ?6 WHERE id = ?7",
+        "UPDATE medicos SET nombres = ?1, apellidos = ?2, sexo = ?3, consultorio = ?4, \
+                direccion = ?5, telefono_consultorio = ?6, telefono_secundario = ?7, \
+                telefono_movil = ?8, estado = ?9 WHERE id = ?10",
         (
-            doctor.first_name,
-            doctor.last_name,
-            doctor.specialty,
-            doctor.license_number,
-            doctor.phone,
-            doctor.email,
+            &doctor.nombres,
+            &doctor.apellidos,
+            &doctor.sexo,
+            &doctor.consultorio,
+            &doctor.direccion,
+            &doctor.telefono_consultorio,
+            &doctor.telefono_secundario,
+            &doctor.telefono_movil,
+            doctor.estado.as_deref().unwrap_or("A"),
             doctor.id,
         ),
-    ).map_err(|e| e.to_string())?;
-    let _ = log_action(&conn, 0, "update_doctor", &format!("Updated doctor {}", doctor.id));
+    )
+    .map_err(|e| e.to_string())?;
+    log_action(&conn, 0, "update_doctor", &format!("Updated doctor {}", doctor.id));
     Ok(true)
 }
 
@@ -69,6 +92,6 @@ pub fn delete_doctor(doctor_id: i64, state: State<DbConnection>) -> Result<bool,
     let conn = state.conn.lock().map_err(|e| e.to_string())?;
     conn.execute("DELETE FROM medicos WHERE id = ?1", [doctor_id])
         .map_err(|e| e.to_string())?;
-    let _ = log_action(&conn, 0, "delete_doctor", &format!("Deleted doctor {}", doctor_id));
+    log_action(&conn, 0, "delete_doctor", &format!("Deleted doctor {}", doctor_id));
     Ok(true)
 }

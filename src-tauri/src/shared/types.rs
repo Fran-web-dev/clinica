@@ -1,164 +1,146 @@
-// Shared data types between Rust backend and TypeScript frontend
-// These structs are used in Tauri command payloads and must implement
-// Serialize/Deserialize for JSON communication.
-
 use serde::{Deserialize, Serialize};
-use chrono::{NaiveDate, NaiveDateTime};
 
-/// Patient entity (already used in previous steps)
 #[derive(Debug, Serialize, Deserialize, Clone)]
-pub struct Patient {
-    pub id: i64,
-    pub first_name: String,
-    pub last_name: String,
-    pub birth_date: Option<NaiveDate>,
-    pub gender: Option<String>,
-    pub address: Option<String>,
-    pub phone: Option<String>,
-    pub email: Option<String>,
-    // add more fields as needed
-}
-
-/// NewPatient payload for creation (id is omitted)
-#[derive(Debug, Serialize, Deserialize, Clone)]
-pub struct NewPatient {
-    pub first_name: String,
-    pub last_name: String,
-    pub birth_date: Option<NaiveDate>,
-    pub gender: Option<String>,
-    pub address: Option<String>,
-    pub phone: Option<String>,
-    pub email: Option<String>,
-}
-
-impl From<NewPatient> for Patient {
-    fn from(new: NewPatient) -> Self {
-        Patient {
-            id: 0, // placeholder; DB will assign
-            first_name: new.first_name,
-            last_name: new.last_name,
-            birth_date: new.birth_date,
-            gender: new.gender,
-            address: new.address,
-            phone: new.phone,
-            email: new.email,
-        }
-    }
-}
-
-/// User entity – represents login credentials and role
-#[derive(Debug, Serialize, Deserialize, Clone)]
+#[serde(rename_all = "camelCase")]
 pub struct User {
     pub id: i64,
+    pub legacy_id: Option<i64>,
     pub username: String,
-    pub password_hash: String,
-    pub role: String,
-    pub created_at: String,
-    pub updated_at: String,
+    pub rol_id: i64,
+    pub rol_nombre: String,
+    pub estado: String,
+    pub created_at: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
+#[serde(rename_all = "camelCase")]
 pub struct NewUser {
     pub username: String,
-    pub password: String, // plaintext; will be hashed by the service
-    pub role: String,
+    pub password: String,
+    pub rol_id: Option<i64>,
+    pub role: Option<String>,
+    pub estado: Option<String>,
 }
 
-/// Doctor entity
 #[derive(Debug, Serialize, Deserialize, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateUserPayload {
+    pub id: i64,
+    pub username: String,
+    pub password: Option<String>,
+    pub rol_id: i64,
+    pub estado: String,
+}
+
+#[derive(Debug, Serialize, Deserialize, Clone)]
+#[serde(rename_all = "camelCase")]
 pub struct Doctor {
     pub id: i64,
-    pub first_name: String,
-    pub last_name: String,
-    pub specialty: Option<String>,
-    pub license_number: Option<String>,
-    pub phone: Option<String>,
-    pub email: Option<String>,
+    pub legacy_id: Option<i64>,
+    pub nombres: String,
+    pub apellidos: String,
+    pub sexo: Option<String>,
+    pub consultorio: Option<String>,
+    pub direccion: Option<String>,
+    pub telefono_consultorio: Option<String>,
+    pub telefono_secundario: Option<String>,
+    pub telefono_movil: Option<String>,
+    pub estado: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
+#[serde(rename_all = "camelCase")]
 pub struct NewDoctor {
-    pub first_name: String,
-    pub last_name: String,
-    pub specialty: Option<String>,
-    pub license_number: Option<String>,
-    pub phone: Option<String>,
-    pub email: Option<String>,
+    pub nombres: String,
+    pub apellidos: String,
+    pub sexo: Option<String>,
+    pub consultorio: Option<String>,
+    pub direccion: Option<String>,
+    pub telefono_consultorio: Option<String>,
+    pub telefono_secundario: Option<String>,
+    pub telefono_movil: Option<String>,
+    pub estado: Option<String>,
 }
 
-/// Examination (catalog of exams) entity
 #[derive(Debug, Serialize, Deserialize, Clone)]
+#[serde(rename_all = "camelCase")]
 pub struct Exam {
     pub id: i64,
-    pub code: String,
-    pub name: String,
-    pub description: Option<String>,
-    pub fee: Option<f64>,
+    pub legacy_id: Option<i64>,
+    pub nombre: String,
+    pub categoria: Option<String>,
+    pub activo: bool,
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
+#[serde(rename_all = "camelCase")]
 pub struct NewExam {
-    pub code: String,
-    pub name: String,
-    pub description: Option<String>,
-    pub fee: Option<f64>,
+    pub nombre: String,
+    pub categoria: Option<String>,
+    pub activo: Option<bool>,
 }
 
-/// Result entity – a performed exam linked to patient and doctor
 #[derive(Debug, Serialize, Deserialize, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct LabOrder {
+    pub id: i64,
+    pub legacy_id: Option<i64>,
+    pub paciente_id: i64,
+    pub paciente_nombre: String,
+    pub medico_id: Option<i64>,
+    pub medico_nombre: Option<String>,
+    pub usuario_id: Option<i64>,
+    pub fecha_orden: String,
+    pub validada: bool,
+    pub fecha_validacion: Option<String>,
+    pub observaciones: Option<String>,
+}
+
+#[derive(Debug, Serialize, Deserialize, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct NewLabOrder {
+    pub paciente_id: i64,
+    pub medico_id: Option<i64>,
+    pub usuario_id: Option<i64>,
+    pub observaciones: Option<String>,
+    pub validada: Option<bool>,
+}
+
+#[derive(Debug, Serialize, Deserialize, Clone)]
+#[serde(rename_all = "camelCase")]
 pub struct ExamResult {
     pub id: i64,
-    pub patient_id: i64,
-    pub doctor_id: i64,
-    pub exam_id: i64,
-    pub performed_at: String,
-    pub result_data: Option<String>,
-    pub notes: Option<String>,
+    pub legacy_id: Option<i64>,
+    pub tipo: String,
+    pub paciente_id: i64,
+    pub paciente_nombre: String,
+    pub paciente_sexo: Option<String>,
+    pub paciente_edad: Option<i64>,
+    pub fecha_examen: String,
+    pub operador: Option<String>,
+    pub resumen: String,
+    pub detalles: serde_json::Value,
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
+#[serde(rename_all = "camelCase")]
 pub struct NewExamResult {
-    pub patient_id: i64,
-    pub doctor_id: i64,
-    pub exam_id: i64,
-    pub performed_at: String,
-    pub result_data: Option<String>,
-    pub notes: Option<String>,
-}
-
-/// Report entity – represents a printable report for a result
-#[derive(Debug, Serialize, Deserialize, Clone)]
-pub struct Report {
-    pub id: i64,
-    pub result_id: i64,
-    pub generated_at: NaiveDateTime,
-    pub pdf_path: String,
+    pub tipo: String,
+    pub paciente_id: i64,
+    pub fecha_examen: Option<String>,
+    pub operador: Option<String>,
+    pub detalles: serde_json::Value,
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
-pub struct NewReport {
-    pub result_id: i64,
-    pub pdf_path: String,
-}
-
-/// Settings / Clinic information
-#[derive(Debug, Serialize, Deserialize, Clone)]
+#[serde(rename_all = "camelCase")]
 pub struct ClinicSettings {
     pub id: i64,
-    pub name: String,
-    pub address: String,
-    pub phone: String,
-    pub email: String,
-    pub logo_path: Option<String>,
+    pub nombre: String,
+    pub direccion: String,
+    pub cod_regente: i64,
+    pub nombre_regente: String,
+    pub telefono: String,
+    pub fax: String,
+    pub ruta_logo: String,
 }
-
-#[derive(Debug, Serialize, Deserialize, Clone)]
-pub struct NewClinicSettings {
-    pub name: String,
-    pub address: String,
-    pub phone: String,
-    pub email: String,
-    pub logo_path: Option<String>,
-}
-
-// Helper conversions (if needed) can be added later.

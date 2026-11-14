@@ -1,6 +1,7 @@
 {
   "name": "apliocon",
   "version": "0.1.0",
+  "description": "ApliOcon - Clinical and Laboratory Management Desktop Application",
   "private": true,
   "type": "module",
   "scripts": {
@@ -22,6 +23,7 @@
     "react-dom": "^18.2.0",
     "react-hook-form": "^7.49.2",
     "react-router-dom": "^6.30.6",
+    "clsx": "^2.0.0",
     "zod": "^3.22.4"
   },
   "devDependencies": {

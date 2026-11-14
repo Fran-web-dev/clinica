@@ -1,30 +1,32 @@
-use serde::{Deserialize, Serialize};
 use tauri::State;
 use crate::database::DbConnection;
-use crate::shared::types::{User, NewUser};
+use crate::shared::types::{User, NewUser, UpdateUserPayload};
 use crate::services::audit::log_action;
-use argon2::{self, Argon2};
-use argon2::PasswordHasher;
-use argon2::PasswordVerifier;
-use argon2::PasswordHash;
+use argon2::{Argon2, PasswordHasher};
+use argon2::password_hash::SaltString;
+use rand::thread_rng;
 
 #[tauri::command]
 pub fn get_users(state: State<DbConnection>) -> Result<Vec<User>, String> {
     let conn = state.conn.lock().map_err(|e| e.to_string())?;
     let mut stmt = conn
         .prepare(
-            "SELECT id, username, password_hash, role, created_at, updated_at FROM usuarios ORDER BY id DESC",
+            "SELECT u.id, u.legacy_id, u.username, u.rol_id, r.nombre, u.estado, u.created_at \
+             FROM usuarios u \
+             JOIN roles r ON u.rol_id = r.id \
+             ORDER BY u.id ASC",
         )
         .map_err(|e| e.to_string())?;
     let rows = stmt
         .query_map([], |row| {
             Ok(User {
                 id: row.get(0)?,
-                username: row.get(1)?,
-                password_hash: row.get(2)?,
-                role: row.get(3)?,
-                created_at: row.get(4)?,
-                updated_at: row.get(5)?,
+                legacy_id: row.get(1)?,
+                username: row.get(2)?,
+                rol_id: row.get(3)?,
+                rol_nombre: row.get(4)?,
+                estado: row.get(5)?,
+                created_at: row.get(6)?,
             })
         })
         .map_err(|e| e.to_string())?;
@@ -39,33 +41,56 @@ pub fn get_users(state: State<DbConnection>) -> Result<Vec<User>, String> {
 #[tauri::command]
 pub fn create_user(new_user: NewUser, state: State<DbConnection>) -> Result<i64, String> {
     let conn = state.conn.lock().map_err(|e| e.to_string())?;
-    // hash password using Argon2
-    let salt = b"static_salt"; // TODO: use a random per‑user salt
-    let argon2 = argon2::Argon2::default();
+    let salt = SaltString::generate(&mut thread_rng());
+    let argon2 = Argon2::default();
     let hash = argon2
-        .hash_password(new_user.password.as_bytes(), salt)
+        .hash_password(new_user.password.as_bytes(), &salt)
         .map_err(|e| e.to_string())?
         .to_string();
+
+    let rol_id = new_user.rol_id.unwrap_or_else(|| match new_user.role.as_deref() {
+        Some("1") | Some("Administrador") => 1,
+        Some("2") | Some("Bioquímico / Laboratorista") => 2,
+        _ => 3,
+    });
+    let estado = new_user.estado.unwrap_or_else(|| "A".to_string());
+
     conn.execute(
-        "INSERT INTO usuarios (username, password_hash, role) VALUES (?1, ?2, ?3)",
-        (new_user.username, hash, new_user.role),
+        "INSERT INTO usuarios (username, rol_id, password_hash, estado) VALUES (?1, ?2, ?3, ?4)",
+        (&new_user.username, rol_id, hash, estado),
     )
     .map_err(|e| e.to_string())?;
     let id = conn.last_insert_rowid();
-    // audit
-    let _ = log_action(&conn, 0, "create_user", &new_user.username);
+    log_action(&conn, 0, "create_user", &new_user.username);
     Ok(id)
 }
 
 #[tauri::command]
-pub fn update_user(user: User, state: State<DbConnection>) -> Result<bool, String> {
+pub fn update_user(user: UpdateUserPayload, state: State<DbConnection>) -> Result<bool, String> {
     let conn = state.conn.lock().map_err(|e| e.to_string())?;
+    if let Some(pw) = &user.password {
+        if !pw.trim().is_empty() {
+            let salt = SaltString::generate(&mut thread_rng());
+            let hash = Argon2::default()
+                .hash_password(pw.as_bytes(), &salt)
+                .map_err(|e| e.to_string())?
+                .to_string();
+            conn.execute(
+                "UPDATE usuarios SET username = ?1, rol_id = ?2, password_hash = ?3, estado = ?4 WHERE id = ?5",
+                (&user.username, user.rol_id, hash, &user.estado, user.id),
+            )
+            .map_err(|e| e.to_string())?;
+            log_action(&conn, 0, "update_user", &user.username);
+            return Ok(true);
+        }
+    }
+
     conn.execute(
-        "UPDATE usuarios SET username = ?1, password_hash = ?2, role = ?3, updated_at = CURRENT_TIMESTAMP WHERE id = ?4",
-        (user.username, user.password_hash, user.role, user.id),
+        "UPDATE usuarios SET username = ?1, rol_id = ?2, estado = ?3 WHERE id = ?4",
+        (&user.username, user.rol_id, &user.estado, user.id),
     )
     .map_err(|e| e.to_string())?;
-    let _ = log_action(&conn, 0, "update_user", &user.username);
+    log_action(&conn, 0, "update_user", &user.username);
     Ok(true)
 }
 
@@ -74,6 +99,6 @@ pub fn delete_user(user_id: i64, state: State<DbConnection>) -> Result<bool, Str
     let conn = state.conn.lock().map_err(|e| e.to_string())?;
     conn.execute("DELETE FROM usuarios WHERE id = ?1", [user_id])
         .map_err(|e| e.to_string())?;
-    let _ = log_action(&conn, 0, "delete_user", &format!("Deleted user {}", user_id));
+    log_action(&conn, 0, "delete_user", &format!("Deleted user {}", user_id));
     Ok(true)
 }

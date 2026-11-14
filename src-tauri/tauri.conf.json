@@ -1,34 +1,26 @@
 {
-  "package": {
-    "productName": "ApliOcon",
-    "version": "0.1.0"
-  },
-  "tauri": {
-    "allowlist": {
-      "all": false,
-      "fs": { "readFile": true, "writeFile": true, "readDir": true },
-      "shell": { "execute": false },
-      "process": { "command": false },
-      "dialog": { "open": true, "save": true },
-      "http": { "request": false },
-      "window": { "all": true }
-    },
-    "security": {
-      "csp": "default-src 'self'"
-    },
+  "$schema": "https://tauri.app/schema/tauri-2.json",
+  "productName": "ApliOcon",
+  "version": "0.1.0",
+  "identifier": "com.example.apliocon",
+  "app": {
     "windows": [
       {
-        "title": "ApliOcon",
-        "width": 1200,
-        "height": 800,
+        "title": "ApliOcon - Laboratorio Clínico María Auxiliadora",
+        "width": 1280,
+        "height": 820,
         "resizable": true,
         "visible": true
       }
     ],
-    "bundle": {
-      "active": true,
-      "identifier": "com.example.apliocon",
-      "icon": ["icons/icon.png"]
+    "security": {
+      "csp": null
     }
+  },
+  "build": {
+    "beforeDevCommand": "pnpm dev",
+    "devUrl": "http://localhost:5176",
+    "beforeBuildCommand": "pnpm build",
+    "frontendDist": "../dist"
   }
 }

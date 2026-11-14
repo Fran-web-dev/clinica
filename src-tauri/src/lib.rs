@@ -10,20 +10,34 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_shell::init())
         .setup(|app| {
-            // Inicialización de la base de datos local SQLite en el directorio seguro del usuario
             let app_data_dir = app.path().app_data_dir().expect("Error al obtener directorio de datos");
-            if !app_data_dir.exists() {
-                std::fs::create_dir_all(&app_data_dir).expect("Error al crear directorio de datos de la app");
+            if let Err(e) = std::fs::create_dir_all(&app_data_dir) {
+                println!("Failed to create app data dir ({:?}): {}. Falling back to ./apliocon_data", app_data_dir, e);
+                let fallback = std::path::PathBuf::from("apliocon_data");
+                std::fs::create_dir_all(&fallback).expect("Failed to create fallback data dir");
+                let db_path = fallback.join("apliocon.db");
+                println!("Iniciando base de datos SQLite en: {:?}", db_path);
+                database::init_database(&db_path).expect("Error al iniciar la base de datos SQLite");
+                app.manage(database::DbConnection::new(db_path));
+                return Ok(());
             }
             let db_path = app_data_dir.join("apliocon.db");
-            log::info!("Iniciando base de datos SQLite en: {:?}", db_path);
-            
-            // Inicializar esquema
-            database::init_database(&db_path).expect("Error al inicializar la base de datos SQLite");
-            
-            // Administrar estado de la conexión SQLite
-            app.manage(database::DbConnection::new(db_path));
-            
+            println!("Iniciando base de datos SQLite en: {:?}", db_path);
+            match database::init_database(&db_path) {
+                Ok(_) => {
+                    app.manage(database::DbConnection::new(db_path));
+                }
+                Err(e) => {
+                    println!("Failed to initialize DB at {:?}: {}. Falling back to ./apliocon_data", db_path, e);
+                    let fallback = std::path::PathBuf::from("apliocon_data");
+                    std::fs::create_dir_all(&fallback).expect("Failed to create fallback data dir");
+                    let fallback_db = fallback.join("apliocon.db");
+                    println!("Iniciando base de datos SQLite en fallback: {:?}", fallback_db);
+                    database::init_database(&fallback_db).expect("Error al inicializar la base de datos SQLite en fallback");
+                    app.manage(database::DbConnection::new(fallback_db));
+                }
+            }
+
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -34,7 +48,11 @@ pub fn run() {
             commands::patients::get_patients,
             commands::patients::create_patient,
             commands::patients::update_patient,
+            commands::patients::delete_patient,
             commands::doctors::get_doctors,
+            commands::doctors::create_doctor,
+            commands::doctors::update_doctor,
+            commands::doctors::delete_doctor,
             commands::dashboard::get_dashboard_stats,
             commands::users::get_users,
             commands::users::create_user,
@@ -48,11 +66,16 @@ pub fn run() {
             commands::results::create_result,
             commands::results::update_result,
             commands::results::delete_result,
+            commands::reports::get_orders,
+            commands::reports::create_order,
+            commands::reports::validate_order,
+            commands::reports::delete_order,
             commands::reports::get_reports,
             commands::reports::create_report,
             commands::reports::delete_report,
             commands::settings::get_settings,
             commands::settings::update_settings,
+            commands::settings::backup_database,
             commands::migration::run_migration,
         ])
         .run(tauri::generate_context!())

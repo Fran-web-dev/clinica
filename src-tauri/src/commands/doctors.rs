@@ -90,6 +90,8 @@ pub fn update_doctor(doctor: Doctor, state: State<DbConnection>) -> Result<bool,
 #[tauri::command]
 pub fn delete_doctor(doctor_id: i64, state: State<DbConnection>) -> Result<bool, String> {
     let conn = state.conn.lock().map_err(|e| e.to_string())?;
+    let _ = conn.execute("UPDATE pacientes SET medico_id = NULL WHERE medico_id = ?1", [doctor_id]);
+    let _ = conn.execute("UPDATE ordenes SET medico_id = NULL WHERE medico_id = ?1", [doctor_id]);
     conn.execute("DELETE FROM medicos WHERE id = ?1", [doctor_id])
         .map_err(|e| e.to_string())?;
     log_action(&conn, 0, "delete_doctor", &format!("Deleted doctor {}", doctor_id));

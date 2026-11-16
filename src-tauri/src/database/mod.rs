@@ -352,6 +352,23 @@ pub fn init_database(path: &Path) -> Result<()> {
         }
     }
 
+    // Corregir fechas de nacimiento históricas de FoxPro donde FECHA_NACI se guardó igual a la fecha de inscripción
+    let _ = conn.execute_batch(
+        "UPDATE pacientes
+         SET fecha_nacimiento = printf(
+             '%04d-%s',
+             CAST(substr(COALESCE(created_at, '2026-11-10'), 1, 4) AS INTEGER) - edad_anos,
+             substr(COALESCE(fecha_nacimiento, COALESCE(created_at, '2026-11-10')), 6, 5)
+         )
+         WHERE edad_anos IS NOT NULL
+           AND edad_anos > 0
+           AND (
+             fecha_nacimiento IS NULL
+             OR length(fecha_nacimiento) < 10
+             OR ABS((CAST(substr(COALESCE(created_at, '2026-11-10'), 1, 4) AS INTEGER) - CAST(substr(fecha_nacimiento, 1, 4) AS INTEGER)) - edad_anos) > 1
+           );"
+    );
+
     // Asegurar al menos órdenes iniciales de muestra si la tabla ordenes está vacía
     let order_count: i64 = conn
         .query_row("SELECT count(*) FROM ordenes", [], |r| r.get(0))

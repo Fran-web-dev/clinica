@@ -7,20 +7,17 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   hint?: string;
 }
 
-/**
- * Input accesible con soporte para label, error y hint.
- */
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   { label, error, hint, id, className, ...rest },
   ref
 ) {
   const inputId = id ?? label?.toLowerCase().replace(/\s+/g, '-');
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1.5">
       {label && (
         <label
           htmlFor={inputId}
-          className="text-sm font-medium text-gray-700"
+          className="text-xs font-medium text-[#444746]"
         >
           {label}
         </label>
@@ -29,18 +26,18 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         ref={ref}
         id={inputId}
         className={clsx(
-          'w-full px-3 py-2 text-sm border rounded-lg',
-          'placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500',
-          'disabled:bg-gray-50 disabled:text-gray-400',
+          'w-full px-3.5 py-2 text-sm border rounded-lg bg-white text-[#202124] transition-colors',
+          'placeholder:text-[#80868b] focus:outline-none focus:ring-2 focus:ring-[#1a73e8]/20 focus:border-[#1a73e8]',
+          'disabled:bg-[#f1f3f4] disabled:text-[#80868b]',
           error
-            ? 'border-red-400 focus:ring-red-400'
-            : 'border-gray-300',
+            ? 'border-[#d93025] focus:ring-[#d93025]/20 focus:border-[#d93025]'
+            : 'border-[#dadce0] hover:border-[#80868b]',
           className
         )}
         {...rest}
       />
-      {error && <p className="text-xs text-red-500">{error}</p>}
-      {hint && !error && <p className="text-xs text-gray-500">{hint}</p>}
+      {error && <p className="text-xs text-[#d93025]">{error}</p>}
+      {hint && !error && <p className="text-xs text-[#5f6368]">{hint}</p>}
     </div>
   );
 });

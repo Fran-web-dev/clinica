@@ -16,6 +16,7 @@ import type {
   ClinicSettings,
   DashboardStats,
 } from '../shared/types';
+import { calculateAgeFromBirthdate } from '../shared/utils/formatters';
 
 function isTauriEnv(): boolean {
   return typeof window !== 'undefined' && ('__TAURI_INTERNALS__' in window || '__TAURI__' in window);
@@ -76,6 +77,24 @@ const FALLBACK_EXAMS: Exam[] = [
 ];
 
 const FALLBACK_RESULTS: ExamResult[] = [
+  {
+    id: 58516,
+    legacyId: 58516,
+    tipo: 'DIVERSOS',
+    pacienteId: 70937,
+    pacienteNombre: 'MERCEDES HERNANDEZ',
+    pacienteSexo: 'FEMENINO',
+    pacienteEdad: 73,
+    fechaExamen: '2026-11-10 10:45:59',
+    operador: 'doris',
+    resumen: 'DEPURACION DE CREATININA EN 24 HORAS (ORINA) — CREATININA EN SANGRE: 0.5 mg/dl',
+    detalles: {
+      examenRealizado: 'DEPURACION DE CREATININA EN 24 HORAS',
+      muestra: 'ORINA',
+      observaciones:
+        'CREATININA EN SANGRE: 0.5 mg/dl\nVALOR NORMAL: 0.5-1.5 mg/dl\n\nCREATININA EN ORINA: 3.75 mg/dl\nVOLUMEN: 1,000 ml\n\nDEPURACION DE CREATININA EN 24 HORAS: 120 ml/min en 24 horas\nVALOR NORMAL: 66-146 ml/min en 24 horas',
+    },
+  },
   {
     id: 28479,
     legacyId: 28479,
@@ -146,10 +165,8 @@ const FALLBACK_RESULTS: ExamResult[] = [
     detalles: {
       examenRealizado: 'PROTEINAS EN ORINA DE 24 HORAS',
       muestra: 'ORINA',
-      observacion1: 'PROTEINAS EN ORINA: 5.70 mg/dl (VN: 0.00-12.0 mg/dl)',
-      observacion2: 'VOLUMEN: 3,475 ml',
-      observacion3: 'PROTEINAS EN ORINA DE 24 HORAS: 198.08 mg/24h (VN: 0.00-150.0 mg/24h)',
-      observacion4: '',
+      observaciones:
+        'PROTEINAS EN ORINA: 5.70 mg/dl (VN: 0.00-12.0 mg/dl)\nVOLUMEN: 3,475 ml\nPROTEINAS EN ORINA DE 24 HORAS: 198.08 mg/24h (VN: 0.00-150.0 mg/24h)',
     },
   },
   {
@@ -281,17 +298,77 @@ export async function fetchDashboardStats(): Promise<DashboardStats> {
   };
 }
 
+function normalizePatientDates(p: Patient): Patient {
+  const refDateStr =
+    p.createdAt && /^\d{4}-\d{2}-\d{2}/.test(p.createdAt)
+      ? p.createdAt.slice(0, 10)
+      : new Date().toISOString().slice(0, 10);
+  const refYear = parseInt(refDateStr.slice(0, 4), 10) || new Date().getFullYear();
+  const refMmDd = refDateStr.slice(5, 10);
+  const mmDd =
+    p.fechaNacimiento && /^\d{4}-\d{2}-\d{2}/.test(p.fechaNacimiento)
+      ? p.fechaNacimiento.slice(5, 10)
+      : refMmDd;
+
+  let normalizedBirth = p.fechaNacimiento;
+  const edad = p.edadAnos ?? 0;
+
+  if (edad > 0) {
+    const birthYear =
+      p.fechaNacimiento && /^\d{4}/.test(p.fechaNacimiento)
+        ? parseInt(p.fechaNacimiento.slice(0, 4), 10)
+        : NaN;
+    if (isNaN(birthYear) || Math.abs(refYear - birthYear - edad) > 1) {
+      const correctedYear = refYear - edad;
+      normalizedBirth = `${String(correctedYear).padStart(4, '0')}-${mmDd}`;
+    }
+  }
+
+  // Si la fecha de nacimiento tiene un día/mes distinto al de inscripción, calcular meses exactos
+  if (normalizedBirth && mmDd !== refMmDd) {
+    const calc = calculateAgeFromBirthdate(normalizedBirth);
+    return {
+      ...p,
+      fechaNacimiento: normalizedBirth,
+      edadAnos: calc.anos,
+      edadMeses: p.edadMeses && p.edadMeses > 0 ? p.edadMeses : calc.meses,
+    };
+  }
+
+  return {
+    ...p,
+    fechaNacimiento: normalizedBirth,
+  };
+}
+
 export async function fetchPatients(query = '', limit = 100, offset = 0): Promise<Patient[]> {
   if (isTauriEnv()) {
-    return await invoke<Patient[]>('get_patients', { query, limit, offset });
+    const list = await invoke<Patient[]>('get_patients', { query, limit, offset });
+    return list.map(normalizePatientDates);
   }
-  const q = query.trim().toLowerCase();
-  return FALLBACK_PATIENTS.filter(
+  const norm = (s: unknown) =>
+    String(s ?? '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
+  const rawQ = norm(query);
+  if (/^(?:cod(?:igo)?\.?\s*#?|#)$/.test(rawQ)) {
+    return FALLBACK_PATIENTS.map(normalizePatientDates);
+  }
+  const codeMatch = rawQ.match(/^(?:cod(?:igo)?\.?\s*#?\s*|#\s*)(\d+)$/);
+  const q = codeMatch ? codeMatch[1] : rawQ;
+  return FALLBACK_PATIENTS.map(normalizePatientDates).filter(
     (p) =>
       !q ||
-      p.nombres.toLowerCase().includes(q) ||
-      p.apellidos.toLowerCase().includes(q) ||
-      String(p.legacyId ?? p.id).includes(q)
+      (codeMatch
+        ? String(p.legacyId ?? p.id) === q
+        : norm(p.nombres).includes(q) ||
+          norm(p.apellidos).includes(q) ||
+          norm(`${p.nombres} ${p.apellidos}`).includes(q) ||
+          String(p.legacyId ?? p.id).includes(q) ||
+          norm(p.telefono).includes(q) ||
+          norm(p.direccion).includes(q))
   );
 }
 

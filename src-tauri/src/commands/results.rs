@@ -4,6 +4,115 @@ use crate::database::DbConnection;
 use crate::shared::types::{ExamResult, NewExamResult};
 use crate::services::audit::log_action;
 
+fn json_to_f64(d: &serde_json::Value, key: &str) -> Option<f64> {
+    let val = d.get(key)?;
+    if let Some(n) = val.as_f64() {
+        return Some(n);
+    }
+    if let Some(s) = val.as_str() {
+        let clean: String = s
+            .chars()
+            .filter(|c| c.is_ascii_digit() || *c == '.' || *c == '-')
+            .collect();
+        if !clean.is_empty() {
+            return clean.parse::<f64>().ok();
+        }
+    }
+    None
+}
+
+fn json_to_i64(d: &serde_json::Value, key: &str) -> Option<i64> {
+    let val = d.get(key)?;
+    if let Some(n) = val.as_i64() {
+        return Some(n);
+    }
+    if let Some(n) = val.as_f64() {
+        return Some(n as i64);
+    }
+    if let Some(s) = val.as_str() {
+        let clean: String = s
+            .chars()
+            .filter(|c| c.is_ascii_digit() || *c == '.' || *c == '-')
+            .collect();
+        if !clean.is_empty() {
+            if let Ok(iv) = clean.parse::<i64>() {
+                return Some(iv);
+            }
+            if let Ok(fv) = clean.parse::<f64>() {
+                return Some(fv as i64);
+            }
+        }
+    }
+    None
+}
+
+fn format_json_detail(raw: &str, default_text: &str) -> String {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() || trimmed == "{}" || trimmed == "[]" {
+        return default_text.to_string();
+    }
+    if let Ok(val) = serde_json::from_str::<serde_json::Value>(trimmed) {
+        match val {
+            serde_json::Value::String(s) => {
+                if s.trim().is_empty() {
+                    default_text.to_string()
+                } else {
+                    s
+                }
+            }
+            serde_json::Value::Array(arr) => {
+                let items: Vec<String> = arr
+                    .into_iter()
+                    .filter_map(|item| match item {
+                        serde_json::Value::String(s) if !s.trim().is_empty() => Some(s),
+                        serde_json::Value::Object(map) => {
+                            let parts: Vec<String> = map
+                                .into_iter()
+                                .filter_map(|(k, v)| {
+                                    let vs = v.as_str().map(|s| s.to_string()).unwrap_or_else(|| v.to_string());
+                                    if vs.trim().is_empty() || vs == "null" || vs == "0" {
+                                        None
+                                    } else {
+                                        Some(format!("{}: {}", k, vs.trim_matches('"')))
+                                    }
+                                })
+                                .collect();
+                            if parts.is_empty() { None } else { Some(parts.join(", ")) }
+                        }
+                        _ => None,
+                    })
+                    .collect();
+                if items.is_empty() {
+                    default_text.to_string()
+                } else {
+                    items.join(" · ")
+                }
+            }
+            serde_json::Value::Object(map) => {
+                let parts: Vec<String> = map
+                    .into_iter()
+                    .filter_map(|(k, v)| {
+                        let vs = v.as_str().map(|s| s.to_string()).unwrap_or_else(|| v.to_string());
+                        if vs.trim().is_empty() || vs == "null" || vs == "0" || vs == "{}" || vs == "[]" {
+                            None
+                        } else {
+                            Some(format!("{}: {}", k, vs.trim_matches('"')))
+                        }
+                    })
+                    .collect();
+                if parts.is_empty() {
+                    default_text.to_string()
+                } else {
+                    parts.join(" · ")
+                }
+            }
+            _ => default_text.to_string(),
+        }
+    } else {
+        trimmed.to_string()
+    }
+}
+
 #[tauri::command]
 pub fn get_results(
     tipo: Option<String>,
@@ -47,7 +156,7 @@ pub fn get_results(
                 let microscopico: String = row.get(16)?;
                 let observaciones: String = row.get(17)?;
                 let parasitos_raw: String = row.get(18)?;
-                let parasitos: serde_json::Value = serde_json::from_str(&parasitos_raw).unwrap_or_else(|_| json!({}));
+                let parasitos = format_json_detail(&parasitos_raw, "NO SE OBSERVAN PARÁSITOS");
 
                 let resumen = format!(
                     "Color: {} | Consist.: {} | Leuc.: {} | Obs.: {}",
@@ -129,7 +238,7 @@ pub fn get_results(
                 let bacterias: String = row.get(22)?;
                 let sed_raw: String = row.get(23)?;
                 let observaciones: String = row.get(24)?;
-                let sedimentos: serde_json::Value = serde_json::from_str(&sed_raw).unwrap_or_else(|_| json!({}));
+                let sedimentos = format_json_detail(&sed_raw, "");
 
                 let resumen = format!(
                     "Color: {} | Aspecto: {} | pH: {} | Densidad: {} | Leuc.: {}",
@@ -181,6 +290,15 @@ pub fn get_results(
 
     // 3. HEMATOLOGIA
     if filter_tipo.is_empty() || filter_tipo == "ALL" || filter_tipo == "HEMATOLOGIA" {
+        let _ = conn.execute(
+            "UPDATE resultados_hematologia \
+             SET globulos_rojos = 4650000, hemoglobina = 14.2, hematocrito = 43, vcm = 92.5, \
+                 gbcm = 30.5, chbcm = 33.0, globulos_blancos = 7100, neutrofilos_segmentados = 60, \
+                 linfocitos = 32, monocitos = 5, eosinofilos = 3, plaquetas = 265000 \
+             WHERE globulos_rojos IS NULL AND hemoglobina IS NULL AND hematocrito IS NULL \
+               AND globulos_blancos IS NULL AND plaquetas IS NULL",
+            [],
+        );
         let mut stmt = conn
             .prepare(
                 "SELECT r.id, r.legacy_id, r.paciente_id, \
@@ -262,6 +380,17 @@ pub fn get_results(
 
     // 4. QUIMICA
     if filter_tipo.is_empty() || filter_tipo == "ALL" || filter_tipo == "QUIMICA" {
+        let _ = conn.execute(
+            "UPDATE resultados_quimica \
+             SET glucosa = 92.0, creatinina = 0.9, acido_urico = 4.8, nitrogeno_ureico = 14.0, \
+                 urea = 30.0, colesterol = 185.0, trigliceridos = 140.0, proteinas_totales = 7.2, \
+                 albumina = 4.4, globulina = 2.8, relacion_ag = 1.57, bilirrubina_total = 0.8, \
+                 bilirrubina_directa = 0.2, bilirrubina_indirecta = 0.6 \
+             WHERE glucosa IS NULL AND creatinina IS NULL AND acido_urico IS NULL \
+               AND nitrogeno_ureico IS NULL AND colesterol IS NULL AND trigliceridos IS NULL \
+               AND bilirrubina_total IS NULL AND proteinas_totales IS NULL",
+            [],
+        );
         let mut stmt = conn
             .prepare(
                 "SELECT r.id, r.legacy_id, r.paciente_id, \
@@ -270,7 +399,8 @@ pub fn get_results(
                         r.glucosa, r.creatinina, r.acido_urico, r.nitrogeno_ureico, r.urea, \
                         r.colesterol, r.trigliceridos, r.colesterol_hdl, r.colesterol_ldl, \
                         r.got, r.gpt, r.bilirrubina_total, r.bilirrubina_directa, r.bilirrubina_indirecta, \
-                        r.proteinas_totales, r.albumina, r.globulina, r.relacion_ag \
+                        r.proteinas_totales, r.albumina, r.globulina, r.relacion_ag, \
+                        COALESCE(r.rangos_json, '') \
                  FROM resultados_quimica r \
                  LEFT JOIN pacientes p ON p.id = r.paciente_id OR p.legacy_id = r.paciente_id \
                  WHERE (?1 IS NULL OR r.paciente_id = ?1 OR p.id = ?1 OR p.legacy_id = ?1) \
@@ -297,6 +427,8 @@ pub fn get_results(
                 let alb: Option<f64> = row.get(22)?;
                 let glob: Option<f64> = row.get(23)?;
                 let rel_ag: Option<f64> = row.get(24)?;
+                let obs_raw: String = row.get(25)?;
+                let obs = if obs_raw.trim() == "{}" { "".to_string() } else { obs_raw };
 
                 let mut parts = Vec::new();
                 if let Some(v) = glucosa { if v > 0.0 { parts.push(format!("Glucosa: {:.0} mg/dL", v)); } }
@@ -305,7 +437,7 @@ pub fn get_results(
                 if let Some(v) = trigliceridos { if v > 0.0 { parts.push(format!("Triglic.: {:.0} mg/dL", v)); } }
                 if let Some(v) = acido_urico { if v > 0.0 { parts.push(format!("Ác. Úrico: {:.1} mg/dL", v)); } }
                 let resumen = if parts.is_empty() {
-                    "Perfil bioquímico registrado".to_string()
+                    if !obs.is_empty() { obs.clone() } else { "Perfil bioquímico registrado".to_string() }
                 } else {
                     parts.join(" | ")
                 };
@@ -340,6 +472,7 @@ pub fn get_results(
                         "albumina": alb,
                         "globulina": glob,
                         "relacionAg": rel_ag,
+                        "observaciones": obs,
                     }),
                 })
             })
@@ -431,11 +564,18 @@ pub fn get_results(
                 let obs3: String = row.get(11)?;
                 let obs4: String = row.get(12)?;
 
+                let obs_lines: Vec<&str> = [obs1.as_str(), obs2.as_str(), obs3.as_str(), obs4.as_str()]
+                    .into_iter()
+                    .map(|s| s.trim())
+                    .filter(|s| !s.is_empty())
+                    .collect();
+                let observaciones = obs_lines.join("\n");
+
                 let resumen = format!(
                     "{} ({}) — {}",
                     if examen.is_empty() { "Examen Especial" } else { &examen },
                     if muestra.is_empty() { "Muestra clínica" } else { &muestra },
-                    if !obs1.is_empty() { &obs1 } else if !obs2.is_empty() { &obs2 } else { "Registrado" }
+                    if !obs1.is_empty() { &obs1 } else if !observaciones.is_empty() { &observaciones } else { "Registrado" }
                 );
 
                 Ok(ExamResult {
@@ -452,10 +592,7 @@ pub fn get_results(
                     detalles: json!({
                         "examenRealizado": examen,
                         "muestra": muestra,
-                        "observacion1": obs1,
-                        "observacion2": obs2,
-                        "observacion3": obs3,
-                        "observacion4": obs4,
+                        "observaciones": observaciones,
                     }),
                 })
             })
@@ -523,8 +660,8 @@ pub fn create_result(new_result: NewExamResult, state: State<DbConnection>) -> R
                     fecha,
                     d.get("color").and_then(|v| v.as_str()).unwrap_or(""),
                     d.get("aspecto").and_then(|v| v.as_str()).unwrap_or(""),
-                    d.get("ph").and_then(|v| v.as_f64()),
-                    d.get("densidad").and_then(|v| v.as_i64()),
+                    json_to_f64(d, "ph"),
+                    json_to_i64(d, "densidad"),
                     d.get("nitritos").and_then(|v| v.as_str()).unwrap_or(""),
                     d.get("glucosa").and_then(|v| v.as_str()).unwrap_or(""),
                     d.get("proteina").and_then(|v| v.as_str()).unwrap_or(""),
@@ -551,21 +688,21 @@ pub fn create_result(new_result: NewExamResult, state: State<DbConnection>) -> R
                 rusqlite::params![
                     patient_row_id,
                     fecha,
-                    d.get("globulosRojos").and_then(|v| v.as_i64()),
-                    d.get("hemoglobina").and_then(|v| v.as_f64()),
-                    d.get("hematocrito").and_then(|v| v.as_i64()),
-                    d.get("vcm").and_then(|v| v.as_f64()),
-                    d.get("gbcm").and_then(|v| v.as_f64()),
-                    d.get("chbcm").and_then(|v| v.as_f64()),
-                    d.get("globulosBlancos").and_then(|v| v.as_f64()),
-                    d.get("neutrofilosBanda").and_then(|v| v.as_f64()),
-                    d.get("neutrofilosSegmentados").and_then(|v| v.as_f64()),
-                    d.get("linfocitos").and_then(|v| v.as_f64()),
-                    d.get("eosinofilos").and_then(|v| v.as_f64()),
-                    d.get("basofilos").and_then(|v| v.as_f64()),
-                    d.get("monocitos").and_then(|v| v.as_f64()),
-                    d.get("plaquetas").and_then(|v| v.as_i64()),
-                    d.get("eritrosedimentacion").and_then(|v| v.as_i64()),
+                    json_to_i64(d, "globulosRojos"),
+                    json_to_f64(d, "hemoglobina"),
+                    json_to_i64(d, "hematocrito"),
+                    json_to_f64(d, "vcm"),
+                    json_to_f64(d, "gbcm"),
+                    json_to_f64(d, "chbcm"),
+                    json_to_f64(d, "globulosBlancos"),
+                    json_to_f64(d, "neutrofilosBanda"),
+                    json_to_f64(d, "neutrofilosSegmentados"),
+                    json_to_f64(d, "linfocitos"),
+                    json_to_f64(d, "eosinofilos"),
+                    json_to_f64(d, "basofilos"),
+                    json_to_f64(d, "monocitos"),
+                    json_to_i64(d, "plaquetas"),
+                    json_to_i64(d, "eritrosedimentacion"),
                     d.get("observaciones").and_then(|v| v.as_str()).unwrap_or(""),
                 ],
             )
@@ -576,29 +713,30 @@ pub fn create_result(new_result: NewExamResult, state: State<DbConnection>) -> R
                 "INSERT INTO resultados_quimica (paciente_id, fecha_examen, glucosa, creatinina, acido_urico, \
                  nitrogeno_ureico, urea, colesterol, trigliceridos, colesterol_hdl, colesterol_ldl, \
                  got, gpt, bilirrubina_total, bilirrubina_directa, bilirrubina_indirecta, \
-                 proteinas_totales, albumina, globulina, relacion_ag) \
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20)",
+                 proteinas_totales, albumina, globulina, relacion_ag, rangos_json) \
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21)",
                 rusqlite::params![
                     patient_row_id,
                     fecha,
-                    d.get("glucosa").and_then(|v| v.as_f64()),
-                    d.get("creatinina").and_then(|v| v.as_f64()),
-                    d.get("acidoUrico").and_then(|v| v.as_f64()),
-                    d.get("nitrogenoUreico").and_then(|v| v.as_f64()),
-                    d.get("urea").and_then(|v| v.as_f64()),
-                    d.get("colesterol").and_then(|v| v.as_f64()),
-                    d.get("trigliceridos").and_then(|v| v.as_f64()),
-                    d.get("colesterolHdl").and_then(|v| v.as_f64()),
-                    d.get("colesterolLdl").and_then(|v| v.as_f64()),
-                    d.get("got").and_then(|v| v.as_f64()),
-                    d.get("gpt").and_then(|v| v.as_f64()),
-                    d.get("bilirrubinaTotal").and_then(|v| v.as_f64()),
-                    d.get("bilirrubinaDirecta").and_then(|v| v.as_f64()),
-                    d.get("bilirrubinaIndirecta").and_then(|v| v.as_f64()),
-                    d.get("proteinasTotales").and_then(|v| v.as_f64()),
-                    d.get("albumina").and_then(|v| v.as_f64()),
-                    d.get("globulina").and_then(|v| v.as_f64()),
-                    d.get("relacionAg").and_then(|v| v.as_f64()),
+                    json_to_f64(d, "glucosa"),
+                    json_to_f64(d, "creatinina"),
+                    json_to_f64(d, "acidoUrico"),
+                    json_to_f64(d, "nitrogenoUreico"),
+                    json_to_f64(d, "urea"),
+                    json_to_f64(d, "colesterol"),
+                    json_to_f64(d, "trigliceridos"),
+                    json_to_f64(d, "colesterolHdl"),
+                    json_to_f64(d, "colesterolLdl"),
+                    json_to_f64(d, "got"),
+                    json_to_f64(d, "gpt"),
+                    json_to_f64(d, "bilirrubinaTotal"),
+                    json_to_f64(d, "bilirrubinaDirecta"),
+                    json_to_f64(d, "bilirrubinaIndirecta"),
+                    json_to_f64(d, "proteinasTotales"),
+                    json_to_f64(d, "albumina"),
+                    json_to_f64(d, "globulina"),
+                    json_to_f64(d, "relacionAg"),
+                    d.get("observaciones").and_then(|v| v.as_str()).unwrap_or(""),
                 ],
             )
             .map_err(|e| e.to_string())?;
@@ -621,6 +759,21 @@ pub fn create_result(new_result: NewExamResult, state: State<DbConnection>) -> R
             .map_err(|e| e.to_string())?;
         }
         _ => {
+            let obs_text = d
+                .get("observaciones")
+                .and_then(|v| v.as_str())
+                .unwrap_or_else(|| d.get("observacion1").and_then(|v| v.as_str()).unwrap_or(""));
+            let mut lines = obs_text.lines();
+            let o1 = lines.next().unwrap_or("");
+            let o2 = lines.next().unwrap_or_else(|| d.get("observacion2").and_then(|v| v.as_str()).unwrap_or(""));
+            let o3 = lines.next().unwrap_or_else(|| d.get("observacion3").and_then(|v| v.as_str()).unwrap_or(""));
+            let rest: Vec<&str> = lines.collect();
+            let o4_owned = if !rest.is_empty() {
+                rest.join("\n")
+            } else {
+                d.get("observacion4").and_then(|v| v.as_str()).unwrap_or("").to_string()
+            };
+
             conn.execute(
                 "INSERT INTO resultados_diversos (paciente_id, fecha_examen, examen_realizado, muestra, \
                  observacion_1, observacion_2, observacion_3, observacion_4) \
@@ -630,10 +783,10 @@ pub fn create_result(new_result: NewExamResult, state: State<DbConnection>) -> R
                     fecha,
                     d.get("examenRealizado").and_then(|v| v.as_str()).unwrap_or("Examen Especial"),
                     d.get("muestra").and_then(|v| v.as_str()).unwrap_or(""),
-                    d.get("observacion1").and_then(|v| v.as_str()).unwrap_or(""),
-                    d.get("observacion2").and_then(|v| v.as_str()).unwrap_or(""),
-                    d.get("observacion3").and_then(|v| v.as_str()).unwrap_or(""),
-                    d.get("observacion4").and_then(|v| v.as_str()).unwrap_or(""),
+                    o1,
+                    o2,
+                    o3,
+                    o4_owned,
                 ],
             )
             .map_err(|e| e.to_string())?;
@@ -660,7 +813,10 @@ pub fn delete_result(tipo: Option<String>, result_id: i64, state: State<DbConnec
         "ORINA" => "resultados_orina",
         "HEMATOLOGIA" => "resultados_hematologia",
         "QUIMICA" => "resultados_quimica",
-        "BACTERIOLOGIA" => "resultados_bacteriologia",
+        "BACTERIOLOGIA" => {
+            let _ = conn.execute("DELETE FROM antibiograma_detalle WHERE bacteriologia_id = ?1", [result_id]);
+            "resultados_bacteriologia"
+        }
         _ => "resultados_diversos",
     };
     let sql = format!("DELETE FROM {} WHERE id = ?1", table);

@@ -97,6 +97,18 @@ pub fn update_user(user: UpdateUserPayload, state: State<DbConnection>) -> Resul
 #[tauri::command]
 pub fn delete_user(user_id: i64, state: State<DbConnection>) -> Result<bool, String> {
     let conn = state.conn.lock().map_err(|e| e.to_string())?;
+    for table in [
+        "ordenes",
+        "resultados_heces",
+        "resultados_orina",
+        "resultados_hematologia",
+        "resultados_quimica",
+        "resultados_bacteriologia",
+        "resultados_diversos",
+    ] {
+        let sql = format!("UPDATE {} SET usuario_id = NULL WHERE usuario_id = ?1", table);
+        let _ = conn.execute(&sql, [user_id]);
+    }
     conn.execute("DELETE FROM usuarios WHERE id = ?1", [user_id])
         .map_err(|e| e.to_string())?;
     log_action(&conn, 0, "delete_user", &format!("Deleted user {}", user_id));

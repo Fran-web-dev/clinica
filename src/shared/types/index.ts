@@ -9,6 +9,7 @@ export interface UserSession {
   roleId: number;
   roleName: string;
   token: string;
+  avatarUrl?: string | null;
 }
 
 export interface User {

@@ -1,19 +1,33 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   FileSpreadsheet,
   Plus,
   Trash2,
   Eye,
   X,
-  Calculator
+  Calculator,
+  FileUp,
 } from 'lucide-react';
 import {
   fetchResults,
   addResult,
   removeResult,
-  fetchPatients
+  fetchPatients,
 } from '../../infrastructure/tauri-commands';
 import { ExamResult, Patient } from '../../shared/types';
+import {
+  formatClinicalLabel,
+  formatClinicalValue,
+  formatDateDDMMYYYY,
+  matchesSearchWithCode,
+} from '../../shared/utils/formatters';
+import {
+  extractTextFromWordFile,
+  mapWordTextToClinicalResult,
+} from '../../shared/utils/wordImport';
+import { useDialog } from '../../app/providers/DialogProvider';
+import { AlertBanner } from '../../shared/components/AlertBanner';
+import { GoogleSearchBar } from '../../shared/components/GoogleSearchBar';
 
 const EXAM_TABS = [
   { id: 'ALL', label: 'Todos los Resultados' },
@@ -22,16 +36,20 @@ const EXAM_TABS = [
   { id: 'HEMATOLOGIA', label: 'Hematología' },
   { id: 'QUIMICA', label: 'Química Sanguínea' },
   { id: 'BACTERIOLOGIA', label: 'Bacteriología' },
-  { id: 'DIVERSOS', label: 'Exámenes Diversos' }
+  { id: 'DIVERSOS', label: 'Exámenes Diversos' },
 ];
 
 export const ResultsPage: React.FC = () => {
+  const { confirm, showAlert } = useDialog();
   const [activeType, setActiveType] = useState<string>('ALL');
   const [results, setResults] = useState<ExamResult[]>([]);
   const [patients, setPatients] = useState<Patient[]>([]);
   const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
   const [selectedResult, setSelectedResult] = useState<ExamResult | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
+  const [wordStatusMsg, setWordStatusMsg] = useState<string | null>(null);
+  const wordInputRef = useRef<HTMLInputElement | null>(null);
 
   const [formExamType, setFormExamType] = useState<string>('QUIMICA');
   const [formPatientId, setFormPatientId] = useState<number>(1);
@@ -50,7 +68,7 @@ export const ResultsPage: React.FC = () => {
     bilirrubinaTotal: '0.8',
     bilirrubinaDirecta: '0.2',
     bilirrubinaIndirecta: '0.6',
-    observaciones: 'VALORES DENTRO DE RANGO NORMAL'
+    observaciones: 'VALORES DENTRO DE RANGO NORMAL',
   });
 
   const loadData = async (typeFilter: string) => {
@@ -58,7 +76,7 @@ export const ResultsPage: React.FC = () => {
     try {
       const [res, pat] = await Promise.all([
         fetchResults(typeFilter),
-        fetchPatients()
+        fetchPatients(),
       ]);
       setResults(res);
       setPatients(pat);
@@ -72,6 +90,17 @@ export const ResultsPage: React.FC = () => {
     loadData(activeType);
   }, [activeType]);
 
+  const filteredResults = results.filter(
+    (r) =>
+      matchesSearchWithCode(searchTerm, r.legacyId ?? r.id, [
+        r.pacienteNombre,
+        r.pacienteId,
+        r.tipo,
+        r.resumen,
+        r.fechaExamen,
+      ]) || matchesSearchWithCode(searchTerm, r.pacienteId, [])
+  );
+
   const handleExamTypeTemplateChange = (type: string) => {
     setFormExamType(type);
     if (type === 'HECES') {
@@ -84,7 +113,7 @@ export const ResultsPage: React.FC = () => {
         hematies: 'NO SE OBSERVAN',
         macroscopico: 'MODERADOS',
         microscopico: 'NO SE OBSERVAN PARASITOS',
-        observaciones: 'SIN PARASITOS EN LA MUESTRA EXAMINADA'
+        observaciones: 'SIN PARASITOS EN LA MUESTRA EXAMINADA',
       });
     } else if (type === 'ORINA') {
       setDetails({
@@ -99,7 +128,7 @@ export const ResultsPage: React.FC = () => {
         hematies: '0 - 1 X CAMPO',
         celulasEpiteliales: 'ESCASAS',
         bacterias: 'ESCASAS',
-        observaciones: 'EXAMEN GENERAL DE ORINA NORMAL'
+        observaciones: 'EXAMEN GENERAL DE ORINA NORMAL',
       });
     } else if (type === 'HEMATOLOGIA') {
       setDetails({
@@ -115,7 +144,7 @@ export const ResultsPage: React.FC = () => {
         monocitos: '5',
         eosinofilos: '3',
         plaquetas: '265000',
-        observaciones: 'SERIE ROJA, BLANCA Y PLAQUETARIA NORMAL'
+        observaciones: 'SERIE ROJA, BLANCA Y PLAQUETARIA NORMAL',
       });
     } else if (type === 'QUIMICA') {
       setDetails({
@@ -133,7 +162,7 @@ export const ResultsPage: React.FC = () => {
         bilirrubinaTotal: '0.8',
         bilirrubinaDirecta: '0.2',
         bilirrubinaIndirecta: '0.6',
-        observaciones: 'PERFIL BIOQUIMICO NORMAL'
+        observaciones: 'PERFIL BIOQUIMICO NORMAL',
       });
     } else if (type === 'BACTERIOLOGIA') {
       setDetails({
@@ -141,16 +170,13 @@ export const ResultsPage: React.FC = () => {
         tipoCultivo: 'UROCULTIVO',
         bacteriaAislada: 'NEGATIVO A LAS 48 HORAS DE INCUBACION',
         recuentoColonias: '0 UFC/ml',
-        observaciones: 'NO HUBO CRECIMIENTO BACTERIANO'
+        observaciones: 'NO HUBO CRECIMIENTO BACTERIANO',
       });
     } else {
       setDetails({
         examenRealizado: 'PRUEBA RAPIDA DE EMBARAZO (HCG)',
         muestra: 'SUERO SANGUINEO',
-        observacion1: 'RESULTADO: NEGATIVO',
-        observacion2: '',
-        observacion3: '',
-        observacion4: ''
+        observaciones: '',
       });
     }
   };
@@ -204,108 +230,164 @@ export const ResultsPage: React.FC = () => {
     setDetails(next);
   };
 
+  const handleWordFileImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await extractTextFromWordFile(file);
+      if (!text.trim()) {
+        await showAlert({
+          title: 'Documento vacío',
+          message: 'No se encontró texto legible dentro del archivo seleccionado.',
+          variant: 'warning',
+        });
+        return;
+      }
+      const mapped = mapWordTextToClinicalResult(text, patients);
+      setFormExamType(mapped.detectedCategory);
+      setDetails(mapped.mappedDetails);
+      if (mapped.detectedPatientId) {
+        setFormPatientId(mapped.detectedPatientId);
+      }
+      setWordStatusMsg(
+        `Documento "${file.name}" mapeado correctamente → Categoría asignada: ${mapped.detectedCategory}${
+          mapped.detectedPatientName ? ` · Paciente: ${mapped.detectedPatientName}` : ''
+        }`
+      );
+    } catch (err) {
+      await showAlert({
+        title: 'Error al leer archivo Word',
+        message: err instanceof Error ? err.message : 'No se pudo procesar el documento Word.',
+        variant: 'warning',
+      });
+    } finally {
+      e.target.value = '';
+    }
+  };
+
   const handleCreateResult = async (e: React.FormEvent) => {
     e.preventDefault();
     await addResult({
       tipo: formExamType,
       pacienteId: Number(formPatientId),
-      detalles: details
+      detalles: details,
     });
     setCreateOpen(false);
+    setWordStatusMsg(null);
     await loadData(activeType);
   };
 
   const handleDelete = async (r: ExamResult) => {
-    if (!window.confirm(`¿Eliminar resultado #${r.id} de ${r.tipo}?`)) return;
+    const ok = await confirm({
+      title: 'Eliminar resultado clínico',
+      message: `¿Está seguro de eliminar el resultado #${r.legacyId ?? r.id} de ${r.tipo} (${r.pacienteNombre})?`,
+      confirmLabel: 'Eliminar resultado',
+      variant: 'danger',
+    });
+    if (!ok) return;
     await removeResult(r.tipo, r.id);
     await loadData(activeType);
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <span className="text-xs font-bold uppercase tracking-widest text-teal-600">
+          <span className="text-xs font-medium text-[#1a73e8]">
             6 Áreas Clínicas (Heces, Orina, Hematología, Química, Bacteriología, Diversos)
           </span>
-          <h1 className="text-2xl font-black text-slate-900">
-            Resultados de Exámenes de Laboratorio
+          <h1 className="text-xl font-normal text-[#202124]">
+            Resultados de Exámenes de Laboratorio ({filteredResults.length})
           </h1>
         </div>
         <button
           onClick={() => setCreateOpen(true)}
-          className="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-teal-700"
+          className="inline-flex items-center gap-2 rounded-full bg-[#1a73e8] px-5 py-2 text-xs font-medium text-white shadow-2xs hover:bg-[#1557b0]"
         >
           <Plus className="h-4 w-4" /> Registrar Resultado Clínico
         </button>
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        {EXAM_TABS.map((t) => (
-          <button
-            key={t.id}
-            onClick={() => setActiveType(t.id)}
-            className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
-              activeType === t.id
-                ? 'bg-teal-600 text-white shadow-xs'
-                : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
+      {/* Pestañas estilo chips de Google y búsqueda en tiempo real */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-1.5">
+          {EXAM_TABS.map((t) => (
+            <button
+              key={t.id}
+              onClick={() => setActiveType(t.id)}
+              className={`rounded-full px-4 py-1.5 text-xs font-medium transition ${
+                activeType === t.id
+                  ? 'bg-[#e8f0fe] text-[#1a73e8] border border-[#d2e3fc]'
+                  : 'bg-white border border-[#dadce0] text-[#5f6368] hover:bg-[#f8f9fa]'
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        <GoogleSearchBar
+          value={searchTerm}
+          onChange={setSearchTerm}
+          placeholder="Buscar por paciente, área o valor..."
+          storageKey="results"
+          suggestions={results.slice(0, 25).map((r) => r.pacienteNombre)}
+          className="w-full md:w-80"
+        />
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+      <div className="rounded-2xl border border-[#dadce0] bg-white overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                <th className="py-3.5 px-4">Área</th>
-                <th className="py-3.5 px-4">Paciente</th>
-                <th className="py-3.5 px-4">Resumen de Valores Clínicos</th>
-                <th className="py-3.5 px-4">Fecha</th>
-                <th className="py-3.5 px-4 text-right">Acciones</th>
+              <tr className="border-b border-[#dadce0] bg-[#f8f9fa] text-xs font-medium text-[#5f6368]">
+                <th className="py-3 px-4">Área</th>
+                <th className="py-3 px-4">Paciente</th>
+                <th className="py-3 px-4">Resumen de Valores Clínicos</th>
+                <th className="py-3 px-4">Fecha</th>
+                <th className="py-3 px-4 text-right">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-sm">
+            <tbody className="divide-y divide-[#dadce0]/60 text-xs">
               {loading ? (
                 <tr>
-                  <td colSpan={5} className="py-10 text-center text-slate-400">
+                  <td colSpan={5} className="py-10 text-center text-[#5f6368]">
                     Consultando resultados de laboratorio...
                   </td>
                 </tr>
-              ) : results.length === 0 ? (
+              ) : filteredResults.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="py-10 text-center text-slate-400">
-                    No hay resultados registrados en esta categoría.
+                  <td colSpan={5} className="py-10 text-center text-[#5f6368]">
+                    No se encontraron resultados con ese criterio.
                   </td>
                 </tr>
               ) : (
-                results.map((r) => (
-                  <tr key={`${r.tipo}-${r.id}`} className="hover:bg-slate-50/80">
+                filteredResults.map((r) => (
+                  <tr key={`${r.tipo}-${r.id}`} className="hover:bg-[#f8f9fa]">
                     <td className="py-3 px-4">
-                      <span className="inline-flex items-center gap-1 rounded-lg bg-teal-50 px-2.5 py-1 text-xs font-bold text-teal-700">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#e8f0fe] px-2.5 py-0.5 text-[11px] font-medium text-[#1a73e8]">
                         <FileSpreadsheet className="h-3.5 w-3.5" />
                         {r.tipo}
                       </span>
                     </td>
-                    <td className="py-3 px-4 font-bold text-slate-800">{r.pacienteNombre}</td>
-                    <td className="py-3 px-4 text-xs text-slate-600">{r.resumen}</td>
-                    <td className="py-3 px-4 text-xs text-slate-500">{r.fechaExamen}</td>
+                    <td className="py-3 px-4 font-medium text-[#202124]">{r.pacienteNombre}</td>
+                    <td className="py-3 px-4 text-[#5f6368]">{r.resumen}</td>
+                    <td className="py-3 px-4 text-[#5f6368] font-mono">
+                      {formatDateDDMMYYYY(r.fechaExamen, true)}
+                    </td>
                     <td className="py-3 px-4 text-right">
                       <div className="inline-flex gap-1">
                         <button
                           onClick={() => setSelectedResult(r)}
                           title="Ver Detalle Completo"
-                          className="rounded-lg p-1.5 text-slate-500 hover:bg-teal-50 hover:text-teal-700"
+                          className="rounded-full p-1.5 text-[#5f6368] hover:bg-[#e8f0fe] hover:text-[#1a73e8]"
                         >
                           <Eye className="h-4 w-4" />
                         </button>
                         <button
                           onClick={() => handleDelete(r)}
                           title="Eliminar Resultado"
-                          className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600"
+                          className="rounded-full p-1.5 text-[#5f6368] hover:bg-[#fce8e6] hover:text-[#d93025]"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -319,38 +401,68 @@ export const ResultsPage: React.FC = () => {
         </div>
       </div>
 
+      {/* Modal Ver Detalle */}
       {selectedResult && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-xl border border-[#dadce0]">
+            <div className="flex items-center justify-between border-b border-[#dadce0] pb-3 mb-4">
               <div>
-                <span className="rounded-md bg-teal-50 px-2 py-0.5 text-xs font-bold text-teal-700">
+                <span className="rounded-full bg-[#e8f0fe] px-2.5 py-0.5 text-xs font-medium text-[#1a73e8]">
                   {selectedResult.tipo}
                 </span>
-                <h3 className="mt-1 text-base font-bold text-slate-900">
+                <h3 className="mt-1 text-base font-medium text-[#202124]">
                   {selectedResult.pacienteNombre}
                 </h3>
               </div>
-              <button onClick={() => setSelectedResult(null)}>
-                <X className="h-5 w-5 text-slate-400" />
+              <button
+                onClick={() => setSelectedResult(null)}
+                className="rounded-full p-1.5 text-[#5f6368] hover:bg-[#f1f3f4]"
+              >
+                <X className="h-5 w-5" />
               </button>
             </div>
             <div className="grid grid-cols-2 gap-3 max-h-96 overflow-y-auto">
-              {Object.entries(selectedResult.detalles || {}).map(([k, v]) => (
-                <div key={k} className="rounded-xl bg-slate-50 p-3">
-                  <span className="block text-[10px] font-bold uppercase text-slate-400">
-                    {k}
-                  </span>
-                  <span className="text-sm font-bold text-slate-800">
-                    {v !== null && v !== undefined && String(v) !== '' ? String(v) : '—'}
-                  </span>
-                </div>
-              ))}
+              {(() => {
+                const validEntries = Object.entries(selectedResult.detalles || {})
+                  .map(([k, v]) => ({ key: k, val: formatClinicalValue(k, v) }))
+                  .filter((item): item is { key: string; val: string } => Boolean(item.val));
+
+                if (validEntries.length === 0) {
+                  return (
+                    <div className="col-span-2 rounded-xl bg-[#f8f9fa] border border-[#dadce0] p-4">
+                      <span className="block text-[10px] font-medium uppercase text-[#5f6368]">
+                        Resumen Registrado
+                      </span>
+                      <span className="mt-1 block text-xs font-medium text-[#202124] whitespace-pre-wrap">
+                        {selectedResult.resumen || 'Resultado clínico registrado'}
+                      </span>
+                    </div>
+                  );
+                }
+
+                return validEntries.map(({ key: k, val: formattedVal }) => (
+                  <div
+                    key={k}
+                    className={`rounded-xl bg-[#f8f9fa] border border-[#dadce0] p-3 ${
+                      k === 'observaciones' || k === 'parasitos'
+                        ? 'col-span-2 whitespace-pre-wrap'
+                        : ''
+                    }`}
+                  >
+                    <span className="block text-[10px] font-medium uppercase text-[#5f6368]">
+                      {formatClinicalLabel(k)}
+                    </span>
+                    <span className="text-xs font-medium text-[#202124]">
+                      {formattedVal}
+                    </span>
+                  </div>
+                ));
+              })()}
             </div>
             <div className="mt-5 flex justify-end">
               <button
                 onClick={() => setSelectedResult(null)}
-                className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white"
+                className="rounded-full bg-[#1a73e8] px-5 py-2 text-xs font-medium text-white hover:bg-[#1557b0]"
               >
                 Cerrar
               </button>
@@ -359,31 +471,67 @@ export const ResultsPage: React.FC = () => {
         </div>
       )}
 
+      {/* Modal Registrar Resultado */}
       {createOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-2xl rounded-3xl bg-white p-6 shadow-2xl border border-[#dadce0] max-h-[90vh] overflow-y-auto">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#dadce0] pb-3 mb-4">
               <div className="flex items-center gap-2">
-                <Calculator className="h-5 w-5 text-teal-600" />
-                <h3 className="text-base font-bold text-slate-900">
+                <Calculator className="h-5 w-5 text-[#1a73e8]" />
+                <h3 className="text-base font-medium text-[#202124]">
                   Registrar Nuevo Resultado Clínico
                 </h3>
               </div>
-              <button onClick={() => setCreateOpen(false)}>
-                <X className="h-5 w-5 text-slate-400" />
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => wordInputRef.current?.click()}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#dadce0] bg-[#f8faff] hover:bg-[#e8f0fe] px-4 py-1.5 text-xs font-medium text-[#1a73e8] transition-colors cursor-pointer"
+                >
+                  <FileUp className="h-4 w-4" />
+                  Importar desde Word
+                </button>
+                <input
+                  ref={wordInputRef}
+                  type="file"
+                  accept=".docx,.doc,.rtf,.txt"
+                  onChange={handleWordFileImport}
+                  className="hidden"
+                />
+                <button
+                  onClick={() => {
+                    setCreateOpen(false);
+                    setWordStatusMsg(null);
+                  }}
+                  className="rounded-full p-1.5 text-[#5f6368] hover:bg-[#f1f3f4] cursor-pointer"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
             </div>
+
+            {wordStatusMsg && (
+              <div className="mb-4">
+                <AlertBanner
+                  variant="success"
+                  title="Importación desde Word:"
+                  onClose={() => setWordStatusMsg(null)}
+                >
+                  {wordStatusMsg}
+                </AlertBanner>
+              </div>
+            )}
 
             <form onSubmit={handleCreateResult} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                  <label className="block text-xs font-medium text-[#444746] mb-1">
                     Área de Laboratorio
                   </label>
                   <select
                     value={formExamType}
                     onChange={(e) => handleExamTypeTemplateChange(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold"
+                    className="w-full rounded-lg border border-[#dadce0] px-3 py-2 text-sm font-medium focus:border-[#1a73e8] focus:outline-none"
                   >
                     <option value="QUIMICA">QUÍMICA SANGUÍNEA (Auto-fórmulas BUN/Urea/A-G)</option>
                     <option value="HEMATOLOGIA">HEMATOLOGÍA (Auto-fórmulas VCM/GBCM/CHBCM)</option>
@@ -394,13 +542,13 @@ export const ResultsPage: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                  <label className="block text-xs font-medium text-[#444746] mb-1">
                     Paciente
                   </label>
                   <select
                     value={formPatientId}
                     onChange={(e) => setFormPatientId(Number(e.target.value))}
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-[#dadce0] px-3 py-2 text-sm focus:border-[#1a73e8] focus:outline-none"
                   >
                     {patients.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -411,11 +559,10 @@ export const ResultsPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="rounded-xl bg-teal-50/60 border border-teal-100 px-3.5 py-2 text-xs text-teal-800">
-                <strong>Fórmulas Clínicas Automáticas Activas:</strong> En Química Sanguínea se
-                calculan automáticamente Urea (BUN × 2.14), Globulina, Relación A/G y Bilirrubina
-                Indirecta. En Hematología se calculan VCM, GBCM y CHBCM.
-              </div>
+              <AlertBanner variant="info" title="Fórmulas Clínicas Automáticas Activas:">
+                En Química Sanguínea se calculan automáticamente Urea (BUN × 2.14), Globulina,
+                Relación A/G y Bilirrubina Indirecta. En Hematología se calculan VCM, GBCM y CHBCM.
+              </AlertBanner>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {Object.entries(details).map(([k, v]) => (
@@ -423,30 +570,39 @@ export const ResultsPage: React.FC = () => {
                     key={k}
                     className={k === 'observaciones' ? 'sm:col-span-3' : ''}
                   >
-                    <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
-                      {k}
+                    <label className="block text-[11px] font-medium uppercase text-[#5f6368] mb-1">
+                      {k === 'observaciones' ? 'Observaciones' : k}
                     </label>
-                    <input
-                      type="text"
-                      value={v}
-                      onChange={(e) => handleDetailChange(k, e.target.value)}
-                      className="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-teal-500 focus:outline-none"
-                    />
+                    {k === 'observaciones' && formExamType === 'DIVERSOS' ? (
+                      <textarea
+                        rows={5}
+                        value={v}
+                        onChange={(e) => handleDetailChange(k, e.target.value)}
+                        className="w-full rounded-xl border border-[#dadce0] px-3.5 py-2.5 text-sm focus:border-[#1a73e8] focus:ring-2 focus:ring-[#1a73e8]/20 focus:outline-none resize-y"
+                      />
+                    ) : (
+                      <input
+                        type="text"
+                        value={v}
+                        onChange={(e) => handleDetailChange(k, e.target.value)}
+                        className="w-full rounded-lg border border-[#dadce0] px-3 py-1.5 text-sm focus:border-[#1a73e8] focus:outline-none"
+                      />
+                    )}
                   </div>
                 ))}
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#dadce0]">
                 <button
                   type="button"
                   onClick={() => setCreateOpen(false)}
-                  className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600"
+                  className="rounded-full px-4 py-2 text-xs font-medium text-[#5f6368] hover:bg-[#f1f3f4]"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="rounded-xl bg-teal-600 px-5 py-2 text-sm font-bold text-white hover:bg-teal-700"
+                  className="rounded-full bg-[#1a73e8] px-5 py-2 text-xs font-medium text-white hover:bg-[#1557b0]"
                 >
                   Guardar Resultado
                 </button>

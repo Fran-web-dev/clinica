@@ -8,15 +8,17 @@ import {
   type ReactNode,
 } from 'react';
 import type { UserSession } from '../../shared/types';
+import { getUserAvatar, setUserAvatar } from '../../shared/utils/avatar';
 
 const SESSION_KEY = 'apliocon_session';
-const INACTIVITY_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutos por defecto
+const INACTIVITY_TIMEOUT_MS = 30 * 60 * 1000;
 
 interface AuthContextValue {
   session: UserSession | null;
   isAuthenticated: boolean;
   login: (session: UserSession) => void;
   logout: () => void;
+  updateAvatar: (dataUrl: string | null) => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -25,15 +27,16 @@ interface AuthProviderProps {
   children: ReactNode;
 }
 
-/**
- * Proveedor de autenticación. Persiste la sesión en localStorage y gestiona
- * el cierre automático por inactividad.
- */
 export function AuthProvider({ children }: AuthProviderProps) {
   const [session, setSession] = useState<UserSession | null>(() => {
     try {
       const stored = localStorage.getItem(SESSION_KEY);
-      return stored ? (JSON.parse(stored) as UserSession) : null;
+      if (!stored) return null;
+      const parsed = JSON.parse(stored) as UserSession;
+      return {
+        ...parsed,
+        avatarUrl: getUserAvatar(parsed.username) ?? parsed.avatarUrl ?? null,
+      };
     } catch {
       return null;
     }
@@ -45,11 +48,39 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, []);
 
   const login = useCallback((newSession: UserSession) => {
-    localStorage.setItem(SESSION_KEY, JSON.stringify(newSession));
-    setSession(newSession);
+    const withAvatar: UserSession = {
+      ...newSession,
+      avatarUrl: getUserAvatar(newSession.username) ?? newSession.avatarUrl ?? null,
+    };
+    localStorage.setItem(SESSION_KEY, JSON.stringify(withAvatar));
+    setSession(withAvatar);
   }, []);
 
-  // Cierre automático por inactividad
+  const updateAvatar = useCallback((dataUrl: string | null) => {
+    setSession((prev) => {
+      if (!prev) return null;
+      setUserAvatar(prev.username, dataUrl);
+      const updated: UserSession = { ...prev, avatarUrl: dataUrl };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(updated));
+      return updated;
+    });
+  }, []);
+
+  useEffect(() => {
+    const onAvatarChanged = () => {
+      setSession((prev) => {
+        if (!prev) return null;
+        const latest = getUserAvatar(prev.username);
+        if (latest === prev.avatarUrl) return prev;
+        const updated = { ...prev, avatarUrl: latest };
+        localStorage.setItem(SESSION_KEY, JSON.stringify(updated));
+        return updated;
+      });
+    };
+    window.addEventListener('apliocon-avatar-updated', onAvatarChanged);
+    return () => window.removeEventListener('apliocon-avatar-updated', onAvatarChanged);
+  }, []);
+
   useEffect(() => {
     if (!session) return;
 
@@ -76,17 +107,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
       isAuthenticated: session !== null,
       login,
       logout,
+      updateAvatar,
     }),
-    [session, login, logout]
+    [session, login, logout, updateAvatar]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-/**
- * Hook para acceder al contexto de autenticación.
- * Lanza un error si se usa fuera de AuthProvider.
- */
 export function useAuth(): AuthContextValue {
   const ctx = useContext(AuthContext);
   if (!ctx) {

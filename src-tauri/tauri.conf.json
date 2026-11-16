@@ -1,8 +1,8 @@
 {
   "$schema": "https://tauri.app/schema/tauri-2.json",
   "productName": "ApliOcon",
-  "version": "0.1.0",
-  "identifier": "com.example.apliocon",
+  "version": "1.0.0",
+  "identifier": "com.salesianos.apliocon",
   "app": {
     "windows": [
       {
@@ -18,9 +18,19 @@
     }
   },
   "build": {
-    "beforeDevCommand": "pnpm dev",
+    "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:5176",
-    "beforeBuildCommand": "pnpm build",
+    "beforeBuildCommand": "npm run build",
     "frontendDist": "../dist"
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ]
   }
 }

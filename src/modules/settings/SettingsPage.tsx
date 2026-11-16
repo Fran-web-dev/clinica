@@ -4,16 +4,16 @@ import {
   Database,
   HardDriveDownload,
   Save,
-  CheckCircle2,
-  RefreshCw
+  RefreshCw,
 } from 'lucide-react';
 import {
   fetchSettings,
   updateSettings,
   runMigration,
-  triggerBackup
+  triggerBackup,
 } from '../../infrastructure/tauri-commands';
 import { ClinicSettings } from '../../shared/types';
+import { AlertBanner } from '../../shared/components/AlertBanner';
 
 export const SettingsPage: React.FC = () => {
   const [settings, setSettings] = useState<ClinicSettings>({
@@ -24,7 +24,7 @@ export const SettingsPage: React.FC = () => {
     nombreRegente: 'Lic. Margarita Lara Posada',
     telefono: '2526-9734',
     fax: '',
-    rutaLogo: 'C:\\APLIOCON\\IMAGENES\\MARIA09.JPG'
+    rutaLogo: 'C:\\APLIOCON\\IMAGENES\\MARIA09.JPG',
   });
   const [saving, setSaving] = useState(false);
   const [migrating, setMigrating] = useState(false);
@@ -68,114 +68,116 @@ export const SettingsPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div>
-        <span className="text-xs font-bold uppercase tracking-widest text-teal-600">
+        <span className="text-xs font-medium text-[#1a73e8]">
           Configuración Institucional y Mantenimiento (datos_labo.dbf)
         </span>
-        <h1 className="text-2xl font-black text-slate-900">
+        <h1 className="text-xl font-normal text-[#202124]">
           Parámetros del Laboratorio y Base de Datos
         </h1>
       </div>
 
       {statusBanner && (
-        <div className="flex items-center gap-2 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm font-semibold text-teal-800">
-          <CheckCircle2 className="h-4 w-4 text-teal-600 shrink-0" />
-          <span>{statusBanner}</span>
-        </div>
+        <AlertBanner
+          variant={statusBanner.toLowerCase().includes('error') ? 'error' : 'success'}
+          onClose={() => setStatusBanner(null)}
+        >
+          {statusBanner}
+        </AlertBanner>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <form
           onSubmit={handleSaveSettings}
-          className="lg:col-span-2 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4"
+          className="lg:col-span-2 rounded-2xl border border-[#dadce0] bg-white p-6 space-y-4"
         >
-          <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-            <Building2 className="h-5 w-5 text-teal-600" />
-            <h2 className="text-base font-bold text-slate-900">
+          <div className="flex items-center gap-2 border-b border-[#dadce0] pb-3">
+            <Building2 className="h-5 w-5 text-[#1a73e8]" />
+            <h2 className="text-sm font-medium text-[#202124]">
               Datos Oficiales de la Institución (datos_labo.dbf)
             </h2>
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+            <label className="block text-xs font-medium text-[#444746] mb-1">
               Nombre Oficial del Laboratorio
             </label>
             <input
               type="text"
               value={settings.nombre}
               onChange={(e) => setSettings({ ...settings, nombre: e.target.value })}
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm font-semibold"
+              className="w-full rounded-lg border border-[#dadce0] px-3.5 py-2 text-sm font-medium focus:border-[#1a73e8] focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+            <label className="block text-xs font-medium text-[#444746] mb-1">
               Dirección Física
             </label>
             <input
               type="text"
               value={settings.direccion}
               onChange={(e) => setSettings({ ...settings, direccion: e.target.value })}
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm"
+              className="w-full rounded-lg border border-[#dadce0] px-3.5 py-2 text-sm focus:border-[#1a73e8] focus:outline-none"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+              <label className="block text-xs font-medium text-[#444746] mb-1">
                 Teléfono de Contacto
               </label>
               <input
                 type="text"
                 value={settings.telefono}
                 onChange={(e) => setSettings({ ...settings, telefono: e.target.value })}
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm"
+                className="w-full rounded-lg border border-[#dadce0] px-3.5 py-2 text-sm focus:border-[#1a73e8] focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
-                Código JVPLC / Regente
+              <label className="block text-xs font-medium text-[#444746] mb-1">
+                Código J.V.P.L.C. / Regente
               </label>
               <input
                 type="number"
                 value={settings.codRegente}
                 onChange={(e) => setSettings({ ...settings, codRegente: Number(e.target.value) })}
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm"
+                className="w-full rounded-lg border border-[#dadce0] px-3.5 py-2 text-sm focus:border-[#1a73e8] focus:outline-none"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+              <label className="block text-xs font-medium text-[#444746] mb-1">
                 Profesional Regente
               </label>
               <input
                 type="text"
                 value={settings.nombreRegente}
                 onChange={(e) => setSettings({ ...settings, nombreRegente: e.target.value })}
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm"
+                className="w-full rounded-lg border border-[#dadce0] px-3.5 py-2 text-sm focus:border-[#1a73e8] focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+              <label className="block text-xs font-medium text-[#444746] mb-1">
                 Ruta de Logo Institucional
               </label>
               <input
                 type="text"
                 value={settings.rutaLogo || ''}
                 onChange={(e) => setSettings({ ...settings, rutaLogo: e.target.value })}
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm"
+                className="w-full rounded-lg border border-[#dadce0] px-3.5 py-2 text-sm focus:border-[#1a73e8] focus:outline-none"
               />
             </div>
           </div>
 
-          <div className="pt-3 flex justify-end">
+          <div className="pt-3 flex justify-end border-t border-[#dadce0]">
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-teal-700"
+              className="inline-flex items-center gap-2 rounded-full bg-[#1a73e8] px-5 py-2 text-xs font-medium text-white shadow-2xs hover:bg-[#1557b0]"
             >
               <Save className="h-4 w-4" />
               {saving ? 'Guardando...' : 'Guardar Datos Institucionales'}
@@ -183,17 +185,17 @@ export const SettingsPage: React.FC = () => {
           </div>
         </form>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
-          <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-            <Database className="h-5 w-5 text-teal-600" />
-            <h2 className="text-base font-bold text-slate-900">
+        <div className="rounded-2xl border border-[#dadce0] bg-white p-6 space-y-5">
+          <div className="flex items-center gap-2 border-b border-[#dadce0] pb-3">
+            <Database className="h-5 w-5 text-[#1a73e8]" />
+            <h2 className="text-sm font-medium text-[#202124]">
               Mantenimiento y Migración FoxPro
             </h2>
           </div>
 
-          <p className="text-xs text-slate-600 leading-relaxed">
+          <p className="text-xs text-[#5f6368] leading-relaxed">
             Sincroniza directamente las tablas originales de Visual FoxPro 9.0 ubicadas en{' '}
-            <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-teal-700">
+            <code className="rounded bg-[#f1f3f4] px-1.5 py-0.5 font-mono text-[#1a73e8]">
               Proyecto/*.dbf
             </code>{' '}
             hacia el motor local SQLite (<code className="font-mono">apliocon.db</code>).
@@ -204,7 +206,7 @@ export const SettingsPage: React.FC = () => {
               type="button"
               onClick={handleRunMigration}
               disabled={migrating}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-50"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#1a73e8] px-4 py-2.5 text-xs font-medium text-white hover:bg-[#1557b0] disabled:opacity-50"
             >
               <RefreshCw className={`h-4 w-4 ${migrating ? 'animate-spin' : ''}`} />
               {migrating
@@ -215,9 +217,9 @@ export const SettingsPage: React.FC = () => {
             <button
               type="button"
               onClick={handleBackup}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-bold text-slate-700 hover:bg-slate-50"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-[#dadce0] bg-white px-4 py-2.5 text-xs font-medium text-[#1a73e8] hover:bg-[#f8faff]"
             >
-              <HardDriveDownload className="h-4 w-4 text-teal-600" />
+              <HardDriveDownload className="h-4 w-4" />
               Crear Copia de Respaldo SQLite (.db)
             </button>
           </div>

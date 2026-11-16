@@ -1,5 +1,5 @@
+import { useRef, type ChangeEvent, type ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import type { ReactNode } from 'react';
 import {
   LayoutDashboard,
   Users,
@@ -10,39 +10,57 @@ import {
   Settings,
   Microscope,
   LogOut,
+  Camera,
 } from 'lucide-react';
 import { useAuth } from '../../app/providers/AuthProvider';
+import { useDialog } from '../../app/providers/DialogProvider';
+import { processAvatarFile } from '../utils/avatar';
 import { clsx } from 'clsx';
 
 interface NavItem {
   to: string;
   label: string;
   icon: ReactNode;
-  /** Roles autorizados: 1 = Administrador, 2 = Bioquímico, 3 = Asistente */
   roles?: number[];
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { to: '/dashboard', label: 'Dashboard', icon: <LayoutDashboard size={18} /> },
-  { to: '/patients', label: 'Pacientes', icon: <UserCircle size={18} /> },
-  { to: '/laboratory', label: 'Laboratorio', icon: <FlaskConical size={18} /> },
-  { to: '/examinations', label: 'Exámenes', icon: <Microscope size={18} /> },
-  { to: '/results', label: 'Resultados', icon: <ClipboardList size={18} /> },
-  { to: '/reports', label: 'Reportes', icon: <FileBarChart2 size={18} /> },
-  { to: '/users', label: 'Usuarios', icon: <Users size={18} />, roles: [1] },
-  { to: '/settings', label: 'Configuración', icon: <Settings size={18} />, roles: [1, 2] },
+  { to: '/dashboard', label: 'Panel General', icon: <LayoutDashboard size={18} /> },
+  { to: '/patients', label: 'Expediente de pacientes', icon: <UserCircle size={18} /> },
+  { to: '/laboratory', label: 'Órdenes y Médicos', icon: <FlaskConical size={18} /> },
+  { to: '/examinations', label: 'Catálogo de Exámenes', icon: <Microscope size={18} /> },
+  { to: '/results', label: 'Captura de Resultados', icon: <ClipboardList size={18} /> },
+  { to: '/reports', label: 'Impresión de Boletas', icon: <FileBarChart2 size={18} /> },
+  { to: '/users', label: 'Usuarios y Accesos', icon: <Users size={18} />, roles: [1] },
+  { to: '/settings', label: 'Parámetros y BD', icon: <Settings size={18} />, roles: [1, 2] },
 ];
 
-/**
- * Sidebar de navegación lateral con control de acceso por rol.
- */
 export function Sidebar() {
-  const { session, logout } = useAuth();
+  const { session, logout, updateAvatar } = useAuth();
+  const { showAlert } = useDialog();
   const navigate = useNavigate();
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const handleLogout = () => {
     logout();
     navigate('/login', { replace: true });
+  };
+
+  const handleAvatarChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const dataUrl = await processAvatarFile(file);
+      updateAvatar(dataUrl);
+    } catch (err) {
+      await showAlert({
+        title: 'Error al subir foto',
+        message: err instanceof Error ? err.message : 'Error al subir foto.',
+        variant: 'warning',
+      });
+    } finally {
+      e.target.value = '';
+    }
   };
 
   const visibleItems = NAV_ITEMS.filter(
@@ -50,22 +68,8 @@ export function Sidebar() {
   );
 
   return (
-    <aside className="w-60 bg-blue-900 text-white flex flex-col shrink-0">
-      {/* Logo */}
-      <div className="px-5 py-5 border-b border-blue-800">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 bg-blue-400 rounded-lg flex items-center justify-center">
-            <FlaskConical size={16} className="text-white" />
-          </div>
-          <div>
-            <p className="font-bold text-sm leading-none">ApliOcon</p>
-            <p className="text-blue-300 text-xs mt-0.5">Lab. Clínico</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Navegación */}
-      <nav className="flex-1 py-4 px-3 overflow-y-auto">
+    <aside className="no-print print:hidden w-60 bg-[#f8f9fa] text-[#444746] flex flex-col shrink-0 px-3 py-2">
+      <nav className="flex-1 overflow-y-auto">
         <ul className="space-y-0.5">
           {visibleItems.map((item) => (
             <li key={item.to}>
@@ -73,35 +77,68 @@ export function Sidebar() {
                 to={item.to}
                 className={({ isActive }) =>
                   clsx(
-                    'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors',
+                    'flex items-center gap-3.5 px-4 py-2.5 rounded-full text-[13px] transition-colors',
                     isActive
-                      ? 'bg-blue-700 text-white font-medium'
-                      : 'text-blue-200 hover:bg-blue-800 hover:text-white'
+                      ? 'bg-[#c2e7ff] text-[#001d35] font-semibold'
+                      : 'text-[#444746] hover:bg-[#e8eaed] font-medium'
                   )
                 }
               >
                 {item.icon}
-                {item.label}
+                <span className="truncate">{item.label}</span>
               </NavLink>
             </li>
           ))}
         </ul>
       </nav>
 
-      {/* Perfil y cerrar sesión */}
-      <div className="px-3 py-4 border-t border-blue-800">
+      <div className="pt-3 mt-2 border-t border-[#dadce0]">
         {session && (
-          <div className="px-3 mb-3">
-            <p className="text-xs text-blue-300 truncate">{session.username}</p>
-            <p className="text-xs text-blue-400 truncate">{session.roleName}</p>
+          <div className="px-3 py-2.5 mb-1 rounded-2xl bg-white border border-[#dadce0] flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              title="Haga clic para cambiar su foto de perfil"
+              className="relative group shrink-0"
+            >
+              {session.avatarUrl ? (
+                <img
+                  src={session.avatarUrl}
+                  alt={session.username}
+                  className="w-9 h-9 rounded-full object-cover border border-[#dadce0]"
+                />
+              ) : (
+                <div className="w-9 h-9 rounded-full bg-[#1a73e8] text-white flex items-center justify-center text-xs font-medium">
+                  {session.username.charAt(0).toUpperCase()}
+                </div>
+              )}
+              <span className="absolute inset-0 rounded-full bg-black/45 text-white opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                <Camera size={13} />
+              </span>
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleAvatarChange}
+              className="hidden"
+            />
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-medium text-[#202124] truncate">
+                {session.username}
+              </p>
+              <p className="text-[11px] text-[#5f6368] truncate">
+                Nivel {session.roleId} · {session.roleName}
+              </p>
+            </div>
           </div>
         )}
         <button
           type="button"
           onClick={handleLogout}
-          className="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-sm text-blue-200 hover:bg-red-700 hover:text-white transition-colors"
+          className="flex items-center gap-3 w-full px-4 py-2 rounded-full text-xs font-medium text-[#5f6368] hover:bg-[#fce8e6] hover:text-[#d93025] transition-colors"
         >
-          <LogOut size={18} />
+          <LogOut size={16} />
           Cerrar sesión
         </button>
       </div>

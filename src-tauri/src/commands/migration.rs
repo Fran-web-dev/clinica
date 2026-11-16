@@ -52,6 +52,36 @@ fn format_vfp_date(raw: &str) -> Option<String> {
     }
 }
 
+fn normalize_vfp_birth_date(raw_birth: Option<&String>, edad: Option<i64>, fecha_alta: Option<&String>) -> Option<String> {
+    let formatted = raw_birth.and_then(|s| format_vfp_date(s));
+    let ref_year: i64 = fecha_alta
+        .and_then(|s| s.get(0..4))
+        .and_then(|y| y.parse::<i64>().ok())
+        .unwrap_or(2026);
+    let mm_dd = formatted
+        .as_deref()
+        .and_then(|s| s.get(5..10))
+        .or_else(|| fecha_alta.and_then(|s| s.get(5..10)))
+        .unwrap_or("01-01");
+
+    if let Some(e) = edad {
+        if e > 0 {
+            let birth_year = formatted
+                .as_deref()
+                .and_then(|s| s.get(0..4))
+                .and_then(|y| y.parse::<i64>().ok());
+            match birth_year {
+                Some(by) if (ref_year - by - e).abs() <= 1 => return formatted,
+                _ => {
+                    let corrected_year = ref_year - e;
+                    return Some(format!("{:04}-{}", corrected_year, mm_dd));
+                }
+            }
+        }
+    }
+    formatted
+}
+
 fn read_dbf_tail(path: &Path, max_records: usize) -> Result<Vec<HashMap<String, String>>, String> {
     let mut file = File::open(path).map_err(|e| e.to_string())?;
     let mut header_meta = [0u8; 32];
@@ -175,13 +205,13 @@ pub fn seed_from_dbf(conn: &Connection, max_records: usize) -> Result<String, St
             }
             let sexo_raw = r.get("SEXO").cloned().unwrap_or_else(|| "FEMENINO".to_string());
             let sexo = if sexo_raw.starts_with('M') { "MASCULINO" } else { "FEMENINO" };
-            let fecha_nac = r.get("FECHA_NACI").and_then(|s| format_vfp_date(s));
             let edad = parse_i64(r, "EDAD");
             let meses = parse_i64(r, "MESES");
             let direccion = r.get("DIRECCION").cloned();
             let telefono = r.get("TELEFONO").cloned();
-            let obs = r.get("EXAMENES").cloned();
+            let obs: Option<String> = r.get("EXAMENES").cloned();
             let fecha_alta = r.get("FECHA").cloned();
+            let fecha_nac = normalize_vfp_birth_date(r.get("FECHA_NACI"), edad, fecha_alta.as_ref());
 
             if conn
                 .execute(

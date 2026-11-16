@@ -4,6 +4,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter } from 'react-router-dom';
 import { queryClient } from './app/providers/QueryProvider';
 import { AuthProvider } from './app/providers/AuthProvider';
+import { DialogProvider } from './app/providers/DialogProvider';
 import { AppRouter } from './app/router';
 import './styles/index.css';
 
@@ -23,17 +24,21 @@ class RootErrorBoundary extends React.Component<
   render() {
     if (this.state.error) {
       return (
-        <div className="min-h-screen bg-slate-900 text-white flex items-center justify-center p-6">
-          <div className="max-w-lg w-full bg-slate-800 border border-red-500/40 rounded-xl p-6 shadow-xl">
-            <h1 className="text-lg font-bold text-red-400 mb-2">Error en la interfaz de ApliOcon</h1>
-            <p className="text-sm text-slate-300 mb-4">{this.state.error.message}</p>
+        <div className="min-h-screen bg-[#f8f9fa] text-[#202124] flex items-center justify-center p-6">
+          <div className="max-w-md w-full bg-white border border-[#dadce0] rounded-[28px] p-6 shadow-xl">
+            <h1 className="text-base font-medium text-[#d93025] mb-2">
+              Aviso en la interfaz de ApliOcon
+            </h1>
+            <p className="text-xs text-[#5f6368] mb-5 leading-relaxed">
+              {this.state.error.message}
+            </p>
             <button
               type="button"
               onClick={() => {
                 localStorage.removeItem('apliocon_session');
                 window.location.href = '/';
               }}
-              className="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg text-sm font-medium"
+              className="px-5 py-2 bg-[#1a73e8] hover:bg-[#1557b0] text-white rounded-full text-xs font-medium transition-colors"
             >
               Reiniciar sesión y recargar
             </button>
@@ -56,7 +61,9 @@ createRoot(rootElement).render(
       <QueryClientProvider client={queryClient}>
         <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
           <AuthProvider>
-            <AppRouter />
+            <DialogProvider>
+              <AppRouter />
+            </DialogProvider>
           </AuthProvider>
         </BrowserRouter>
       </QueryClientProvider>

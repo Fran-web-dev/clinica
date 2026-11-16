@@ -7,7 +7,8 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { Button } from '../../shared/components/Button';
 import { Input } from '../../shared/components/Input';
 import { loginUser } from '../../infrastructure/tauri-commands';
-import { AlertCircle, ShieldCheck, KeyRound } from 'lucide-react';
+import { getUserAvatar } from '../../shared/utils/avatar';
+import { AlertCircle } from 'lucide-react';
 
 const loginSchema = z.object({
   username: z.string().min(1, 'El usuario es requerido'),
@@ -44,7 +45,9 @@ export function LoginPage() {
     try {
       const session = await loginUser(data.username, data.password);
       setSession(session);
-      const from = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || '/dashboard';
+      const from =
+        (location.state as { from?: { pathname?: string } } | null)?.from?.pathname ||
+        '/dashboard';
       navigate(from, { replace: true });
     } catch (err: unknown) {
       const msg =
@@ -66,20 +69,20 @@ export function LoginPage() {
   };
 
   return (
-    <div className="bg-white rounded-2xl shadow-2xl p-7 border border-blue-100">
+    <div>
       <div className="mb-6 text-center">
-        <h2 className="text-xl font-bold text-gray-900">Iniciar Sesión</h2>
-        <p className="text-xs text-gray-500 mt-1">
-          Laboratorio Clínico María Auxiliadora — Salesianos
+        <h2 className="text-2xl font-normal text-[#202124]">Iniciar sesión</h2>
+        <p className="text-sm text-[#5f6368] mt-1.5">
+          Ir a Laboratorio Clínico María Auxiliadora
         </p>
       </div>
 
       {authError && (
-        <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 flex items-start gap-2.5 text-red-700 text-xs">
+        <div className="mb-4 p-3 rounded-xl bg-[#fce8e6] border border-[#f5c2c0] flex items-start gap-2.5 text-[#d93025] text-xs">
           <AlertCircle size={16} className="shrink-0 mt-0.5" />
           <div className="flex-1">
-            <p className="font-semibold">{authError}</p>
-            <p className="text-red-600 mt-0.5">
+            <p className="font-medium">{authError}</p>
+            <p className="text-[#c5221f] mt-0.5">
               Intentos fallidos: {failedAttempts} de 3
             </p>
           </div>
@@ -87,9 +90,9 @@ export function LoginPage() {
       )}
 
       {isLockedOut ? (
-        <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm space-y-3">
-          <p className="font-semibold">Acceso bloqueado por 3 intentos fallidos</p>
-          <p className="text-xs text-amber-700">
+        <div className="p-4 rounded-2xl bg-[#fef7e0] border border-[#fde293] text-[#b06000] text-sm space-y-3">
+          <p className="font-medium">Acceso bloqueado por 3 intentos fallidos</p>
+          <p className="text-xs">
             Por seguridad (regla de validación de ApliOcon), se ha bloqueado temporalmente el formulario tras 3 intentos.
           </p>
           <Button
@@ -107,8 +110,8 @@ export function LoginPage() {
       ) : (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <Input
-            label="Usuario"
-            placeholder="Ej. prueba, doris, admin"
+            label="Nombre de usuario"
+            placeholder="Ej. prueba, doris, edgardo"
             autoComplete="username"
             {...register('username')}
             error={errors.username?.message}
@@ -121,53 +124,78 @@ export function LoginPage() {
             {...register('password')}
             error={errors.password?.message}
           />
-          <Button
-            type="submit"
-            variant="primary"
-            isLoading={isSubmitting}
-            className="w-full py-2.5"
-          >
-            Ingresar al Sistema
-          </Button>
+          <div className="pt-2">
+            <Button
+              type="submit"
+              variant="primary"
+              size="lg"
+              isLoading={isSubmitting}
+              className="w-full"
+            >
+              Iniciar sesión
+            </Button>
+          </div>
         </form>
       )}
 
-      {/* Acceso rápido con cuentas migradas de Visual FoxPro */}
-      <div className="mt-6 pt-4 border-t border-gray-100">
-        <div className="flex items-center gap-1.5 text-xs font-medium text-gray-500 mb-2.5">
-          <KeyRound size={13} className="text-blue-600" />
-          <span>Cuentas activas del sistema (clic para autocompletar):</span>
+      {/* Selección de cuenta estilo Google Sign-In */}
+      <div className="mt-7 pt-5 border-t border-[#dadce0]">
+        <p className="text-xs font-medium text-[#5f6368] mb-2.5">
+          Elegir una cuenta de operador (usuario.dbf)
+        </p>
+        <div className="space-y-1.5">
+          {[
+            {
+              user: 'prueba',
+              pass: 'prueba',
+              role: 'Nivel 1 · Administrador',
+              avatar: 'bg-[#e8f0fe] text-[#1a73e8]',
+            },
+            {
+              user: 'doris',
+              pass: 'doris',
+              role: 'Nivel 2 · Bioquímico',
+              avatar: 'bg-[#e6f4ea] text-[#1e8e3e]',
+            },
+            {
+              user: 'edgardo',
+              pass: 'edgardo',
+              role: 'Nivel 3 · Digitador',
+              avatar: 'bg-[#fef7e0] text-[#b06000]',
+            },
+          ].map((acc) => {
+            const customAvatar = getUserAvatar(acc.user);
+            return (
+              <button
+                key={acc.user}
+                type="button"
+                onClick={() => fillCredentials(acc.user, acc.pass)}
+                className="w-full flex items-center gap-3 px-3.5 py-2 rounded-full border border-[#dadce0] hover:bg-[#f8faff] hover:border-[#d2e3fc] text-left transition-colors"
+              >
+                {customAvatar ? (
+                  <img
+                    src={customAvatar}
+                    alt={acc.user}
+                    className="w-7 h-7 rounded-full object-cover border border-[#dadce0] shrink-0"
+                  />
+                ) : (
+                  <div
+                    className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold shrink-0 ${acc.avatar}`}
+                  >
+                    {acc.user.charAt(0).toUpperCase()}
+                  </div>
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-medium text-[#202124] truncate">{acc.user}</p>
+                  <p className="text-[11px] text-[#5f6368] truncate">{acc.role}</p>
+                </div>
+              </button>
+            );
+          })}
         </div>
-        <div className="grid grid-cols-3 gap-2">
-          <button
-            type="button"
-            onClick={() => fillCredentials('prueba', 'prueba')}
-            className="px-2.5 py-1.5 rounded-lg border border-blue-200 bg-blue-50/60 hover:bg-blue-100 text-left transition-colors"
-          >
-            <p className="text-xs font-bold text-blue-900">prueba</p>
-            <p className="text-[10px] text-blue-600">Nivel 1 · Admin</p>
-          </button>
-          <button
-            type="button"
-            onClick={() => fillCredentials('doris', 'doris')}
-            className="px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50/60 hover:bg-emerald-100 text-left transition-colors"
-          >
-            <p className="text-xs font-bold text-emerald-900">doris</p>
-            <p className="text-[10px] text-emerald-600">Nivel 2 · Bioquím.</p>
-          </button>
-          <button
-            type="button"
-            onClick={() => fillCredentials('edgardo', 'edgardo')}
-            className="px-2.5 py-1.5 rounded-lg border border-purple-200 bg-purple-50/60 hover:bg-purple-100 text-left transition-colors"
-          >
-            <p className="text-xs font-bold text-purple-900">edgardo</p>
-            <p className="text-[10px] text-purple-600">Nivel 3 · Digitador</p>
-          </button>
-        </div>
-        <div className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-gray-400">
-          <ShieldCheck size={13} className="text-emerald-600" />
-          <span>Regente: Lic. Margarita Lara Posada (J.V.P.L.C. #1173)</span>
-        </div>
+        <p className="mt-4 text-center text-[11px] text-[#5f6368]">
+          Regente: Lic. Margarita Lara Posada · J.V.P.L.C. #1173
+        </p>
       </div>
     </div>
   );

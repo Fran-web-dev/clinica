@@ -4,11 +4,97 @@
 
 @layer base {
   body {
-    @apply m-0 p-0 font-sans text-slate-800 bg-slate-100 overflow-hidden;
+    @apply m-0 p-0 font-sans text-[#202124] bg-[#f8f9fa] overflow-hidden antialiased;
     user-select: none;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
   input, textarea, select {
     user-select: text;
+    @apply rounded-lg;
+  }
+
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.hologram-card {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s ease,
+    border-color 0.28s ease,
+    background 0.28s ease;
+}
+
+.hologram-card::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(
+    0deg,
+    transparent,
+    transparent 32%,
+    rgba(0, 212, 255, 0.16)
+  );
+  transform: rotate(-45deg);
+  transition: all 0.5s ease;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hologram-card:hover {
+  transform: translateY(-4px);
+  background: linear-gradient(135deg, #ffffff 0%, #f2f8ff 55%, #e6f6ff 100%);
+  box-shadow:
+    0 10px 24px rgba(26, 115, 232, 0.15),
+    0 0 14px rgba(0, 188, 212, 0.25);
+  border-color: #64b5f6;
+  z-index: 10;
+}
+
+.hologram-card:hover::before {
+  opacity: 1;
+  transform: rotate(-45deg) translateY(100%);
+}
+
+@media print {
+  @page {
+    size: letter portrait;
+    margin: 10mm 12mm;
+  }
+
+  html,
+  body,
+  #root {
+    background: #ffffff !important;
+    color: #000000 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-reset {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
   }
 }

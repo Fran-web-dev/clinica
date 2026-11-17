@@ -25,6 +25,7 @@ import {
 import { useDialog } from '../../app/providers/DialogProvider';
 import { AlertBanner } from '../../shared/components/AlertBanner';
 import { GoogleSearchBar } from '../../shared/components/GoogleSearchBar';
+import { ModalPortal } from '../../shared/components/ModalPortal';
 
 export const PatientsPage: React.FC = () => {
   const { confirm } = useDialog();
@@ -377,9 +378,9 @@ export const PatientsPage: React.FC = () => {
 
       {/* Diálogo Material Design 3 */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-xl rounded-3xl bg-white shadow-xl border border-[#dadce0] overflow-hidden">
-            <div className="flex items-center justify-between border-b border-[#dadce0] px-6 py-4">
+        <ModalPortal>
+          <div className="w-full max-w-xl rounded-3xl bg-white shadow-2xl border border-[#dadce0] overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="flex items-center justify-between border-b border-[#dadce0] px-6 py-4 shrink-0">
               <h3 className="text-base font-medium text-[#202124]">
                 {editingPatient
                   ? `Editar Paciente #${editingPatient.legacyId ?? editingPatient.id}`
@@ -387,13 +388,13 @@ export const PatientsPage: React.FC = () => {
               </h3>
               <button
                 onClick={() => setModalOpen(false)}
-                className="rounded-full p-1.5 text-[#5f6368] hover:bg-[#f1f3f4] hover:text-[#202124]"
+                className="rounded-full p-1.5 text-[#5f6368] hover:bg-[#f1f3f4] hover:text-[#202124] cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <form onSubmit={handleSave} className="p-6 space-y-4">
+            <form onSubmit={handleSave} className="flex-1 overflow-y-auto p-6 space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-medium text-[#444746] mb-1">
@@ -552,7 +553,7 @@ export const PatientsPage: React.FC = () => {
               </div>
             </form>
           </div>
-        </div>
+        </ModalPortal>
       )}
     </div>
   );

@@ -28,6 +28,7 @@ import {
 import { useDialog } from '../../app/providers/DialogProvider';
 import { AlertBanner } from '../../shared/components/AlertBanner';
 import { GoogleSearchBar } from '../../shared/components/GoogleSearchBar';
+import { ModalPortal } from '../../shared/components/ModalPortal';
 
 const EXAM_TABS = [
   { id: 'ALL', label: 'Todos los Resultados' },
@@ -403,9 +404,9 @@ export const ResultsPage: React.FC = () => {
 
       {/* Modal Ver Detalle */}
       {selectedResult && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-xl border border-[#dadce0]">
-            <div className="flex items-center justify-between border-b border-[#dadce0] pb-3 mb-4">
+        <ModalPortal onClose={() => setSelectedResult(null)}>
+          <div className="w-full max-w-lg rounded-3xl bg-white shadow-2xl border border-[#dadce0] overflow-hidden flex flex-col max-h-[85vh]">
+            <div className="flex items-center justify-between border-b border-[#dadce0] px-6 py-4 shrink-0">
               <div>
                 <span className="rounded-full bg-[#e8f0fe] px-2.5 py-0.5 text-xs font-medium text-[#1a73e8]">
                   {selectedResult.tipo}
@@ -416,66 +417,68 @@ export const ResultsPage: React.FC = () => {
               </div>
               <button
                 onClick={() => setSelectedResult(null)}
-                className="rounded-full p-1.5 text-[#5f6368] hover:bg-[#f1f3f4]"
+                className="rounded-full p-1.5 text-[#5f6368] hover:bg-[#f1f3f4] cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="grid grid-cols-2 gap-3 max-h-96 overflow-y-auto">
-              {(() => {
-                const validEntries = Object.entries(selectedResult.detalles || {})
-                  .map(([k, v]) => ({ key: k, val: formatClinicalValue(k, v) }))
-                  .filter((item): item is { key: string; val: string } => Boolean(item.val));
+            <div className="flex-1 overflow-y-auto px-6 py-4">
+              <div className="grid grid-cols-2 gap-3">
+                {(() => {
+                  const validEntries = Object.entries(selectedResult.detalles || {})
+                    .map(([k, v]) => ({ key: k, val: formatClinicalValue(k, v) }))
+                    .filter((item): item is { key: string; val: string } => Boolean(item.val));
 
-                if (validEntries.length === 0) {
-                  return (
-                    <div className="col-span-2 rounded-xl bg-[#f8f9fa] border border-[#dadce0] p-4">
+                  if (validEntries.length === 0) {
+                    return (
+                      <div className="col-span-2 rounded-xl bg-[#f8f9fa] border border-[#dadce0] p-4">
+                        <span className="block text-[10px] font-medium uppercase text-[#5f6368]">
+                          Resumen Registrado
+                        </span>
+                        <span className="mt-1 block text-xs font-medium text-[#202124] whitespace-pre-wrap">
+                          {selectedResult.resumen || 'Resultado clínico registrado'}
+                        </span>
+                      </div>
+                    );
+                  }
+
+                  return validEntries.map(({ key: k, val: formattedVal }) => (
+                    <div
+                      key={k}
+                      className={`rounded-xl bg-[#f8f9fa] border border-[#dadce0] p-3 ${
+                        k === 'observaciones' || k === 'parasitos'
+                          ? 'col-span-2 whitespace-pre-wrap'
+                          : ''
+                      }`}
+                    >
                       <span className="block text-[10px] font-medium uppercase text-[#5f6368]">
-                        Resumen Registrado
+                        {formatClinicalLabel(k)}
                       </span>
-                      <span className="mt-1 block text-xs font-medium text-[#202124] whitespace-pre-wrap">
-                        {selectedResult.resumen || 'Resultado clínico registrado'}
+                      <span className="text-xs font-medium text-[#202124]">
+                        {formattedVal}
                       </span>
                     </div>
-                  );
-                }
-
-                return validEntries.map(({ key: k, val: formattedVal }) => (
-                  <div
-                    key={k}
-                    className={`rounded-xl bg-[#f8f9fa] border border-[#dadce0] p-3 ${
-                      k === 'observaciones' || k === 'parasitos'
-                        ? 'col-span-2 whitespace-pre-wrap'
-                        : ''
-                    }`}
-                  >
-                    <span className="block text-[10px] font-medium uppercase text-[#5f6368]">
-                      {formatClinicalLabel(k)}
-                    </span>
-                    <span className="text-xs font-medium text-[#202124]">
-                      {formattedVal}
-                    </span>
-                  </div>
-                ));
-              })()}
+                  ));
+                })()}
+              </div>
             </div>
-            <div className="mt-5 flex justify-end">
+            <div className="px-6 py-4 border-t border-[#dadce0] bg-white shrink-0 flex justify-end">
               <button
                 onClick={() => setSelectedResult(null)}
-                className="rounded-full bg-[#1a73e8] px-5 py-2 text-xs font-medium text-white hover:bg-[#1557b0]"
+                className="rounded-full bg-[#1a73e8] px-5 py-2 text-xs font-medium text-white hover:bg-[#1557b0] cursor-pointer"
               >
                 Cerrar
               </button>
             </div>
           </div>
-        </div>
+        </ModalPortal>
       )}
 
       {/* Modal Registrar Resultado */}
       {createOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-2xl rounded-3xl bg-white p-6 shadow-2xl border border-[#dadce0] max-h-[90vh] overflow-y-auto">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#dadce0] pb-3 mb-4">
+        <ModalPortal>
+          <div className="w-full max-w-2xl rounded-3xl bg-white shadow-2xl border border-[#dadce0] overflow-hidden flex flex-col max-h-[88vh]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#dadce0] px-6 py-4 shrink-0">
               <div className="flex items-center gap-2">
                 <Calculator className="h-5 w-5 text-[#1a73e8]" />
                 <h3 className="text-base font-medium text-[#202124]">
@@ -510,106 +513,109 @@ export const ResultsPage: React.FC = () => {
               </div>
             </div>
 
-            {wordStatusMsg && (
-              <div className="mb-4">
-                <AlertBanner
-                  variant="success"
-                  title="Importación desde Word:"
-                  onClose={() => setWordStatusMsg(null)}
-                >
-                  {wordStatusMsg}
-                </AlertBanner>
-              </div>
-            )}
-
-            <form onSubmit={handleCreateResult} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-medium text-[#444746] mb-1">
-                    Área de Laboratorio
-                  </label>
-                  <select
-                    value={formExamType}
-                    onChange={(e) => handleExamTypeTemplateChange(e.target.value)}
-                    className="w-full rounded-lg border border-[#dadce0] px-3 py-2 text-sm font-medium focus:border-[#1a73e8] focus:outline-none"
+            <form onSubmit={handleCreateResult} className="flex flex-col flex-1 min-h-0 overflow-hidden">
+              <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
+                {wordStatusMsg && (
+                  <AlertBanner
+                    variant="success"
+                    title="Importación desde Word:"
+                    onClose={() => setWordStatusMsg(null)}
                   >
-                    <option value="QUIMICA">QUÍMICA SANGUÍNEA (Auto-fórmulas BUN/Urea/A-G)</option>
-                    <option value="HEMATOLOGIA">HEMATOLOGÍA (Auto-fórmulas VCM/GBCM/CHBCM)</option>
-                    <option value="HECES">COPROLOGÍA (HECES)</option>
-                    <option value="ORINA">UROANÁLISIS (ORINA)</option>
-                    <option value="BACTERIOLOGIA">BACTERIOLOGÍA</option>
-                    <option value="DIVERSOS">EXÁMENES DIVERSOS</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-[#444746] mb-1">
-                    Paciente
-                  </label>
-                  <select
-                    value={formPatientId}
-                    onChange={(e) => setFormPatientId(Number(e.target.value))}
-                    className="w-full rounded-lg border border-[#dadce0] px-3 py-2 text-sm focus:border-[#1a73e8] focus:outline-none"
-                  >
-                    {patients.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        #{p.legacyId ?? p.id} - {p.nombres} {p.apellidos}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
+                    {wordStatusMsg}
+                  </AlertBanner>
+                )}
 
-              <AlertBanner variant="info" title="Fórmulas Clínicas Automáticas Activas:">
-                En Química Sanguínea se calculan automáticamente Urea (BUN × 2.14), Globulina,
-                Relación A/G y Bilirrubina Indirecta. En Hematología se calculan VCM, GBCM y CHBCM.
-              </AlertBanner>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {Object.entries(details).map(([k, v]) => (
-                  <div
-                    key={k}
-                    className={k === 'observaciones' ? 'sm:col-span-3' : ''}
-                  >
-                    <label className="block text-[11px] font-medium uppercase text-[#5f6368] mb-1">
-                      {k === 'observaciones' ? 'Observaciones' : k}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-[#444746] mb-1">
+                      Área de Laboratorio
                     </label>
-                    {k === 'observaciones' && formExamType === 'DIVERSOS' ? (
-                      <textarea
-                        rows={5}
-                        value={v}
-                        onChange={(e) => handleDetailChange(k, e.target.value)}
-                        className="w-full rounded-xl border border-[#dadce0] px-3.5 py-2.5 text-sm focus:border-[#1a73e8] focus:ring-2 focus:ring-[#1a73e8]/20 focus:outline-none resize-y"
-                      />
-                    ) : (
-                      <input
-                        type="text"
-                        value={v}
-                        onChange={(e) => handleDetailChange(k, e.target.value)}
-                        className="w-full rounded-lg border border-[#dadce0] px-3 py-1.5 text-sm focus:border-[#1a73e8] focus:outline-none"
-                      />
-                    )}
+                    <select
+                      value={formExamType}
+                      onChange={(e) => handleExamTypeTemplateChange(e.target.value)}
+                      className="w-full rounded-lg border border-[#dadce0] px-3 py-2 text-sm font-medium focus:border-[#1a73e8] focus:outline-none"
+                    >
+                      <option value="QUIMICA">QUÍMICA SANGUÍNEA (Auto-fórmulas BUN/Urea/A-G)</option>
+                      <option value="HEMATOLOGIA">HEMATOLOGÍA (Auto-fórmulas VCM/GBCM/CHBCM)</option>
+                      <option value="HECES">COPROLOGÍA (HECES)</option>
+                      <option value="ORINA">UROANÁLISIS (ORINA)</option>
+                      <option value="BACTERIOLOGIA">BACTERIOLOGÍA</option>
+                      <option value="DIVERSOS">EXÁMENES DIVERSOS</option>
+                    </select>
                   </div>
-                ))}
+                  <div>
+                    <label className="block text-xs font-medium text-[#444746] mb-1">
+                      Paciente
+                    </label>
+                    <select
+                      value={formPatientId}
+                      onChange={(e) => setFormPatientId(Number(e.target.value))}
+                      className="w-full rounded-lg border border-[#dadce0] px-3 py-2 text-sm focus:border-[#1a73e8] focus:outline-none"
+                    >
+                      {patients.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          #{p.legacyId ?? p.id} - {p.nombres} {p.apellidos}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <AlertBanner variant="info" title="Fórmulas Clínicas Automáticas Activas:">
+                  En Química Sanguínea se calculan automáticamente Urea (BUN × 2.14), Globulina,
+                  Relación A/G y Bilirrubina Indirecta. En Hematología se calculan VCM, GBCM y CHBCM.
+                </AlertBanner>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {Object.entries(details).map(([k, v]) => (
+                    <div
+                      key={k}
+                      className={k === 'observaciones' ? 'sm:col-span-3' : ''}
+                    >
+                      <label className="block text-[11px] font-medium uppercase text-[#5f6368] mb-1">
+                        {k === 'observaciones' ? 'Observaciones' : formatClinicalLabel(k)}
+                      </label>
+                      {k === 'observaciones' && formExamType === 'DIVERSOS' ? (
+                        <textarea
+                          rows={5}
+                          value={v}
+                          onChange={(e) => handleDetailChange(k, e.target.value)}
+                          className="w-full rounded-xl border border-[#dadce0] px-3.5 py-2.5 text-sm focus:border-[#1a73e8] focus:ring-2 focus:ring-[#1a73e8]/20 focus:outline-none resize-y"
+                        />
+                      ) : (
+                        <input
+                          type="text"
+                          value={v}
+                          onChange={(e) => handleDetailChange(k, e.target.value)}
+                          className="w-full rounded-lg border border-[#dadce0] px-3 py-1.5 text-sm focus:border-[#1a73e8] focus:outline-none"
+                        />
+                      )}
+                    </div>
+                  ))}
+                </div>
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-[#dadce0]">
+              <div className="flex justify-end gap-2 px-6 py-4 border-t border-[#dadce0] bg-white shrink-0">
                 <button
                   type="button"
-                  onClick={() => setCreateOpen(false)}
-                  className="rounded-full px-4 py-2 text-xs font-medium text-[#5f6368] hover:bg-[#f1f3f4]"
+                  onClick={() => {
+                    setCreateOpen(false);
+                    setWordStatusMsg(null);
+                  }}
+                  className="rounded-full px-4 py-2 text-xs font-medium text-[#5f6368] hover:bg-[#f1f3f4] cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="rounded-full bg-[#1a73e8] px-5 py-2 text-xs font-medium text-white hover:bg-[#1557b0]"
+                  className="rounded-full bg-[#1a73e8] px-5 py-2 text-xs font-medium text-white hover:bg-[#1557b0] cursor-pointer"
                 >
                   Guardar Resultado
                 </button>
               </div>
             </form>
           </div>
-        </div>
+        </ModalPortal>
       )}
     </div>
   );

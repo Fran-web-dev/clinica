@@ -24,6 +24,7 @@ import { LabOrder, Doctor, Patient, NewDoctor } from '../../shared/types';
 import { formatDateDDMMYYYY, matchesSearchWithCode } from '../../shared/utils/formatters';
 import { useDialog } from '../../app/providers/DialogProvider';
 import { GoogleSearchBar } from '../../shared/components/GoogleSearchBar';
+import { ModalPortal } from '../../shared/components/ModalPortal';
 
 export const LaboratoryPage: React.FC = () => {
   const { confirm } = useDialog();
@@ -400,8 +401,8 @@ export const LaboratoryPage: React.FC = () => {
       )}
 
       {orderModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl border border-[#dadce0]">
+        <ModalPortal>
+          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl border border-[#dadce0]">
             <div className="flex items-center justify-between border-b border-[#dadce0] pb-3 mb-4">
               <h3 className="text-base font-medium text-[#202124]">Nueva Orden de Laboratorio</h3>
               <button
@@ -476,12 +477,12 @@ export const LaboratoryPage: React.FC = () => {
               </div>
             </form>
           </div>
-        </div>
+        </ModalPortal>
       )}
 
       {doctorModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl border border-[#dadce0]">
+        <ModalPortal>
+          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl border border-[#dadce0]">
             <div className="flex items-center justify-between border-b border-[#dadce0] pb-3 mb-4">
               <h3 className="text-base font-medium text-[#202124]">
                 {editingDoctor ? 'Editar Médico' : 'Registrar Médico Referente'}
@@ -591,7 +592,7 @@ export const LaboratoryPage: React.FC = () => {
               </div>
             </form>
           </div>
-        </div>
+        </ModalPortal>
       )}
     </div>
   );

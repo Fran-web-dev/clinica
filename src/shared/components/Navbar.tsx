@@ -1,7 +1,7 @@
 import { useRef, useState, useEffect, type ChangeEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../app/providers/AuthProvider';
-import { FlaskConical, Calendar, Camera, Trash2, LogOut, X } from 'lucide-react';
+import { Calendar, Camera, Trash2, LogOut, X } from 'lucide-react';
 import { processAvatarFile } from '../utils/avatar';
 import { useDialog } from '../../app/providers/DialogProvider';
 
@@ -73,11 +73,13 @@ export function Navbar() {
 
   return (
     <header className="no-print print:hidden h-14 bg-[#f8f9fa] flex items-center justify-between px-4 shrink-0 relative z-30">
-      {/* Marca estilo Google Workspace a la izquierda */}
+      {/* Marca estilo Google Workspace con logo de María Auxiliadora a la izquierda */}
       <div className="flex items-center gap-3 w-56 shrink-0 pl-2">
-        <div className="w-9 h-9 rounded-full bg-[#e8f0fe] flex items-center justify-center text-[#1a73e8] shrink-0">
-          <FlaskConical size={20} />
-        </div>
+        <img
+          src="/app-icon.png"
+          alt="Logo María Auxiliadora"
+          className="w-9 h-9 rounded-lg object-contain shrink-0"
+        />
         <div className="min-w-0">
           <h1 className="text-[17px] font-normal text-[#202124] tracking-tight leading-tight truncate">
             ApliOcon

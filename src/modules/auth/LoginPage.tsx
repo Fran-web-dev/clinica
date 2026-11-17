@@ -7,7 +7,6 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { Button } from '../../shared/components/Button';
 import { Input } from '../../shared/components/Input';
 import { loginUser } from '../../infrastructure/tauri-commands';
-import { getUserAvatar } from '../../shared/utils/avatar';
 import { AlertCircle } from 'lucide-react';
 
 const loginSchema = z.object({
@@ -27,7 +26,6 @@ export function LoginPage() {
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { errors, isSubmitting },
   } = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
@@ -59,13 +57,6 @@ export function LoginPage() {
       setFailedAttempts((prev) => prev + 1);
       setAuthError(msg);
     }
-  };
-
-  const fillCredentials = (u: string, p: string) => {
-    setAuthError(null);
-    setFailedAttempts(0);
-    setValue('username', u, { shouldValidate: true });
-    setValue('password', p, { shouldValidate: true });
   };
 
   return (
@@ -111,7 +102,7 @@ export function LoginPage() {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <Input
             label="Nombre de usuario"
-            placeholder="Ej. prueba, doris, edgardo"
+            placeholder="Ingrese su nombre de usuario"
             autoComplete="username"
             {...register('username')}
             error={errors.username?.message}
@@ -138,62 +129,8 @@ export function LoginPage() {
         </form>
       )}
 
-      {/* Selección de cuenta estilo Google Sign-In */}
-      <div className="mt-7 pt-5 border-t border-[#dadce0]">
-        <p className="text-xs font-medium text-[#5f6368] mb-2.5">
-          Elegir una cuenta de operador (usuario.dbf)
-        </p>
-        <div className="space-y-1.5">
-          {[
-            {
-              user: 'prueba',
-              pass: 'prueba',
-              role: 'Nivel 1 · Administrador',
-              avatar: 'bg-[#e8f0fe] text-[#1a73e8]',
-            },
-            {
-              user: 'doris',
-              pass: 'doris',
-              role: 'Nivel 2 · Bioquímico',
-              avatar: 'bg-[#e6f4ea] text-[#1e8e3e]',
-            },
-            {
-              user: 'edgardo',
-              pass: 'edgardo',
-              role: 'Nivel 3 · Digitador',
-              avatar: 'bg-[#fef7e0] text-[#b06000]',
-            },
-          ].map((acc) => {
-            const customAvatar = getUserAvatar(acc.user);
-            return (
-              <button
-                key={acc.user}
-                type="button"
-                onClick={() => fillCredentials(acc.user, acc.pass)}
-                className="w-full flex items-center gap-3 px-3.5 py-2 rounded-full border border-[#dadce0] hover:bg-[#f8faff] hover:border-[#d2e3fc] text-left transition-colors"
-              >
-                {customAvatar ? (
-                  <img
-                    src={customAvatar}
-                    alt={acc.user}
-                    className="w-7 h-7 rounded-full object-cover border border-[#dadce0] shrink-0"
-                  />
-                ) : (
-                  <div
-                    className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold shrink-0 ${acc.avatar}`}
-                  >
-                    {acc.user.charAt(0).toUpperCase()}
-                  </div>
-                )}
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-medium text-[#202124] truncate">{acc.user}</p>
-                  <p className="text-[11px] text-[#5f6368] truncate">{acc.role}</p>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-        <p className="mt-4 text-center text-[11px] text-[#5f6368]">
+      <div className="mt-6 pt-4 border-t border-[#dadce0]">
+        <p className="text-center text-[11px] text-[#5f6368]">
           Regente: Lic. Margarita Lara Posada · J.V.P.L.C. #1173
         </p>
       </div>

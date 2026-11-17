@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Info, Trash2, X } from 'lucide-react';
+import { ModalPortal } from '../../shared/components/ModalPortal';
 
 export type DialogVariant = 'danger' | 'info' | 'success' | 'warning';
 
@@ -111,14 +112,8 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       {children}
 
       {dialog && (
-        <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4 backdrop-blur-[1px] no-print print:hidden"
-          onClick={() => handleClose(false)}
-        >
-          <div
-            className="w-full max-w-md rounded-[28px] bg-white p-6 shadow-2xl border border-[#dadce0] animate-in fade-in zoom-in-95 duration-150"
-            onClick={(e) => e.stopPropagation()}
-          >
+        <ModalPortal zIndexClass="z-[110]" onClose={() => handleClose(false)}>
+          <div className="w-full max-w-md rounded-[28px] bg-white p-6 shadow-2xl border border-[#dadce0]">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3.5">
                 {renderIcon(dialog.variant)}
@@ -168,7 +163,7 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
               </button>
             </div>
           </div>
-        </div>
+        </ModalPortal>
       )}
     </DialogContext.Provider>
   );

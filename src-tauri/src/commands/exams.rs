@@ -1,10 +1,12 @@
 use tauri::State;
 use crate::database::DbConnection;
-use crate::shared::types::{Exam, NewExam};
 use crate::services::audit::log_action;
+use crate::services::session::AuthState;
+use crate::shared::types::{Exam, NewExam};
 
 #[tauri::command]
-pub fn get_exams(state: State<DbConnection>) -> Result<Vec<Exam>, String> {
+pub fn get_exams(state: State<DbConnection>, auth: State<AuthState>) -> Result<Vec<Exam>, String> {
+    auth.require_auth()?;
     let conn = state.conn.lock().map_err(|e| e.to_string())?;
     let mut stmt = conn
         .prepare("SELECT id, legacy_id, nombre, categoria, activo FROM cat_examenes ORDER BY id ASC")
@@ -29,7 +31,8 @@ pub fn get_exams(state: State<DbConnection>) -> Result<Vec<Exam>, String> {
 }
 
 #[tauri::command]
-pub fn create_exam(new_exam: NewExam, state: State<DbConnection>) -> Result<i64, String> {
+pub fn create_exam(new_exam: NewExam, state: State<DbConnection>, auth: State<AuthState>) -> Result<i64, String> {
+    let session = auth.require_roles(&[1, 2])?;
     let conn = state.conn.lock().map_err(|e| e.to_string())?;
     let activo = if new_exam.activo.unwrap_or(true) { 1 } else { 0 };
     conn.execute(
@@ -38,12 +41,13 @@ pub fn create_exam(new_exam: NewExam, state: State<DbConnection>) -> Result<i64,
     )
     .map_err(|e| e.to_string())?;
     let id = conn.last_insert_rowid();
-    log_action(&conn, 0, "create_exam", &format!("Created exam {}", id));
+    log_action(&conn, session.user_id, "create_exam", &format!("Created exam {}", id));
     Ok(id)
 }
 
 #[tauri::command]
-pub fn update_exam(exam: Exam, state: State<DbConnection>) -> Result<bool, String> {
+pub fn update_exam(exam: Exam, state: State<DbConnection>, auth: State<AuthState>) -> Result<bool, String> {
+    let session = auth.require_roles(&[1, 2])?;
     let conn = state.conn.lock().map_err(|e| e.to_string())?;
     let activo = if exam.activo { 1 } else { 0 };
     conn.execute(
@@ -51,15 +55,16 @@ pub fn update_exam(exam: Exam, state: State<DbConnection>) -> Result<bool, Strin
         (&exam.nombre, &exam.categoria, activo, exam.id),
     )
     .map_err(|e| e.to_string())?;
-    log_action(&conn, 0, "update_exam", &format!("Updated exam {}", exam.id));
+    log_action(&conn, session.user_id, "update_exam", &format!("Updated exam {}", exam.id));
     Ok(true)
 }
 
 #[tauri::command]
-pub fn delete_exam(exam_id: i64, state: State<DbConnection>) -> Result<bool, String> {
+pub fn delete_exam(exam_id: i64, state: State<DbConnection>, auth: State<AuthState>) -> Result<bool, String> {
+    let session = auth.require_roles(&[1, 2])?;
     let conn = state.conn.lock().map_err(|e| e.to_string())?;
     conn.execute("DELETE FROM cat_examenes WHERE id = ?1", [exam_id])
         .map_err(|e| e.to_string())?;
-    log_action(&conn, 0, "delete_exam", &format!("Deleted exam {}", exam_id));
+    log_action(&conn, session.user_id, "delete_exam", &format!("Deleted exam {}", exam_id));
     Ok(true)
 }

@@ -22,7 +22,14 @@ const CLINICAL_LABELS: Record<string, string> = {
   urobilinogeno: 'Urobilinógeno',
   hemoglobina: 'Hemoglobina',
   celulasEpiteliales: 'Células Epiteliales',
-  sedimentos: 'Sedimentos',
+  cristales: 'Cristales',
+  cilindros: 'Cilindros',
+  granulosos: 'Cilindros Granulosos',
+  leucocitarios: 'Cilindros Leucocitarios',
+  hematicos: 'Cilindros Hemáticos',
+  hialinos: 'Cilindros Hialinos',
+  otros: 'Otros Cilindros',
+  sedimentos: 'Sedimentos / Cilindros',
   globulosRojos: 'Glóbulos Rojos',
   hematocrito: 'Hematócrito',
   vcm: 'V.C.M.',
@@ -54,6 +61,19 @@ const CLINICAL_LABELS: Record<string, string> = {
   albumina: 'Albúmina',
   globulina: 'Globulina',
   relacionAg: 'Relación A/G',
+  glucosaPp: 'Glucosa Post-Prandial',
+  glucosaAyunas: 'Glucosa en Ayunas',
+  orinaAyunas: 'Orina en Ayunas',
+  glucosa1h: 'Glucosa 1ª Hora',
+  orina1h: 'Orina 1ª Hora',
+  glucosa2h: 'Glucosa 2ª Hora',
+  orina2h: 'Orina 2ª Hora',
+  glucosa3h: 'Glucosa 3ª Hora',
+  orina3h: 'Orina 3ª Hora',
+  creatininaSangre24h: 'Creatinina en Sangre',
+  creatininaOrina24h: 'Creatinina en Orina',
+  volumenOrina24h: 'Volumen Orina 24 Horas',
+  depuracionCreatinina24h: 'Depuración Creatinina 24 Horas',
   muestra: 'Muestra',
   tipoCultivo: 'Tipo de Cultivo',
   bacteriaAislada: 'Bacteria Aislada',
@@ -141,6 +161,9 @@ export function formatFullAge(
   anos: number | undefined | null,
   meses?: number | undefined | null
 ): string {
+  if ((anos === null || anos === undefined) && (meses === null || meses === undefined || meses === 0)) {
+    return '—';
+  }
   const y = anos ?? 0;
   const m = meses ?? 0;
   const yearsLabel = `${y} ${y === 1 ? 'año' : 'años'}`;

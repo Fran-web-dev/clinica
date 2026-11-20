@@ -13,7 +13,7 @@ import { GoogleSearchBar } from '../../shared/components/GoogleSearchBar';
 import { ModalPortal } from '../../shared/components/ModalPortal';
 
 export const ExaminationsPage: React.FC = () => {
-  const { confirm } = useDialog();
+  const { confirm, showAlert } = useDialog();
   const [exams, setExams] = useState<Exam[]>([]);
   const [filterCategory, setFilterCategory] = useState<string>('ALL');
   const [search, setSearch] = useState('');
@@ -40,6 +40,7 @@ export const ExaminationsPage: React.FC = () => {
     'Urianálisis',
     'Hematología',
     'Bioquímica',
+    'Inmunología',
     'Microbiología',
     'Coagulación',
     'Especiales',
@@ -78,18 +79,26 @@ export const ExaminationsPage: React.FC = () => {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (editingExam) {
-      await editExam({
-        ...editingExam,
-        nombre: form.nombre,
-        categoria: form.categoria,
-        activo: form.activo ?? true,
+    try {
+      if (editingExam) {
+        await editExam({
+          ...editingExam,
+          nombre: form.nombre,
+          categoria: form.categoria,
+          activo: form.activo ?? true,
+        });
+      } else {
+        await addExam(form);
+      }
+      setModalOpen(false);
+      await loadExams();
+    } catch (err) {
+      await showAlert({
+        title: 'Acción no autorizada o error',
+        message: String(err),
+        variant: 'warning',
       });
-    } else {
-      await addExam(form);
     }
-    setModalOpen(false);
-    await loadExams();
   };
 
   const handleDelete = async (exam: Exam) => {
@@ -100,8 +109,16 @@ export const ExaminationsPage: React.FC = () => {
       variant: 'danger',
     });
     if (!ok) return;
-    await removeExam(exam.id);
-    await loadExams();
+    try {
+      await removeExam(exam.id);
+      await loadExams();
+    } catch (err) {
+      await showAlert({
+        title: 'Acción no autorizada o error',
+        message: String(err),
+        variant: 'warning',
+      });
+    }
   };
 
   return (

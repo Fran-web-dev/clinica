@@ -122,7 +122,7 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
                     {dialog.title}
                   </h3>
                   <span className="text-[11px] font-medium text-[#5f6368]">
-                    SACIPELAC · ApliOcon
+                    ClinicaSuite Pro
                   </span>
                 </div>
               </div>

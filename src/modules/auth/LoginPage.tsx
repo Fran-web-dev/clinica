@@ -84,7 +84,7 @@ export function LoginPage() {
         <div className="p-4 rounded-2xl bg-[#fef7e0] border border-[#fde293] text-[#b06000] text-sm space-y-3">
           <p className="font-medium">Acceso bloqueado por 3 intentos fallidos</p>
           <p className="text-xs">
-            Por seguridad (regla de validación de ApliOcon), se ha bloqueado temporalmente el formulario tras 3 intentos.
+            Por seguridad (regla de validación de ClinicaSuite Pro), se ha bloqueado temporalmente el formulario tras 3 intentos.
           </p>
           <Button
             type="button"

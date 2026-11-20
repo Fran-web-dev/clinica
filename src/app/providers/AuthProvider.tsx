@@ -9,6 +9,11 @@ import {
 } from 'react';
 import type { UserSession } from '../../shared/types';
 import { getUserAvatar, setUserAvatar } from '../../shared/utils/avatar';
+import {
+  isTauriEnv,
+  logoutUser,
+  verifyBackendSession,
+} from '../../infrastructure/tauri-commands';
 
 const SESSION_KEY = 'apliocon_session';
 const INACTIVITY_TIMEOUT_MS = 30 * 60 * 1000;
@@ -27,24 +32,31 @@ interface AuthProviderProps {
   children: ReactNode;
 }
 
+function readStoredSession(): UserSession | null {
+  try {
+    // Limpiar cualquier sesión heredada en localStorage para mayor seguridad
+    localStorage.removeItem(SESSION_KEY);
+    const stored = sessionStorage.getItem(SESSION_KEY);
+    if (!stored) return null;
+    const parsed = JSON.parse(stored) as UserSession;
+    if (!parsed || !parsed.token || !parsed.username) return null;
+    return {
+      ...parsed,
+      avatarUrl: getUserAvatar(parsed.username) ?? parsed.avatarUrl ?? null,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export function AuthProvider({ children }: AuthProviderProps) {
-  const [session, setSession] = useState<UserSession | null>(() => {
-    try {
-      const stored = localStorage.getItem(SESSION_KEY);
-      if (!stored) return null;
-      const parsed = JSON.parse(stored) as UserSession;
-      return {
-        ...parsed,
-        avatarUrl: getUserAvatar(parsed.username) ?? parsed.avatarUrl ?? null,
-      };
-    } catch {
-      return null;
-    }
-  });
+  const [session, setSession] = useState<UserSession | null>(readStoredSession);
 
   const logout = useCallback(() => {
+    sessionStorage.removeItem(SESSION_KEY);
     localStorage.removeItem(SESSION_KEY);
     setSession(null);
+    void logoutUser();
   }, []);
 
   const login = useCallback((newSession: UserSession) => {
@@ -52,7 +64,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       ...newSession,
       avatarUrl: getUserAvatar(newSession.username) ?? newSession.avatarUrl ?? null,
     };
-    localStorage.setItem(SESSION_KEY, JSON.stringify(withAvatar));
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(withAvatar));
     setSession(withAvatar);
   }, []);
 
@@ -61,9 +73,36 @@ export function AuthProvider({ children }: AuthProviderProps) {
       if (!prev) return null;
       setUserAvatar(prev.username, dataUrl);
       const updated: UserSession = { ...prev, avatarUrl: dataUrl };
-      localStorage.setItem(SESSION_KEY, JSON.stringify(updated));
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(updated));
       return updated;
     });
+  }, []);
+
+  // Verificar integridad de la sesión contra el backend Rust al iniciar o restaurar
+  useEffect(() => {
+    if (!isTauriEnv()) return;
+    const current = readStoredSession();
+    if (!current) return;
+
+    let cancelled = false;
+    verifyBackendSession(current.token).then((verified) => {
+      if (cancelled) return;
+      if (!verified) {
+        sessionStorage.removeItem(SESSION_KEY);
+        setSession(null);
+      } else {
+        const synced: UserSession = {
+          ...verified,
+          avatarUrl: getUserAvatar(verified.username) ?? null,
+        };
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify(synced));
+        setSession(synced);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -73,7 +112,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         const latest = getUserAvatar(prev.username);
         if (latest === prev.avatarUrl) return prev;
         const updated = { ...prev, avatarUrl: latest };
-        localStorage.setItem(SESSION_KEY, JSON.stringify(updated));
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify(updated));
         return updated;
       });
     };

@@ -29,9 +29,9 @@ export const PatientDetailPage: React.FC = () => {
     const load = async () => {
       setLoading(true);
       try {
-        const allPatients = await fetchPatients();
+        const matchingPatients = await fetchPatients(String(id), 50, 0);
         const found =
-          allPatients.find(
+          matchingPatients.find(
             (p) => String(p.id) === String(id) || String(p.legacyId) === String(id)
           ) || null;
         setPatient(found);
@@ -185,9 +185,18 @@ export const PatientDetailPage: React.FC = () => {
                     </span>
                     <span className="text-xs font-medium text-[#202124]">{r.resumen}</span>
                   </div>
-                  <span className="text-xs text-[#5f6368]">
-                    Fecha: {formatDateDDMMYYYY(r.fechaExamen, true)}
-                  </span>
+                  <div className="flex items-center gap-3">
+                    <span className="text-xs text-[#5f6368]">
+                      Fecha: {formatDateDDMMYYYY(r.fechaExamen, true)}
+                    </span>
+                    <Link
+                      to={`/reports?patientId=${code}&resultId=${r.id}&tipo=${encodeURIComponent(r.tipo)}`}
+                      className="inline-flex items-center gap-1 rounded-full border border-[#dadce0] bg-white px-2.5 py-1 text-[11px] font-medium text-[#1a73e8] hover:bg-[#f8faff]"
+                      title="Imprimir esta boleta"
+                    >
+                      <Printer className="h-3.5 w-3.5" /> Imprimir
+                    </Link>
+                  </div>
                 </div>
                 <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {Object.entries(r.detalles || {}).map(([k, v]) => {

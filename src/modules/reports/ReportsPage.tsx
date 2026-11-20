@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Printer } from 'lucide-react';
 import {
@@ -35,26 +35,240 @@ function getExamTitles(tipo: string): { title: string; codeLabel: string } {
     case 'DIVERSOS':
       return { title: 'Exámen Diversos', codeLabel: 'Código Examen Diversos' };
     case 'HECES':
-      return { title: 'Exámen de Heces', codeLabel: 'Código Examen Heces' };
+      return { title: 'Exámen General de Heces', codeLabel: 'Código Exámen de Heces' };
     case 'ORINA':
-      return { title: 'Exámen de Orina', codeLabel: 'Código Examen Orina' };
+      return { title: 'Exámen General de Orina', codeLabel: 'Código Exámen de Orina' };
     case 'HEMATOLOGIA':
       return { title: 'Exámen de Hematología', codeLabel: 'Código Examen Hematología' };
     case 'QUIMICA':
       return { title: 'Exámen de Química', codeLabel: 'Código Examen Química' };
     case 'BACTERIOLOGIA':
       return { title: 'Exámen de Bacteriología', codeLabel: 'Código Examen Bacteriología' };
+    case 'INMUNOLOGIA':
+      return { title: 'Exámen de Inmunología', codeLabel: 'Código Examen Inmunología' };
     default:
       return { title: `Exámen ${tipo}`, codeLabel: `Código Examen ${tipo}` };
   }
 }
 
+const PROTOZOA_REPORT_ROWS = [
+  {
+    label: 'Entamoeba histolytica',
+    italic: true,
+    qKeys: ['Entamoeba histolytica quistes'],
+    aKeys: ['Entamoeba histolytica activos'],
+  },
+  {
+    label: 'Entamoeba coli',
+    italic: true,
+    qKeys: ['Entamoeba coli quistes'],
+    aKeys: ['Entamoeba coli activos'],
+  },
+  {
+    label: 'Giardia lamblia',
+    italic: true,
+    qKeys: ['Giardia lamblia quistes'],
+    aKeys: ['Giardia lamblia activos'],
+  },
+  {
+    label: 'Chilomastix mesnili',
+    italic: true,
+    qKeys: ['Chilomastix quistes', 'Chilomastix mesnili quistes'],
+    aKeys: ['Chilomastix activos', 'Chilomastix mesnili activos'],
+  },
+  {
+    label: 'Endolimax nana',
+    italic: true,
+    qKeys: ['Endolimax nana quistes'],
+    aKeys: ['Endolimax nana activos'],
+  },
+  {
+    label: 'Otros',
+    italic: false,
+    qKeys: ['Otros quistes'],
+    aKeys: ['Otros activos'],
+  },
+];
+
+const METAZOA_REPORT_ROWS = [
+  {
+    label: 'Ascaris lumbricoides',
+    italic: true,
+    hKeys: ['Ascaris huevos', 'Ascaris lumbricoides huevos'],
+    lKeys: ['Ascaris larvas', 'Ascaris lumbricoides larvas'],
+  },
+  {
+    label: 'Trichuris trichiura',
+    italic: true,
+    hKeys: ['Trichuris huevos', 'Trichuris trichiura huevos'],
+    lKeys: ['Trichuris larvas', 'Trichuris trichiura larvas'],
+  },
+  {
+    label: 'Uncinaria sp',
+    italic: true,
+    hKeys: ['Uncinaria huevos'],
+    lKeys: ['Uncinaria larvas'],
+  },
+  {
+    label: 'Hymenolepis nana',
+    italic: true,
+    hKeys: ['Hymenolepis huevos', 'Hymenolepis nana huevos'],
+    lKeys: ['Hymenolepis larvas', 'Hymenolepis nana larvas'],
+  },
+  {
+    label: 'Strongyloides stercoralis',
+    italic: true,
+    hKeys: ['Strongyloides huevos', 'Strongyloides stercoralis huevos'],
+    lKeys: ['Strongyloides larvas', 'Strongyloides stercoralis larvas'],
+  },
+  {
+    label: 'Otros',
+    italic: false,
+    hKeys: ['Otros huevos'],
+    lKeys: ['Otras larvas', 'Otros larvas'],
+  },
+];
+
+function isNegativeOrEmptyFinding(raw: unknown): boolean {
+  if (raw === null || raw === undefined) return true;
+  const trimmed = String(raw).trim();
+  return (
+    trimmed.length === 0 ||
+    /^-+$/.test(trimmed) ||
+    /^no\s+se\s+observan?(\s+par[aá]sitos)?$/i.test(trimmed)
+  );
+}
+
+function parseStructuredDetailMap(
+  mapVal: unknown,
+  stringOrObjVal: unknown
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (mapVal && typeof mapVal === 'object' && !Array.isArray(mapVal)) {
+    for (const [k, v] of Object.entries(mapVal as Record<string, unknown>)) {
+      if (v != null && String(v).trim() !== '') {
+        out[k] = String(v).trim();
+      }
+    }
+  }
+  if (stringOrObjVal && typeof stringOrObjVal === 'object' && !Array.isArray(stringOrObjVal)) {
+    for (const [k, v] of Object.entries(stringOrObjVal as Record<string, unknown>)) {
+      if (v != null && String(v).trim() !== '' && !(k in out)) {
+        out[k] = String(v).trim();
+      }
+    }
+    return out;
+  }
+  if (Object.keys(out).length === 0 && typeof stringOrObjVal === 'string') {
+    const trimmed = stringOrObjVal.trim();
+    if (trimmed.startsWith('{')) {
+      try {
+        const parsed = JSON.parse(trimmed) as Record<string, unknown>;
+        for (const [k, v] of Object.entries(parsed)) {
+          if (v != null && String(v).trim() !== '') {
+            out[k] = String(v).trim();
+          }
+        }
+        return out;
+      } catch {
+        // Ignore invalid JSON
+      }
+    }
+    for (const part of trimmed.split('·')) {
+      const idx = part.indexOf(':');
+      if (idx > 0) {
+        const k = part.slice(0, idx).trim();
+        const v = part.slice(idx + 1).trim();
+        if (k && v) out[k] = v;
+      }
+    }
+  }
+  return out;
+}
+
+function lookupClinicalCell(
+  map: Record<string, string>,
+  keys: string[],
+  directFallback?: unknown,
+  defaultValue = ''
+): string {
+  for (const key of keys) {
+    const val = map[key];
+    if (val && !isNegativeOrEmptyFinding(val)) {
+      return val.trim();
+    }
+  }
+  if (!isNegativeOrEmptyFinding(directFallback)) {
+    return String(directFallback).trim();
+  }
+  return defaultValue;
+}
+
+function formatOrinaPh(raw: unknown): string {
+  if (raw === null || raw === undefined) return '';
+  const str = String(raw).trim();
+  if (!str) return '';
+  const num = Number(str);
+  if (Number.isFinite(num)) {
+    return num.toFixed(2);
+  }
+  return str;
+}
+
+function parsePatientCodeQuery(raw: string): number | null {
+  const match = raw.trim().match(/^(?:cod(?:igo)?\.?\s*#?\s*|#\s*)?(\d+)$/i);
+  if (!match) return null;
+  const parsed = Number(match[1]);
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
+}
+
+function selectInitialResult(
+  list: ExamResult[],
+  paramPatientId: string,
+  paramResultId: string,
+  paramTipo: string
+): ExamResult | null {
+  if (list.length === 0) return null;
+  if (paramResultId) {
+    const exact = list.find((r) => {
+      const idMatches =
+        String(r.id) === paramResultId || String(r.legacyId) === paramResultId;
+      const tipoMatches = !paramTipo || r.tipo.toUpperCase() === paramTipo;
+      return idMatches && tipoMatches;
+    });
+    if (exact) return exact;
+  }
+  if (paramPatientId) {
+    const cleanId = paramPatientId.replace(/^#/, '');
+    const patientMatch = list.find((r) => String(r.pacienteId) === cleanId);
+    return patientMatch ?? list[0];
+  }
+  return list[0];
+}
+
+function mergeUniqueResults(primary: ExamResult[], extra: ExamResult[]): ExamResult[] {
+  if (extra.length === 0) return primary;
+  const seen = new Set(primary.map((r) => `${r.tipo}-${r.id}`));
+  const merged = [...primary];
+  for (const item of extra) {
+    const key = `${item.tipo}-${item.id}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      merged.push(item);
+    }
+  }
+  return merged;
+}
+
 export const ReportsPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const [results, setResults] = useState<ExamResult[]>([]);
+  const [remoteSearchResults, setRemoteSearchResults] = useState<ExamResult[] | null>(null);
   const [selectedResult, setSelectedResult] = useState<ExamResult | null>(null);
   const [patientRecord, setPatientRecord] = useState<Patient | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const [loading, setLoading] = useState(true);
+  const recentLoadedRef = useRef(false);
   const [settings, setSettings] = useState<ClinicSettings>({
     id: 1,
     nombre: 'LABORATORIO CLINICO MARIA AUXILIADORA - SALESIANOS',
@@ -66,27 +280,104 @@ export const ReportsPage: React.FC = () => {
     rutaLogo: 'C:\\APLIOCON\\IMAGENES\\MARIA09.JPG',
   });
 
-  useEffect(() => {
-    const load = async () => {
-      const [res, cfg] = await Promise.all([fetchResults('ALL'), fetchSettings()]);
-      setResults(res);
-      setSettings(cfg);
+  const cleanParamPatientId = (searchParams.get('patientId') || '').trim().replace(/^#/, '');
+  const paramResultId = (searchParams.get('resultId') || '').trim();
+  const paramTipo = (searchParams.get('tipo') || '').trim().toUpperCase();
 
-      const paramPatientId = searchParams.get('patientId');
-      if (paramPatientId) {
-        setSearchTerm(paramPatientId);
-        const match = res.find((r) => String(r.pacienteId) === paramPatientId);
-        if (match) {
-          setSelectedResult(match);
-          return;
-        }
-      }
-      if (res.length > 0) {
-        setSelectedResult(res[0]);
+  useEffect(() => {
+    let active = true;
+    const numericPatientId = /^\d+$/.test(cleanParamPatientId)
+      ? Number(cleanParamPatientId)
+      : undefined;
+
+    setLoading(true);
+    setRemoteSearchResults(null);
+    recentLoadedRef.current = numericPatientId === undefined;
+    if (cleanParamPatientId) {
+      setSearchTerm(cleanParamPatientId);
+    } else {
+      setSearchTerm('');
+    }
+
+    const load = async () => {
+      try {
+        const [res, cfg] = await Promise.all([
+          fetchResults('ALL', numericPatientId, 100),
+          fetchSettings(),
+        ]);
+        if (!active) return;
+        setResults(res);
+        setSettings(cfg);
+        setSelectedResult(
+          selectInitialResult(res, cleanParamPatientId, paramResultId, paramTipo)
+        );
+      } finally {
+        if (active) setLoading(false);
       }
     };
     load();
-  }, [searchParams]);
+
+    return () => {
+      active = false;
+    };
+  }, [cleanParamPatientId, paramResultId, paramTipo]);
+
+  useEffect(() => {
+    const trimmed = searchTerm.trim();
+    const isScopedToParam =
+      Boolean(cleanParamPatientId) && trimmed === cleanParamPatientId;
+    if (isScopedToParam) {
+      setRemoteSearchResults(null);
+      return;
+    }
+
+    let active = true;
+    if (!trimmed) {
+      setRemoteSearchResults(null);
+      if (!recentLoadedRef.current) {
+        fetchResults('ALL', undefined, 100)
+          .then((res) => {
+            if (!active) return;
+            recentLoadedRef.current = true;
+            setResults(res);
+          })
+          .catch(() => {});
+      }
+      return () => {
+        active = false;
+      };
+    }
+
+    const timer = window.setTimeout(async () => {
+      try {
+        const code = parsePatientCodeQuery(trimmed);
+        let fetched: ExamResult[] = [];
+        if (code != null) {
+          fetched = await fetchResults('ALL', code, 100);
+        } else if (trimmed.length >= 2) {
+          const patients = await fetchPatients(trimmed, 5, 0);
+          if (patients.length > 0) {
+            const perPatient = await Promise.all(
+              patients
+                .slice(0, 5)
+                .map((p) => fetchResults('ALL', p.id ?? p.legacyId, 30))
+            );
+            fetched = perPatient.flat();
+          }
+        }
+        if (active) {
+          setRemoteSearchResults(fetched);
+        }
+      } catch {
+        if (active) setRemoteSearchResults(null);
+      }
+    }, 200);
+
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [searchTerm, cleanParamPatientId]);
 
   useEffect(() => {
     let active = true;
@@ -113,18 +404,28 @@ export const ReportsPage: React.FC = () => {
     };
   }, [selectedResult]);
 
-  const filteredResults = results.filter(
-    (r) =>
-      matchesSearchWithCode(searchTerm, r.legacyId ?? r.id, [
-        r.pacienteNombre,
-        r.pacienteId,
-        r.tipo,
-        r.resumen,
-        r.fechaExamen,
-      ]) || matchesSearchWithCode(searchTerm, r.pacienteId, [])
-  );
+  const isScopedToPatientParam =
+    Boolean(cleanParamPatientId) && searchTerm.trim() === cleanParamPatientId;
+
+  const localFilteredResults = isScopedToPatientParam
+    ? results
+    : results.filter(
+        (r) =>
+          matchesSearchWithCode(searchTerm, r.legacyId ?? r.id, [
+            r.pacienteNombre,
+            r.pacienteId,
+            r.tipo,
+            r.resumen,
+            r.fechaExamen,
+          ]) || matchesSearchWithCode(searchTerm, r.pacienteId, [])
+      );
+
+  const filteredResults = isScopedToPatientParam
+    ? results
+    : mergeUniqueResults(localFilteredResults, remoteSearchResults ?? []);
 
   const handlePrint = () => {
+    if (!selectedResult) return;
     window.print();
   };
 
@@ -136,16 +437,19 @@ export const ReportsPage: React.FC = () => {
   const patientTelefono = patientRecord?.telefono?.trim() || '';
   const patientSexo =
     patientRecord?.sexo || selectedResult?.pacienteSexo || 'FEMENINO';
-  const edadAnos =
-    patientRecord?.edadAnos ?? selectedResult?.pacienteEdad ?? 0;
-  const edadMeses = patientRecord?.edadMeses ?? 0;
+  const rawEdadAnos =
+    patientRecord?.edadAnos ?? selectedResult?.pacienteEdad ?? null;
+  const rawEdadMeses = patientRecord?.edadMeses ?? null;
+  const edadAnos = rawEdadAnos != null ? rawEdadAnos : '—';
+  const edadMeses =
+    rawEdadMeses != null ? rawEdadMeses : rawEdadAnos != null ? 0 : '—';
   const examTitles = getExamTitles(selectedResult?.tipo || 'DIVERSOS');
 
   const renderExamBody = (result: ExamResult) => {
     const tipo = result.tipo.toUpperCase();
     const d = result.detalles || {};
 
-    if (tipo === 'DIVERSOS') {
+    if (tipo === 'DIVERSOS' || tipo === 'INMUNOLOGIA') {
       const obsText = [
         d.observaciones,
         d.observacion1,
@@ -161,13 +465,13 @@ export const ReportsPage: React.FC = () => {
           <div className="flex items-baseline">
             <span className="w-36 font-bold shrink-0">Examen Realizado:</span>
             <span className="flex-1 uppercase font-normal">
-              {d.examenRealizado || '—'}
+              {d.examenRealizado || (tipo === 'INMUNOLOGIA' ? 'INMUNOLOGÍA' : '—')}
             </span>
           </div>
           <div className="flex items-baseline">
             <span className="w-36 font-bold shrink-0">Muestra:</span>
             <span className="flex-1 uppercase font-normal">
-              {d.muestra || '—'}
+              {d.muestra || (tipo === 'INMUNOLOGIA' ? 'SANGRE' : '—')}
             </span>
           </div>
           <div className="flex items-start">
@@ -208,62 +512,302 @@ export const ReportsPage: React.FC = () => {
     }
 
     if (tipo === 'HECES') {
-      const parasitosText = formatClinicalValue('parasitos', d.parasitos);
+      const parasitosMap = parseStructuredDetailMap(d.parasitosMap, d.parasitos);
+      const hasPositiveParasites =
+        PROTOZOA_REPORT_ROWS.some(
+          (row) =>
+            lookupClinicalCell(parasitosMap, row.qKeys) !== '' ||
+            lookupClinicalCell(parasitosMap, row.aKeys) !== ''
+        ) ||
+        METAZOA_REPORT_ROWS.some(
+          (row) =>
+            lookupClinicalCell(parasitosMap, row.hKeys) !== '' ||
+            lookupClinicalCell(parasitosMap, row.lKeys) !== ''
+        );
+
+      const obsValue =
+        (typeof d.observaciones === 'string' && d.observaciones.trim()) ||
+        (typeof d.parasitos === 'string' &&
+        d.parasitos.trim() &&
+        !d.parasitos.trim().startsWith('{') &&
+        !d.parasitos.includes(':')
+          ? d.parasitos.trim()
+          : '') ||
+        (hasPositiveParasites ? '' : 'NO SE OBSERVAN PARASITOS');
+
       return (
-        <div className="space-y-3 text-[12px] leading-[1.45] text-black">
-          <div className="grid grid-cols-2 gap-x-8 gap-y-1">
-            <div className="flex"><span className="w-36 font-bold">Color:</span><span className="uppercase">{d.color || '—'}</span></div>
-            <div className="flex"><span className="w-36 font-bold">Leucocitos:</span><span>{d.leucocitos || '—'}</span></div>
-            <div className="flex"><span className="w-36 font-bold">Consistencia:</span><span className="uppercase">{d.consistencia || '—'}</span></div>
-            <div className="flex"><span className="w-36 font-bold">Hematíes:</span><span>{d.hematies || '—'}</span></div>
-            <div className="flex"><span className="w-36 font-bold">Mucus:</span><span className="uppercase">{d.mucus || '—'}</span></div>
-            <div className="flex"><span className="w-36 font-bold">Bacterias:</span><span className="uppercase">{d.bacterias || '—'}</span></div>
-            <div className="flex"><span className="w-36 font-bold">Sangre Oculta:</span><span className="uppercase">{d.sangreOculta || '—'}</span></div>
-            <div className="flex"><span className="w-36 font-bold">Levaduras:</span><span className="uppercase">{d.levaduras || '—'}</span></div>
-            <div className="flex"><span className="w-36 font-bold">Restos Macroscópicos:</span><span className="uppercase">{d.macroscopico || '—'}</span></div>
-            <div className="flex"><span className="w-36 font-bold">Restos Microscópicos:</span><span className="uppercase">{d.microscopico || '—'}</span></div>
-          </div>
-          {parasitosText && (
-            <div className="pt-2 border-t border-black/30 flex items-start">
-              <span className="w-36 font-bold shrink-0">Parásitos:</span>
-              <div className="flex-1 whitespace-pre-wrap uppercase">{parasitosText}</div>
+        <div className="border border-black text-[11px] leading-[1.3] text-black">
+          {/* Bloque superior macroscópico / microscópico y restos alimenticios */}
+          <div className="grid grid-cols-12 gap-2 px-2 py-1 border-b border-black">
+            <div className="col-span-4 space-y-[1px]">
+              <div className="flex">
+                <span className="w-[82px] shrink-0">Color</span>
+                <span className="uppercase">{d.color || ''}</span>
+              </div>
+              <div className="flex">
+                <span className="w-[82px] shrink-0">Consistencia</span>
+                <span className="uppercase">{d.consistencia || ''}</span>
+              </div>
+              <div className="flex">
+                <span className="w-[82px] shrink-0">Mucus</span>
+                <span className="uppercase">{d.mucus || ''}</span>
+              </div>
+              <div className="flex">
+                <span className="w-[82px] shrink-0">Sangre Oculta</span>
+                <span className="uppercase">{d.sangreOculta || ''}</span>
+              </div>
             </div>
-          )}
-          <div className="pt-2 border-t border-black/30 flex items-start">
-            <span className="w-36 font-bold shrink-0">Observaciones:</span>
-            <div className="flex-1 whitespace-pre-wrap uppercase">{d.observaciones || 'NO SE OBSERVAN PARASITOS'}</div>
+
+            <div className="col-span-4 space-y-[1px]">
+              <div className="flex items-baseline justify-between">
+                <div className="flex min-w-0">
+                  <span className="w-[68px] font-bold shrink-0">Leucocitos</span>
+                  <span>{d.leucocitos || ''}</span>
+                </div>
+                <span className="font-bold pl-1 shrink-0">xc</span>
+              </div>
+              <div className="flex items-baseline justify-between">
+                <div className="flex min-w-0">
+                  <span className="w-[68px] font-bold shrink-0">Hematies</span>
+                  <span>{d.hematies || ''}</span>
+                </div>
+                <span className="font-bold pl-1 shrink-0">xc</span>
+              </div>
+              <div className="flex">
+                <span className="w-[68px] font-bold shrink-0">Bacterias</span>
+                <span className="uppercase">{d.bacterias || ''}</span>
+              </div>
+              <div className="flex">
+                <span className="w-[68px] font-bold shrink-0">Levaduras</span>
+                <span className="uppercase">{d.levaduras || ''}</span>
+              </div>
+            </div>
+
+            <div className="col-span-4 space-y-[1px]">
+              <div className="text-center font-bold">Restos Alimenticios</div>
+              <div className="flex">
+                <span className="w-[88px] font-bold shrink-0">Macroscópicos</span>
+                <span className="uppercase">{d.macroscopico || ''}</span>
+              </div>
+              <div className="flex">
+                <span className="w-[88px] font-bold shrink-0">Microscópicos</span>
+                <span className="uppercase">{d.microscopico || ''}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Tabla Protozoarios y Metazoarios con cuadrícula completa */}
+          <div className="grid grid-cols-2 border-b border-black">
+            <div className="border-r border-black px-1.5 py-1">
+              <table className="w-full border-collapse table-fixed">
+                <colgroup>
+                  <col className="w-[52%]" />
+                  <col className="w-[24%]" />
+                  <col className="w-[24%]" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th className="text-[13px] font-bold text-center pb-0.5">Protozoarios</th>
+                    <th className="text-[11px] font-normal text-center pb-0.5">Quistes</th>
+                    <th className="text-[11px] font-normal text-center pb-0.5">Activos</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {PROTOZOA_REPORT_ROWS.map((row) => (
+                    <tr key={row.label}>
+                      <td
+                        className={`${
+                          row.italic ? 'italic ' : ''
+                        }pr-1 py-[1px] truncate leading-[1.25]`}
+                      >
+                        {row.label}
+                      </td>
+                      <td className="border border-black text-center px-0.5 py-[1px] h-[17px] text-[9.5px] leading-tight uppercase">
+                        {lookupClinicalCell(parasitosMap, row.qKeys)}
+                      </td>
+                      <td className="border border-black text-center px-0.5 py-[1px] h-[17px] text-[9.5px] leading-tight uppercase">
+                        {lookupClinicalCell(parasitosMap, row.aKeys)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="px-1.5 py-1">
+              <table className="w-full border-collapse table-fixed">
+                <colgroup>
+                  <col className="w-[52%]" />
+                  <col className="w-[24%]" />
+                  <col className="w-[24%]" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th className="text-[13px] font-bold text-center pb-0.5">Metazoarios</th>
+                    <th className="text-[11px] font-normal text-center pb-0.5">Huevos</th>
+                    <th className="text-[11px] font-normal text-center pb-0.5">Larvas</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {METAZOA_REPORT_ROWS.map((row) => (
+                    <tr key={row.label}>
+                      <td
+                        className={`${
+                          row.italic ? 'italic ' : ''
+                        }pr-1 py-[1px] truncate leading-[1.25]`}
+                      >
+                        {row.label}
+                      </td>
+                      <td className="border border-black text-center px-0.5 py-[1px] h-[17px] text-[9.5px] leading-tight uppercase">
+                        {lookupClinicalCell(parasitosMap, row.hKeys)}
+                      </td>
+                      <td className="border border-black text-center px-0.5 py-[1px] h-[17px] text-[9.5px] leading-tight uppercase">
+                        {lookupClinicalCell(parasitosMap, row.lKeys)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Observacion */}
+          <div className="px-2 pb-1.5 pt-0.5">
+            <div className="text-[13px] font-bold leading-tight mb-0.5">Observacion</div>
+            <div className="border border-black px-1.5 py-1 min-h-[38px] text-[11px] uppercase whitespace-pre-wrap">
+              {obsValue}
+            </div>
           </div>
         </div>
       );
     }
 
     if (tipo === 'ORINA') {
+      const sedMap = parseStructuredDetailMap(d.sedimentosMap, d.sedimentos);
+      const cilindrosVal =
+        lookupClinicalCell(sedMap, ['Cilindros', 'cilindros'], d.cilindros) ||
+        (typeof d.cilindros === 'string' && d.cilindros.trim()) ||
+        'NO SE OBSERVAN';
+      const granulososVal = lookupClinicalCell(
+        sedMap,
+        ['Granulosos', 'granulosos'],
+        d.granulosos
+      );
+      const leucocitariosVal = lookupClinicalCell(
+        sedMap,
+        ['Leucocitarios', 'leucocitarios'],
+        d.leucocitarios
+      );
+      const hematicosVal = lookupClinicalCell(
+        sedMap,
+        ['Hemáticos', 'Hematicos', 'hematicos'],
+        d.hematicos
+      );
+      const hialinosVal = lookupClinicalCell(sedMap, ['Hialinos', 'hialinos'], d.hialinos);
+      const otrosVal = lookupClinicalCell(
+        sedMap,
+        ['Otros cilindros', 'Otros', 'otros'],
+        d.otros
+      );
+      const cristalesVal =
+        lookupClinicalCell(sedMap, ['Otros elementos', 'Cristales', 'cristales'], d.cristales) ||
+        (typeof d.cristales === 'string' && d.cristales.trim()) ||
+        'NO SE OBSERVAN';
+
+      const fisicoQuimicoRows: Array<{ label: string; value: string; unit: string; indent?: boolean }> = [
+        { label: 'Color', value: String(d.color || ''), unit: '' },
+        { label: 'Aspecto', value: String(d.aspecto || ''), unit: '' },
+        { label: 'pH', value: formatOrinaPh(d.ph), unit: '', indent: true },
+        {
+          label: 'Densidad',
+          value: d.densidad !== undefined && d.densidad !== null ? String(d.densidad) : '',
+          unit: '',
+          indent: true,
+        },
+        { label: 'Nitritos', value: String(d.nitritos || ''), unit: '' },
+        { label: 'Glucosa', value: String(d.glucosa || ''), unit: 'mg/dl' },
+        { label: 'Proteína', value: String(d.proteina || ''), unit: 'mg/dl' },
+        { label: 'P Biliares', value: String(d.pigmentosBiliares || ''), unit: 'mg/dl' },
+        { label: 'Cuerpos Cetónicos', value: String(d.cuerposCetonicos || ''), unit: 'mg/dl' },
+        { label: 'Urobilinógeno', value: String(d.urobilinogeno || ''), unit: 'mg/dl' },
+        { label: 'Sangre Oculta', value: String(d.sangreOculta || ''), unit: '' },
+        { label: 'Hemoglobina', value: String(d.hemoglobina || ''), unit: 'Ery/µl' },
+        { label: 'Hematíes', value: String(d.hematies || ''), unit: 'xC' },
+      ];
+
+      const microscopicoRows: Array<{ label: string; value: string; unit: string }> = [
+        { label: 'Cilindros', value: cilindrosVal, unit: 'xC' },
+        { label: 'Granulosos', value: granulososVal, unit: 'xC' },
+        { label: 'Leucocitarios', value: leucocitariosVal, unit: 'xC' },
+        { label: 'Hemáticos', value: hematicosVal, unit: 'xC' },
+        { label: 'Hialinos', value: hialinosVal, unit: 'xC' },
+        { label: 'Otros', value: otrosVal, unit: 'xC' },
+        { label: 'Leucocitos', value: String(d.leucocitos || ''), unit: 'xC' },
+        { label: 'Células Epiteliales', value: String(d.celulasEpiteliales || ''), unit: 'xC' },
+        { label: 'Cristales', value: cristalesVal, unit: '' },
+        { label: 'Bacterias', value: String(d.bacterias || ''), unit: '' },
+      ];
+
       return (
-        <div className="space-y-3 text-[12px] leading-[1.45] text-black">
-          <div className="grid grid-cols-2 gap-x-8 gap-y-1">
-            <div className="flex"><span className="w-40 font-bold">Color:</span><span className="uppercase">{d.color || '—'}</span></div>
-            <div className="flex"><span className="w-40 font-bold">Hematíes:</span><span>{d.hematies || '—'} x campo</span></div>
-            <div className="flex"><span className="w-40 font-bold">Aspecto:</span><span className="uppercase">{d.aspecto || '—'}</span></div>
-            <div className="flex"><span className="w-40 font-bold">Leucocitos:</span><span>{d.leucocitos || '—'} x campo</span></div>
-            <div className="flex"><span className="w-40 font-bold">Reacción (pH):</span><span>{d.ph ?? '—'}</span></div>
-            <div className="flex"><span className="w-40 font-bold">Células Epiteliales:</span><span className="uppercase">{d.celulasEpiteliales || '—'}</span></div>
-            <div className="flex"><span className="w-40 font-bold">Densidad:</span><span>{d.densidad ?? '—'}</span></div>
-            <div className="flex"><span className="w-40 font-bold">Bacterias:</span><span className="uppercase">{d.bacterias || '—'}</span></div>
-            <div className="flex"><span className="w-40 font-bold">Nitritos:</span><span className="uppercase">{d.nitritos || '—'}</span></div>
-            <div className="flex"><span className="w-40 font-bold">Sangre Oculta:</span><span className="uppercase">{d.sangreOculta || '—'}</span></div>
-            <div className="flex"><span className="w-40 font-bold">Glucosa:</span><span className="uppercase">{d.glucosa || '—'}</span></div>
-            <div className="flex"><span className="w-40 font-bold">Hemoglobina:</span><span className="uppercase">{d.hemoglobina || '—'}</span></div>
-            <div className="flex"><span className="w-40 font-bold">Proteínas:</span><span className="uppercase">{d.proteina || '—'}</span></div>
-            <div className="flex"><span className="w-40 font-bold">Cuerpos Cetónicos:</span><span className="uppercase">{d.cuerposCetonicos || '—'}</span></div>
-            <div className="flex"><span className="w-40 font-bold">Pigmentos Biliares:</span><span className="uppercase">{d.pigmentosBiliares || '—'}</span></div>
-            <div className="flex"><span className="w-40 font-bold">Urobilinógeno:</span><span className="uppercase">{d.urobilinogeno || '—'}</span></div>
-          </div>
-          {d.observaciones && (
-            <div className="pt-3 border-t border-black/30 flex items-start">
-              <span className="w-40 font-bold shrink-0">Observaciones:</span>
-              <div className="flex-1 whitespace-pre-wrap">{d.observaciones}</div>
+        <div className="border border-black grid grid-cols-2 text-[11px] leading-[1.3] text-black">
+          {/* Columna izquierda: Exámen Físico - Químico */}
+          <div className="border-r border-black px-2 py-1">
+            <div className="text-center font-bold text-[12px] pb-0.5">
+              Exámen Físico - Químico
             </div>
-          )}
+            <table className="w-full border-collapse table-fixed">
+              <colgroup>
+                <col className="w-[38%]" />
+                <col className="w-[46%]" />
+                <col className="w-[16%]" />
+              </colgroup>
+              <tbody>
+                {fisicoQuimicoRows.map((row) => (
+                  <tr key={row.label}>
+                    <td className="py-[0.5px] pr-1 align-baseline truncate">{row.label}</td>
+                    <td
+                      className={`py-[0.5px] pr-1 align-baseline uppercase ${
+                        row.indent ? 'pl-3' : ''
+                      }`}
+                    >
+                      {row.value}
+                    </td>
+                    <td className="py-[0.5px] align-baseline text-left">{row.unit}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Columna derecha: Exámen Microscópico + Observaciones */}
+          <div className="px-2 py-1 flex flex-col">
+            <div className="text-center font-bold text-[12px] pb-0.5">
+              Exámen Microscópico
+            </div>
+            <table className="w-full border-collapse table-fixed">
+              <colgroup>
+                <col className="w-[38%]" />
+                <col className="w-[49%]" />
+                <col className="w-[13%]" />
+              </colgroup>
+              <tbody>
+                {microscopicoRows.map((row) => (
+                  <tr key={row.label}>
+                    <td className="py-[0.5px] pr-1 align-baseline truncate">{row.label}</td>
+                    <td className="py-[0.5px] pr-1 align-baseline uppercase">{row.value}</td>
+                    <td className="py-[0.5px] align-baseline text-left">{row.unit}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            <div className="mt-1 flex-1 flex flex-col">
+              <div className="text-[11px] leading-tight mb-0.5">Observaciones:</div>
+              <div className="border border-black px-1.5 py-1 flex-1 min-h-[46px] text-[11px] uppercase whitespace-pre-wrap">
+                {d.observaciones || ''}
+              </div>
+            </div>
+          </div>
         </div>
       );
     }
@@ -301,6 +845,7 @@ export const ReportsPage: React.FC = () => {
     if (tipo === 'QUIMICA') {
       const rows: { label: string; value: any; unit: string; ref: string }[] = [
         { label: 'GLUCOSA', value: d.glucosa, unit: 'mg/dl', ref: '70 - 110 mg/dl' },
+        { label: 'GLUCOSA POST-PRANDIAL', value: d.glucosaPp, unit: 'mg/dl', ref: 'Hasta 140 mg/dl' },
         { label: 'CREATININA', value: d.creatinina, unit: 'mg/dl', ref: '0.5 - 1.5 mg/dl' },
         { label: 'ÁCIDO ÚRICO', value: d.acidoUrico, unit: 'mg/dl', ref: '2.4 - 7.0 mg/dl' },
         { label: 'NITRÓGENO UREICO (BUN)', value: d.nitrogenoUreico, unit: 'mg/dl', ref: '7.0 - 20.0 mg/dl' },
@@ -320,22 +865,113 @@ export const ReportsPage: React.FC = () => {
         { label: 'RELACIÓN A/G', value: d.relacionAg, unit: '', ref: '1.2 - 2.2' },
       ].filter((r) => r.value !== null && r.value !== undefined && r.value !== '' && Number(r.value) > 0);
 
+      const hasTolerancia = Boolean(
+        d.glucosaAyunas || d.glucosa1h || d.glucosa2h || d.glucosa3h
+      );
+      const hasCreat24 = Boolean(
+        d.creatininaSangre24h ||
+          d.creatininaOrina24h ||
+          d.volumenOrina24h ||
+          d.depuracionCreatinina24h
+      );
+      const cleanObs =
+        typeof d.observaciones === 'string' && !d.observaciones.trim().startsWith('{')
+          ? d.observaciones.trim()
+          : '';
+
       return (
-        <div className="space-y-1.5 text-[12px] leading-[1.45] text-black">
-          <div className="grid grid-cols-12 font-bold border-b border-black pb-1 mb-2">
-            <span className="col-span-5">EXAMEN REALIZADO</span>
-            <span className="col-span-3">RESULTADO</span>
-            <span className="col-span-4">VALOR NORMAL</span>
-          </div>
-          {rows.map((r) => (
-            <div key={r.label} className="grid grid-cols-12 py-0.5">
-              <span className="col-span-5 font-medium">{r.label}</span>
-              <span className="col-span-3">
-                {r.value} {r.unit}
-              </span>
-              <span className="col-span-4">{r.ref}</span>
+        <div className="space-y-4 text-[12px] leading-[1.45] text-black">
+          {rows.length > 0 && (
+            <div className="space-y-1.5">
+              <div className="grid grid-cols-12 font-bold border-b border-black pb-1 mb-2">
+                <span className="col-span-5">EXAMEN REALIZADO</span>
+                <span className="col-span-3">RESULTADO</span>
+                <span className="col-span-4">VALOR NORMAL</span>
+              </div>
+              {rows.map((r) => (
+                <div key={r.label} className="grid grid-cols-12 py-0.5">
+                  <span className="col-span-5 font-medium">{r.label}</span>
+                  <span className="col-span-3">
+                    {r.value} {r.unit}
+                  </span>
+                  <span className="col-span-4">{r.ref}</span>
+                </div>
+              ))}
             </div>
-          ))}
+          )}
+
+          {hasTolerancia && (
+            <div className="space-y-1.5 pt-2 border-t border-black/30">
+              <p className="font-bold uppercase">TOLERANCIA A LA GLUCOSA</p>
+              <div className="grid grid-cols-12 font-bold border-b border-black pb-1">
+                <span className="col-span-4">TIEMPO</span>
+                <span className="col-span-3">GLUCOSA</span>
+                <span className="col-span-2">ORINA</span>
+                <span className="col-span-3">VALOR NORMAL</span>
+              </div>
+              {[
+                { label: 'GLUCOSA EN AYUNAS', g: d.glucosaAyunas, o: d.orinaAyunas, ref: '60 - 110 mg/dl' },
+                { label: 'PRIMERA HORA', g: d.glucosa1h, o: d.orina1h, ref: '' },
+                { label: 'SEGUNDA HORA', g: d.glucosa2h, o: d.orina2h, ref: '' },
+                { label: 'TERCERA HORA', g: d.glucosa3h, o: d.orina3h, ref: '' },
+              ]
+                .filter((t) => t.g || t.o)
+                .map((t) => (
+                  <div key={t.label} className="grid grid-cols-12 py-0.5">
+                    <span className="col-span-4 font-medium">{t.label}</span>
+                    <span className="col-span-3">{t.g ? `${t.g} mg/dl` : '—'}</span>
+                    <span className="col-span-2 uppercase">{t.o || 'NORMAL'}</span>
+                    <span className="col-span-3">{t.ref}</span>
+                  </div>
+                ))}
+            </div>
+          )}
+
+          {hasCreat24 && (
+            <div className="space-y-1.5 pt-2 border-t border-black/30">
+              <p className="font-bold uppercase">CREATININA EN ORINA DE 24 HORAS</p>
+              <div className="grid grid-cols-12 font-bold border-b border-black pb-1">
+                <span className="col-span-5">PARÁMETRO</span>
+                <span className="col-span-3">RESULTADO</span>
+                <span className="col-span-4">VALOR NORMAL</span>
+              </div>
+              {d.creatininaSangre24h && (
+                <div className="grid grid-cols-12 py-0.5">
+                  <span className="col-span-5 font-medium">CREATININA EN SANGRE</span>
+                  <span className="col-span-3">{d.creatininaSangre24h} mg/dl</span>
+                  <span className="col-span-4">0.5 - 1.5 mg/dl</span>
+                </div>
+              )}
+              {d.creatininaOrina24h && (
+                <div className="grid grid-cols-12 py-0.5">
+                  <span className="col-span-5 font-medium">CREATININA EN ORINA</span>
+                  <span className="col-span-3">{d.creatininaOrina24h} mg/dl</span>
+                  <span className="col-span-4">—</span>
+                </div>
+              )}
+              {d.volumenOrina24h && (
+                <div className="grid grid-cols-12 py-0.5">
+                  <span className="col-span-5 font-medium">VOLUMEN EN 24 HORAS</span>
+                  <span className="col-span-3">{d.volumenOrina24h} ml</span>
+                  <span className="col-span-4">—</span>
+                </div>
+              )}
+              {d.depuracionCreatinina24h && (
+                <div className="grid grid-cols-12 py-0.5">
+                  <span className="col-span-5 font-medium">DEPURACIÓN DE CREATININA 24H</span>
+                  <span className="col-span-3">{d.depuracionCreatinina24h} ml/min</span>
+                  <span className="col-span-4">66 - 146 ml/min</span>
+                </div>
+              )}
+            </div>
+          )}
+
+          {cleanObs && (
+            <div className="pt-2 border-t border-black/30 flex items-start">
+              <span className="w-40 font-bold shrink-0">Observaciones:</span>
+              <div className="flex-1 whitespace-pre-wrap">{cleanObs}</div>
+            </div>
+          )}
         </div>
       );
     }
@@ -371,8 +1007,10 @@ export const ReportsPage: React.FC = () => {
           </h1>
         </div>
         <button
+          type="button"
           onClick={handlePrint}
-          className="inline-flex items-center gap-2 rounded-full bg-[#1a73e8] px-5 py-2 text-xs font-medium text-white shadow-2xs hover:bg-[#1557b0] cursor-pointer"
+          disabled={!selectedResult || loading}
+          className="inline-flex items-center gap-2 rounded-full bg-[#1a73e8] px-5 py-2 text-xs font-medium text-white shadow-2xs hover:bg-[#1557b0] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
         >
           <Printer className="h-4 w-4" /> Imprimir Reporte Oficial
         </button>
@@ -390,12 +1028,16 @@ export const ReportsPage: React.FC = () => {
               onChange={setSearchTerm}
               placeholder="Buscar boleta o paciente en tiempo real..."
               storageKey="reports"
-              suggestions={results.slice(0, 25).map((r) => r.pacienteNombre)}
+              suggestions={filteredResults.slice(0, 25).map((r) => r.pacienteNombre)}
             />
           </div>
 
           <div className="space-y-2 overflow-y-auto flex-1 pr-1">
-            {filteredResults.length === 0 ? (
+            {loading ? (
+              <p className="py-8 text-center text-xs text-[#5f6368]">
+                Cargando boletas...
+              </p>
+            ) : filteredResults.length === 0 ? (
               <p className="py-8 text-center text-xs text-[#5f6368]">
                 No se encontraron boletas con ese criterio.
               </p>
@@ -438,33 +1080,55 @@ export const ReportsPage: React.FC = () => {
 
         {/* Hoja oficial de reporte formato FoxPro (.frx) */}
         <div className="lg:col-span-2 rounded-2xl border border-[#dadce0] bg-white p-6 sm:p-8 print-reset">
-          {selectedResult ? (
+          {selectedResult ? (() => {
+            const isHalfSlip =
+              selectedResult.tipo.toUpperCase() === 'HECES' ||
+              selectedResult.tipo.toUpperCase() === 'ORINA';
+            return (
             <div
               id="printable-report"
-              className="mx-auto max-w-[780px] bg-white text-black font-sans select-text"
+              className="mx-auto max-w-[780px] print:max-w-none print:w-full bg-white text-black font-sans select-text"
             >
               {/* Bloque Superior: Imagen María Auxiliadora a la izquierda + Membrete y Caja de Paciente a la derecha */}
-              <div className="flex items-stretch gap-3">
+              <div className="flex items-stretch gap-2.5 print-break-inside-avoid">
                 {/* Imagen de María Auxiliadora */}
-                <div className="w-[100px] sm:w-[112px] shrink-0 flex flex-col items-center justify-start pt-1">
+                <div
+                  className={`${
+                    isHalfSlip
+                      ? 'w-[86px] sm:w-[96px]'
+                      : 'w-[100px] sm:w-[112px] pt-1'
+                  } shrink-0 flex flex-col items-center justify-start`}
+                >
                   <img
                     src="/maria09.jpg"
                     alt="María Auxiliadora"
-                    className="w-full h-[195px] object-contain"
+                    className={`w-full ${
+                      isHalfSlip ? 'h-[164px]' : 'h-[195px]'
+                    } object-contain`}
                   />
                 </div>
 
                 {/* Membrete Institucional + Cuadro de Datos del Paciente */}
                 <div className="flex-1 min-w-0 flex flex-col justify-between">
                   {/* Membrete */}
-                  <div className="pl-1">
-                    <h2 className="text-[14px] sm:text-[15.5px] font-bold uppercase tracking-tight text-black leading-snug">
+                  <div className="pl-0.5">
+                    <h2
+                      className={`${
+                        isHalfSlip
+                          ? 'text-[14.5px] sm:text-[15.5px] text-center'
+                          : 'text-[14px] sm:text-[15.5px]'
+                      } font-bold uppercase tracking-tight text-black leading-snug`}
+                    >
                       {settings.nombre ||
                         'LABORATORIO CLINICO MARIA AUXILIADORA - SALESIANOS'}
                     </h2>
 
                     <div className="flex items-end justify-between gap-2 mt-0.5">
-                      <div className="text-[11.5px] leading-[1.35] text-black space-y-0.5">
+                      <div
+                        className={`${
+                          isHalfSlip ? 'text-[10.5px] leading-[1.25]' : 'text-[11.5px] leading-[1.35]'
+                        } text-black space-y-[1px]`}
+                      >
                         <p>
                           {settings.direccion ||
                             '3a. Avenida Norte y Pasaje Don Rúa, San Salvador'}
@@ -483,7 +1147,11 @@ export const ReportsPage: React.FC = () => {
                       </div>
 
                       <div className="text-right shrink-0 pb-0.5">
-                        <span className="text-[15px] sm:text-[16px] font-bold text-black">
+                        <span
+                          className={`${
+                            isHalfSlip ? 'text-[14px] sm:text-[15px]' : 'text-[15px] sm:text-[16px]'
+                          } font-bold text-black`}
+                        >
                           {examTitles.title}
                         </span>
                       </div>
@@ -491,15 +1159,21 @@ export const ReportsPage: React.FC = () => {
                   </div>
 
                   {/* Cuadro de Datos del Paciente con borde negro */}
-                  <div className="border border-black px-3 py-1.5 mt-1.5 text-[12px] leading-[1.45] text-black">
+                  <div
+                    className={`border border-black ${
+                      isHalfSlip
+                        ? 'px-2 py-1 mt-1 text-[11px] leading-[1.3]'
+                        : 'px-3 py-1.5 mt-1.5 text-[12px] leading-[1.45]'
+                    } text-black`}
+                  >
                     {/* Fila 1: Paciente | Edad Años */}
                     <div className="flex items-baseline justify-between gap-2">
                       <div className="truncate">
                         <span className="font-bold">Paciente:</span>
-                        <span className="ml-4 uppercase">{formattedPatientName}</span>
+                        <span className="ml-3 uppercase">{formattedPatientName}</span>
                       </div>
                       <div className="shrink-0 text-right">
-                        <span className="font-bold mr-3">Edad:</span>
+                        <span className="font-bold mr-2.5">Edad:</span>
                         <span className="inline-block min-w-[20px] text-right">
                           {edadAnos}
                         </span>
@@ -511,7 +1185,7 @@ export const ReportsPage: React.FC = () => {
                     <div className="flex items-baseline justify-between gap-2">
                       <div className="truncate">
                         <span className="font-bold">Dirección:</span>
-                        <span className="ml-3 uppercase">{patientDireccion}</span>
+                        <span className="ml-2.5 uppercase">{patientDireccion}</span>
                       </div>
                       <div className="shrink-0 text-right">
                         <span className="inline-block min-w-[20px] text-right">
@@ -537,11 +1211,11 @@ export const ReportsPage: React.FC = () => {
                       </div>
                     </div>
 
-                    {/* Fila 4: Fecha de Examen | Código Examen <Tipo> */}
+                    {/* Fila 4: Fecha de Exámen | Código Examen <Tipo> */}
                     <div className="flex items-baseline justify-between gap-2">
                       <div>
-                        <span className="font-bold">Fecha de Examen</span>
-                        <span className="ml-3">
+                        <span className="font-bold">Fecha de Exámen:</span>
+                        <span className="ml-2">
                           {formatFoxProDateTime(selectedResult.fechaExamen)}
                         </span>
                       </div>
@@ -557,32 +1231,51 @@ export const ReportsPage: React.FC = () => {
               </div>
 
               {/* Cuadro Principal de Resultados con borde negro (Ancho Completo) */}
-              <div className="border border-black mt-1.5 px-4 py-3 min-h-[390px]">
-                {renderExamBody(selectedResult)}
-              </div>
+              {isHalfSlip ? (
+                <div className="mt-1 print-break-inside-avoid">
+                  {renderExamBody(selectedResult)}
+                </div>
+              ) : (
+                <div className="border border-black mt-1.5 px-4 py-3 min-h-[390px] print:min-h-[320px]">
+                  {renderExamBody(selectedResult)}
+                </div>
+              )}
 
               {/* Bloque de Firma de la Licenciada Regente (Formato Oficial .frx) */}
-              <div className="mt-12 pr-2 flex justify-end text-black">
+              <div
+                className={`${
+                  isHalfSlip ? 'mt-5 print:mt-4 pr-4' : 'mt-12 print:mt-8 pr-2'
+                } flex justify-end text-black print-break-inside-avoid`}
+              >
                 <div className="w-72">
                   <div className="flex items-end gap-1.5">
                     <span className="text-[12.5px] font-bold leading-none">F.)</span>
                     <div className="flex-1 border-b border-black h-4" />
                   </div>
-                  <div className="pl-6 pt-1 text-center leading-tight">
+                  <div className="pl-6 pt-0.5 text-center leading-tight">
                     <p className="text-[12px] font-bold">Responsable</p>
-                    <p className="text-[12px] font-semibold mt-0.5">
-                      {settings.nombreRegente || 'Lic. Margarita Lara Posada'}
-                    </p>
-                    <p className="text-[11px] font-medium">
-                      J.V.P.L.C.: {settings.codRegente || 1173}
-                    </p>
+                    {!isHalfSlip && (
+                      <>
+                        <p className="text-[12px] font-semibold mt-0.5">
+                          {settings.nombreRegente || 'Lic. Margarita Lara Posada'}
+                        </p>
+                        <p className="text-[11px] font-medium">
+                          J.V.P.L.C.: {settings.codRegente || 1173}
+                        </p>
+                      </>
+                    )}
                   </div>
                 </div>
               </div>
             </div>
-          ) : (
+            );
+          })() : (
             <div className="py-16 text-center text-sm text-[#5f6368]">
-              Seleccione un resultado del panel izquierdo para previsualizar el reporte.
+              {loading
+                ? 'Cargando boleta oficial...'
+                : cleanParamPatientId
+                  ? `No se encontraron boletas registradas para el paciente #${cleanParamPatientId}.`
+                  : 'Seleccione un resultado del panel izquierdo para previsualizar el reporte.'}
             </div>
           )}
         </div>

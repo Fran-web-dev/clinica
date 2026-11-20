@@ -28,7 +28,7 @@ export function Navbar() {
 
   const pageTitle =
     Object.entries(ROUTE_LABELS).find(([path]) => location.pathname.startsWith(path))?.[1] ??
-    'Sistema Clínico ApliOcon';
+    'ClinicaSuite Pro';
 
   const todayStr = new Date().toLocaleDateString('es-SV', {
     day: '2-digit',
@@ -74,19 +74,16 @@ export function Navbar() {
   return (
     <header className="no-print print:hidden h-14 bg-[#f8f9fa] flex items-center justify-between px-4 shrink-0 relative z-30">
       {/* Marca estilo Google Workspace con logo de María Auxiliadora a la izquierda */}
-      <div className="flex items-center gap-3 w-56 shrink-0 pl-2">
+      <div className="flex items-center gap-3 w-60 shrink-0 pl-2">
         <img
           src="/app-icon.png"
           alt="Logo María Auxiliadora"
           className="w-9 h-9 rounded-lg object-contain shrink-0"
         />
         <div className="min-w-0">
-          <h1 className="text-[17px] font-normal text-[#202124] tracking-tight leading-tight truncate">
-            ApliOcon
+          <h1 className="text-[16px] font-normal text-[#202124] tracking-tight leading-tight truncate">
+            ClinicaSuite Pro
           </h1>
-          <p className="text-[11px] text-[#5f6368] truncate">
-            Lab. María Auxiliadora
-          </p>
         </div>
       </div>
 
@@ -143,7 +140,7 @@ export function Navbar() {
               <div className="absolute right-0 mt-2 w-80 rounded-[28px] bg-[#e9eef6] p-4 shadow-xl border border-[#dadce0] z-50">
                 <div className="flex items-center justify-between px-2 mb-2">
                   <span className="text-xs font-medium text-[#444746] truncate">
-                    SACIPELAC · ApliOcon
+                    ClinicaSuite Pro
                   </span>
                   <button
                     type="button"

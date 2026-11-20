@@ -15,23 +15,23 @@ import type {
   NewExamResult,
   ClinicSettings,
   DashboardStats,
+  DatabaseMergeSummary,
 } from '../shared/types';
-import { calculateAgeFromBirthdate } from '../shared/utils/formatters';
 
-function isTauriEnv(): boolean {
+export function isTauriEnv(): boolean {
   return typeof window !== 'undefined' && ('__TAURI_INTERNALS__' in window || '__TAURI__' in window);
 }
 
-// Datos iniciales reales (FoxPro) para respaldo en navegador web cuando se abre fuera de Tauri
-const FALLBACK_USERS: Array<User & { password: string }> = [
-  { id: 1, legacyId: 1, username: 'prueba', rolId: 1, rolNombre: 'Administrador', estado: 'A', password: 'prueba', createdAt: '2026-11-01' },
-  { id: 2, legacyId: 2, username: 'david', rolId: 2, rolNombre: 'Bioquímico / Laboratorista', estado: 'A', password: 'david', createdAt: '2026-11-01' },
-  { id: 3, legacyId: 3, username: 'edgardo', rolId: 3, rolNombre: 'Asistente / Digitador', estado: 'A', password: 'edgardo', createdAt: '2026-11-01' },
-  { id: 4, legacyId: 4, username: 'joel', rolId: 1, rolNombre: 'Administrador', estado: 'D', password: 'joel', createdAt: '2026-11-01' },
-  { id: 5, legacyId: 5, username: 'doris', rolId: 2, rolNombre: 'Bioquímico / Laboratorista', estado: 'A', password: 'doris', createdAt: '2026-11-01' },
-  { id: 6, legacyId: 6, username: 'kourosh', rolId: 1, rolNombre: 'Administrador', estado: 'A', password: 'itram', createdAt: '2026-11-01' },
-  { id: 7, legacyId: 7, username: 'jessica', rolId: 1, rolNombre: 'Administrador', estado: 'A', password: 'ivonne', createdAt: '2026-11-01' },
-  { id: 8, legacyId: 99, username: 'admin', rolId: 1, rolNombre: 'Administrador', estado: 'A', password: 'admin123', createdAt: '2026-11-01' },
+// Metadatos de respaldo para vista previa sin contraseñas en el bundle JS
+const FALLBACK_USERS: User[] = [
+  { id: 1, legacyId: 1, username: 'prueba', rolId: 1, rolNombre: 'Administrador', estado: 'A', createdAt: '2026-11-01' },
+  { id: 2, legacyId: 2, username: 'david', rolId: 2, rolNombre: 'Bioquímico / Laboratorista', estado: 'A', createdAt: '2026-11-01' },
+  { id: 3, legacyId: 3, username: 'edgardo', rolId: 3, rolNombre: 'Asistente / Digitador', estado: 'A', createdAt: '2026-11-01' },
+  { id: 4, legacyId: 4, username: 'joel', rolId: 1, rolNombre: 'Administrador', estado: 'D', createdAt: '2026-11-01' },
+  { id: 5, legacyId: 5, username: 'doris', rolId: 2, rolNombre: 'Bioquímico / Laboratorista', estado: 'A', createdAt: '2026-11-01' },
+  { id: 6, legacyId: 6, username: 'kourosh', rolId: 1, rolNombre: 'Administrador', estado: 'A', createdAt: '2026-11-01' },
+  { id: 7, legacyId: 7, username: 'jessica', rolId: 1, rolNombre: 'Administrador', estado: 'A', createdAt: '2026-11-01' },
+  { id: 8, legacyId: 99, username: 'admin', rolId: 1, rolNombre: 'Administrador', estado: 'A', createdAt: '2026-11-01' },
 ];
 
 const FALLBACK_DOCTORS: Doctor[] = [
@@ -260,21 +260,29 @@ export async function loginUser(username: string, password: string): Promise<Use
       password,
     });
   }
-  const found = FALLBACK_USERS.find(
-    (u) => u.username.toLowerCase() === username.trim().toLowerCase()
-  );
-  if (!found) throw new Error('Usuario no encontrado.');
-  if (found.estado !== 'A') throw new Error('Usuario desactivado. Contacte al administrador.');
-  if (found.password.toLowerCase() !== password.toLowerCase()) {
-    throw new Error('Contraseña incorrecta.');
+  throw new Error('Autenticación segura disponible únicamente dentro de la aplicación de escritorio ClinicaSuite Pro.');
+}
+
+export async function logoutUser(): Promise<void> {
+  if (isTauriEnv()) {
+    try {
+      await invoke<boolean>('logout');
+    } catch {
+      // Ignore if backend session already cleared
+    }
   }
-  return {
-    id: found.id,
-    username: found.username,
-    roleId: found.rolId,
-    roleName: found.rolNombre,
-    token: `web_session_${found.id}_${Date.now()}`,
-  };
+}
+
+export async function verifyBackendSession(token: string): Promise<UserSession | null> {
+  if (!token) return null;
+  if (isTauriEnv()) {
+    try {
+      return await invoke<UserSession | null>('get_verified_session', { token });
+    } catch {
+      return null;
+    }
+  }
+  return null;
 }
 
 export async function fetchDashboardStats(): Promise<DashboardStats> {
@@ -298,53 +306,9 @@ export async function fetchDashboardStats(): Promise<DashboardStats> {
   };
 }
 
-function normalizePatientDates(p: Patient): Patient {
-  const refDateStr =
-    p.createdAt && /^\d{4}-\d{2}-\d{2}/.test(p.createdAt)
-      ? p.createdAt.slice(0, 10)
-      : new Date().toISOString().slice(0, 10);
-  const refYear = parseInt(refDateStr.slice(0, 4), 10) || new Date().getFullYear();
-  const refMmDd = refDateStr.slice(5, 10);
-  const mmDd =
-    p.fechaNacimiento && /^\d{4}-\d{2}-\d{2}/.test(p.fechaNacimiento)
-      ? p.fechaNacimiento.slice(5, 10)
-      : refMmDd;
-
-  let normalizedBirth = p.fechaNacimiento;
-  const edad = p.edadAnos ?? 0;
-
-  if (edad > 0) {
-    const birthYear =
-      p.fechaNacimiento && /^\d{4}/.test(p.fechaNacimiento)
-        ? parseInt(p.fechaNacimiento.slice(0, 4), 10)
-        : NaN;
-    if (isNaN(birthYear) || Math.abs(refYear - birthYear - edad) > 1) {
-      const correctedYear = refYear - edad;
-      normalizedBirth = `${String(correctedYear).padStart(4, '0')}-${mmDd}`;
-    }
-  }
-
-  // Si la fecha de nacimiento tiene un día/mes distinto al de inscripción, calcular meses exactos
-  if (normalizedBirth && mmDd !== refMmDd) {
-    const calc = calculateAgeFromBirthdate(normalizedBirth);
-    return {
-      ...p,
-      fechaNacimiento: normalizedBirth,
-      edadAnos: calc.anos,
-      edadMeses: p.edadMeses && p.edadMeses > 0 ? p.edadMeses : calc.meses,
-    };
-  }
-
-  return {
-    ...p,
-    fechaNacimiento: normalizedBirth,
-  };
-}
-
 export async function fetchPatients(query = '', limit = 100, offset = 0): Promise<Patient[]> {
   if (isTauriEnv()) {
-    const list = await invoke<Patient[]>('get_patients', { query, limit, offset });
-    return list.map(normalizePatientDates);
+    return await invoke<Patient[]>('get_patients', { query, limit, offset });
   }
   const norm = (s: unknown) =>
     String(s ?? '')
@@ -354,11 +318,11 @@ export async function fetchPatients(query = '', limit = 100, offset = 0): Promis
       .trim();
   const rawQ = norm(query);
   if (/^(?:cod(?:igo)?\.?\s*#?|#)$/.test(rawQ)) {
-    return FALLBACK_PATIENTS.map(normalizePatientDates);
+    return FALLBACK_PATIENTS;
   }
   const codeMatch = rawQ.match(/^(?:cod(?:igo)?\.?\s*#?\s*|#\s*)(\d+)$/);
   const q = codeMatch ? codeMatch[1] : rawQ;
-  return FALLBACK_PATIENTS.map(normalizePatientDates).filter(
+  return FALLBACK_PATIENTS.filter(
     (p) =>
       !q ||
       (codeMatch
@@ -421,7 +385,6 @@ export async function addUser(user: NewUser): Promise<number> {
     rolId,
     rolNombre,
     estado: user.estado ?? 'A',
-    password: user.password,
   });
   return nextId;
 }
@@ -441,7 +404,6 @@ export async function editUser(user: UpdateUserPayload): Promise<boolean> {
       rolId: user.rolId,
       rolNombre,
       estado: user.estado,
-      password: user.password ? user.password : current.password,
     };
   }
   return true;
@@ -664,9 +626,37 @@ export async function triggerBackup(): Promise<string> {
   return 'backups/apliocon_backup_demo.db';
 }
 
-export async function runMigration(): Promise<string> {
+export async function runMigration(sourceDir?: string): Promise<string> {
   if (isTauriEnv()) {
-    return await invoke<string>('run_migration');
+    const trimmed = sourceDir?.trim();
+    return await invoke<string>('run_migration', {
+      sourceDir: trimmed ? trimmed : null,
+    });
   }
   return 'Migración DBF verificada correctamente';
+}
+
+export async function mergeDatabase(
+  fileBase64: string,
+  fileName: string
+): Promise<DatabaseMergeSummary> {
+  if (isTauriEnv()) {
+    return await invoke<DatabaseMergeSummary>('merge_database', {
+      fileBase64,
+      fileName,
+    });
+  }
+  return {
+    backupPath: 'backups/apliocon_pre_merge_demo.db',
+    sourceName: fileName,
+    usuariosAdded: 0,
+    medicosAdded: 0,
+    examenesAdded: 0,
+    pacientesAdded: 0,
+    ordenesAdded: 0,
+    resultadosAdded: 0,
+    antibiogramasAdded: 0,
+    skippedDuplicates: 0,
+    warnings: [],
+  };
 }

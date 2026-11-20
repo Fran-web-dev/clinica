@@ -8,6 +8,7 @@ pub mod results;
 pub mod reports;
 pub mod settings;
 pub mod migration;
+pub mod sync;
 use serde::Serialize;
 
 #[derive(Serialize)]
@@ -20,14 +21,18 @@ pub struct AppInfo {
 #[tauri::command]
 pub fn get_app_info() -> AppInfo {
     AppInfo {
-        name: "ApliOcon Desktop".to_string(),
+        name: "ClinicaSuite Pro".to_string(),
         version: "1.0.0".to_string(),
         description: "Sistema Clínico y de Laboratorio".to_string(),
     }
 }
 
 #[tauri::command]
-pub fn ping_db(state: tauri::State<crate::database::DbConnection>) -> Result<String, String> {
+pub fn ping_db(
+    state: tauri::State<crate::database::DbConnection>,
+    auth: tauri::State<crate::services::session::AuthState>,
+) -> Result<String, String> {
+    auth.require_auth()?;
     let conn = state.conn.lock().map_err(|e| e.to_string())?;
     let count: i64 = conn
         .query_row("SELECT count(*) FROM pacientes", [], |row| row.get(0))

@@ -40,7 +40,7 @@ export function MainLayout() {
             </span>
           )}
           <span className="text-[#dadce0]">·</span>
-          <span>SACIPELAC v1.0</span>
+          <span>ClinicaSuite Pro v1.0</span>
         </div>
       </footer>
     </div>

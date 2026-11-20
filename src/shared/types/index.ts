@@ -121,6 +121,7 @@ export type ExamTypeKey =
   | 'ORINA'
   | 'HEMATOLOGIA'
   | 'QUIMICA'
+  | 'INMUNOLOGIA'
   | 'BACTERIOLOGIA'
   | 'DIVERSOS';
 
@@ -173,4 +174,18 @@ export interface DashboardStats {
   pendingResults: number;
   recentPatients: number;
   countsByType?: ExamTypeCounts;
+}
+
+export interface DatabaseMergeSummary {
+  backupPath: string;
+  sourceName: string;
+  usuariosAdded: number;
+  medicosAdded: number;
+  examenesAdded: number;
+  pacientesAdded: number;
+  ordenesAdded: number;
+  resultadosAdded: number;
+  antibiogramasAdded: number;
+  skippedDuplicates: number;
+  warnings: string[];
 }

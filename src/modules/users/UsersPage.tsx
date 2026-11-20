@@ -98,20 +98,24 @@ export const UsersPage: React.FC = () => {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (editingUser) {
-      await editUser({
-        id: editingUser.id,
-        username: form.username,
-        rolId: form.rolId ?? 2,
-        estado: form.estado ?? 'A',
-        password: form.password ? form.password : undefined,
-      });
-    } else {
-      await addUser(form);
+    try {
+      if (editingUser) {
+        await editUser({
+          id: editingUser.id,
+          username: form.username,
+          rolId: form.rolId ?? 2,
+          estado: form.estado ?? 'A',
+          password: form.password ? form.password : undefined,
+        });
+      } else {
+        await addUser(form);
+      }
+      setUserAvatar(form.username, avatarPreview);
+      setModalOpen(false);
+      await loadUsers();
+    } catch (err) {
+      await showAlert({ title: 'Error al guardar usuario', message: String(err), variant: 'warning' });
     }
-    setUserAvatar(form.username, avatarPreview);
-    setModalOpen(false);
-    await loadUsers();
   };
 
   const handleDelete = async (u: User) => {
@@ -122,9 +126,13 @@ export const UsersPage: React.FC = () => {
       variant: 'danger',
     });
     if (!ok) return;
-    await removeUser(u.id);
-    setUserAvatar(u.username, null);
-    await loadUsers();
+    try {
+      await removeUser(u.id);
+      setUserAvatar(u.username, null);
+      await loadUsers();
+    } catch (err) {
+      await showAlert({ title: 'No se pudo eliminar usuario', message: String(err), variant: 'warning' });
+    }
   };
 
   return (

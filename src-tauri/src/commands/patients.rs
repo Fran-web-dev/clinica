@@ -1,6 +1,8 @@
 use serde::{Deserialize, Serialize};
 use tauri::State;
 use crate::database::DbConnection;
+use crate::services::audit::log_action;
+use crate::services::session::AuthState;
 
 #[derive(Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -49,11 +51,20 @@ pub fn get_patients(
     limit: Option<i64>,
     offset: Option<i64>,
     state: State<DbConnection>,
+    auth: State<AuthState>,
 ) -> Result<Vec<Patient>, String> {
+    auth.require_auth()?;
     let conn = state.conn.lock().map_err(|e| e.to_string())?;
-    let limit = limit.unwrap_or(100);
-    let offset = offset.unwrap_or(0);
+    query_patients(&conn, query, limit.unwrap_or(100), offset.unwrap_or(0))
+}
 
+/// Consulta pacientes aplicando normalización de búsqueda y ocultando expedientes placeholder en la vista inicial.
+pub(crate) fn query_patients(
+    conn: &rusqlite::Connection,
+    query: Option<String>,
+    limit: i64,
+    offset: i64,
+) -> Result<Vec<Patient>, String> {
     let raw_norm = strip_accents_lower(query.unwrap_or_default().trim());
     let cleaned_code = raw_norm
         .trim_start_matches("codigo")
@@ -67,74 +78,79 @@ pub fn get_patients(
     } else {
         raw_norm
     };
-    let search_term = format!("%{}%", normalized_query);
-    let sql = format!(
+    let is_empty_search = normalized_query.is_empty();
+    let sql = if is_empty_search {
         "SELECT id, legacy_id, nombres, apellidos, sexo, fecha_nacimiento, edad_anos, edad_meses, \
                 medico_id, direccion, telefono, observaciones, created_at \
          FROM pacientes \
-         WHERE {} LIKE ?1 OR {} LIKE ?1 OR {} LIKE ?1 \
-               OR CAST(COALESCE(legacy_id, id) AS TEXT) LIKE ?1 \
-               OR {} LIKE ?1 OR {} LIKE ?1 \
+         WHERE NOT (nombres = 'PACIENTE' AND apellidos LIKE 'EXPEDIENTE #%') \
          ORDER BY COALESCE(legacy_id, id) DESC \
-         LIMIT ?2 OFFSET ?3",
-        sql_unaccent("nombres"),
-        sql_unaccent("apellidos"),
-        sql_unaccent("(nombres || ' ' || apellidos)"),
-        sql_unaccent("COALESCE(telefono, '')"),
-        sql_unaccent("COALESCE(direccion, '')"),
-    );
+         LIMIT ?1 OFFSET ?2"
+            .to_string()
+    } else {
+        format!(
+            "SELECT id, legacy_id, nombres, apellidos, sexo, fecha_nacimiento, edad_anos, edad_meses, \
+                    medico_id, direccion, telefono, observaciones, created_at \
+             FROM pacientes \
+             WHERE ({} LIKE ?1 OR {} LIKE ?1 OR {} LIKE ?1 \
+                    OR CAST(COALESCE(legacy_id, id) AS TEXT) LIKE ?1 \
+                    OR {} LIKE ?1 OR {} LIKE ?1) \
+             ORDER BY CASE WHEN nombres = 'PACIENTE' AND apellidos LIKE 'EXPEDIENTE #%' THEN 1 ELSE 0 END ASC, \
+                      COALESCE(legacy_id, id) DESC \
+             LIMIT ?2 OFFSET ?3",
+            sql_unaccent("nombres"),
+            sql_unaccent("apellidos"),
+            sql_unaccent("(nombres || ' ' || apellidos)"),
+            sql_unaccent("COALESCE(telefono, '')"),
+            sql_unaccent("COALESCE(direccion, '')"),
+        )
+    };
     let mut stmt = conn.prepare(&sql).map_err(|e| e.to_string())?;
+    let search_term = format!("%{}%", normalized_query);
 
-    let rows = stmt
-        .query_map(rusqlite::params![search_term, limit, offset], |row| {
-            let mut fecha_nacimiento: Option<String> = row.get(5)?;
-            let edad_anos: Option<i64> = row.get(6)?;
-            let created_at: Option<String> = row.get(12)?;
+    let map_row = |row: &rusqlite::Row<'_>| -> rusqlite::Result<Patient> {
+        let fecha_nacimiento: Option<String> = row.get(5)?;
+        let stored_edad_anos: Option<i64> = row.get(6)?;
+        let stored_edad_meses: Option<i64> = row.get(7)?;
+        let created_at: Option<String> = row.get(12)?;
+        let (edad_anos, edad_meses) = crate::shared::resolve_display_age(
+            stored_edad_anos,
+            stored_edad_meses,
+            fecha_nacimiento.as_deref(),
+        );
 
-            if let Some(edad) = edad_anos {
-                if edad > 0 {
-                    let ref_year: i64 = created_at
-                        .as_deref()
-                        .and_then(|s| s.get(0..4))
-                        .and_then(|y| y.parse::<i64>().ok())
-                        .unwrap_or(2026);
-                    let mm_dd = fecha_nacimiento
-                        .as_deref()
-                        .and_then(|s| s.get(5..10))
-                        .or_else(|| created_at.as_deref().and_then(|s| s.get(5..10)))
-                        .unwrap_or("01-01")
-                        .to_string();
-                    let birth_year = fecha_nacimiento
-                        .as_deref()
-                        .and_then(|s| s.get(0..4))
-                        .and_then(|y| y.parse::<i64>().ok());
-                    if birth_year.map(|by| (ref_year - by - edad).abs() > 1).unwrap_or(true) {
-                        fecha_nacimiento = Some(format!("{:04}-{}", ref_year - edad, mm_dd));
-                    }
-                }
-            }
-
-            Ok(Patient {
-                id: Some(row.get(0)?),
-                legacy_id: row.get(1)?,
-                nombres: row.get(2)?,
-                apellidos: row.get(3)?,
-                sexo: row.get(4)?,
-                fecha_nacimiento,
-                edad_anos,
-                edad_meses: row.get(7)?,
-                medico_id: row.get(8)?,
-                direccion: row.get(9)?,
-                telefono: row.get(10)?,
-                observaciones: row.get(11)?,
-                created_at,
-            })
+        Ok(Patient {
+            id: Some(row.get(0)?),
+            legacy_id: row.get(1)?,
+            nombres: row.get(2)?,
+            apellidos: row.get(3)?,
+            sexo: row.get(4)?,
+            fecha_nacimiento,
+            edad_anos,
+            edad_meses,
+            medico_id: row.get(8)?,
+            direccion: row.get(9)?,
+            telefono: row.get(10)?,
+            observaciones: row.get(11)?,
+            created_at,
         })
-        .map_err(|e| e.to_string())?;
+    };
 
     let mut patients = Vec::new();
-    for p in rows {
-        patients.push(p.map_err(|e| e.to_string())?);
+    if is_empty_search {
+        let rows = stmt
+            .query_map(rusqlite::params![limit, offset], map_row)
+            .map_err(|e| e.to_string())?;
+        for p in rows {
+            patients.push(p.map_err(|e| e.to_string())?);
+        }
+    } else {
+        let rows = stmt
+            .query_map(rusqlite::params![search_term, limit, offset], map_row)
+            .map_err(|e| e.to_string())?;
+        for p in rows {
+            patients.push(p.map_err(|e| e.to_string())?);
+        }
     }
     Ok(patients)
 }
@@ -152,7 +168,9 @@ fn resolve_valid_medico_id(conn: &rusqlite::Connection, medico_id: Option<i64>) 
 pub fn create_patient(
     patient: Patient,
     state: State<DbConnection>,
+    auth: State<AuthState>,
 ) -> Result<i64, String> {
+    let session = auth.require_auth()?;
     let conn = state.conn.lock().map_err(|e| e.to_string())?;
     let next_legacy: i64 = conn
         .query_row("SELECT COALESCE(MAX(COALESCE(legacy_id, id)), 70937) + 1 FROM pacientes", [], |r| r.get(0))
@@ -179,14 +197,18 @@ pub fn create_patient(
     )
     .map_err(|e| e.to_string())?;
 
-    Ok(conn.last_insert_rowid())
+    let id = conn.last_insert_rowid();
+    log_action(&conn, session.user_id, "create_patient", &format!("Created patient {}", id));
+    Ok(id)
 }
 
 #[tauri::command]
 pub fn update_patient(
     patient: Patient,
     state: State<DbConnection>,
+    auth: State<AuthState>,
 ) -> Result<bool, String> {
+    let session = auth.require_auth()?;
     let conn = state.conn.lock().map_err(|e| e.to_string())?;
     let id = patient
         .id
@@ -213,6 +235,7 @@ pub fn update_patient(
     )
     .map_err(|e| e.to_string())?;
 
+    log_action(&conn, session.user_id, "update_patient", &format!("Updated patient {}", id));
     Ok(true)
 }
 
@@ -220,7 +243,9 @@ pub fn update_patient(
 pub fn delete_patient(
     patient_id: i64,
     state: State<DbConnection>,
+    auth: State<AuthState>,
 ) -> Result<bool, String> {
+    let session = auth.require_roles(&[1, 2])?;
     let conn = state.conn.lock().map_err(|e| e.to_string())?;
 
     let (real_id, legacy_id): (i64, i64) = conn
@@ -253,5 +278,45 @@ pub fn delete_patient(
         [real_id, legacy_id],
     )
     .map_err(|e| e.to_string())?;
+    log_action(&conn, session.user_id, "delete_patient", &format!("Deleted patient {}", real_id));
     Ok(true)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use rusqlite::Connection;
+
+    #[test]
+    fn empty_search_excludes_placeholders_and_ranks_real_patients_first() {
+        let conn = Connection::open_in_memory().unwrap();
+        crate::database::create_schema(&conn).unwrap();
+
+        conn.execute(
+            "INSERT INTO pacientes (id, legacy_id, nombres, apellidos, sexo, fecha_nacimiento, edad_anos) \
+             VALUES (70937, 70937, 'ANA', 'GOMEZ', 'FEMENINO', '1990-05-10', 35)",
+            [],
+        )
+        .unwrap();
+        conn.execute(
+            "INSERT INTO pacientes (id, legacy_id, nombres, apellidos, sexo, fecha_nacimiento, edad_anos) \
+             VALUES (82509, 82509, 'PACIENTE', 'EXPEDIENTE #82509', 'FEMENINO', NULL, NULL)",
+            [],
+        )
+        .unwrap();
+
+        let default_list = query_patients(&conn, None, 100, 0).unwrap();
+        assert_eq!(default_list.len(), 1);
+        assert_eq!(default_list[0].nombres, "ANA");
+        assert!(default_list[0].edad_anos.unwrap_or(0) >= 36);
+
+        let by_code = query_patients(&conn, Some("#82509".to_string()), 100, 0).unwrap();
+        assert_eq!(by_code.len(), 1);
+        assert_eq!(by_code[0].apellidos, "EXPEDIENTE #82509");
+
+        let ranked = query_patients(&conn, Some("0".to_string()), 100, 0).unwrap();
+        assert_eq!(ranked.len(), 2);
+        assert_eq!(ranked[0].legacy_id, Some(70937));
+        assert_eq!(ranked[1].legacy_id, Some(82509));
+    }
 }

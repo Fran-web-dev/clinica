@@ -1,6 +1,7 @@
 use serde::Serialize;
 use tauri::State;
 use crate::database::DbConnection;
+use crate::services::session::AuthState;
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -25,11 +26,16 @@ pub struct DashboardStats {
 }
 
 #[tauri::command]
-pub fn get_dashboard_stats(state: State<DbConnection>) -> Result<DashboardStats, String> {
+pub fn get_dashboard_stats(state: State<DbConnection>, auth: State<AuthState>) -> Result<DashboardStats, String> {
+    auth.require_auth()?;
     let conn = state.conn.lock().map_err(|e| e.to_string())?;
 
     let total_patients: i64 = conn
-        .query_row("SELECT count(*) FROM pacientes", [], |r| r.get(0))
+        .query_row(
+            "SELECT count(*) FROM pacientes WHERE NOT (nombres = 'PACIENTE' AND apellidos LIKE 'EXPEDIENTE #%')",
+            [],
+            |r| r.get(0),
+        )
         .unwrap_or(0);
 
     let total_doctors: i64 = conn

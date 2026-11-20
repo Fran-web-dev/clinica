@@ -1,10 +1,12 @@
 use tauri::State;
 use crate::database::DbConnection;
-use crate::shared::types::ClinicSettings;
 use crate::services::audit::log_action;
+use crate::services::session::AuthState;
+use crate::shared::types::ClinicSettings;
 
 #[tauri::command]
-pub fn get_settings(state: State<DbConnection>) -> Result<ClinicSettings, String> {
+pub fn get_settings(state: State<DbConnection>, auth: State<AuthState>) -> Result<ClinicSettings, String> {
+    auth.require_auth()?;
     let conn = state.conn.lock().map_err(|e| e.to_string())?;
     let res = conn.query_row(
         "SELECT id, nombre, direccion, cod_regente, nombre_regente, \
@@ -41,7 +43,12 @@ pub fn get_settings(state: State<DbConnection>) -> Result<ClinicSettings, String
 }
 
 #[tauri::command]
-pub fn update_settings(settings: ClinicSettings, state: State<DbConnection>) -> Result<bool, String> {
+pub fn update_settings(
+    settings: ClinicSettings,
+    state: State<DbConnection>,
+    auth: State<AuthState>,
+) -> Result<bool, String> {
+    let session = auth.require_roles(&[1, 2])?;
     let conn = state.conn.lock().map_err(|e| e.to_string())?;
     let count: i64 = conn
         .query_row("SELECT count(*) FROM clinica_info", [], |r| r.get(0))
@@ -80,16 +87,33 @@ pub fn update_settings(settings: ClinicSettings, state: State<DbConnection>) -> 
         .map_err(|e| e.to_string())?;
     }
 
-    log_action(&conn, 0, "update_settings", &settings.nombre);
+    log_action(&conn, session.user_id, "update_settings", &settings.nombre);
     Ok(true)
 }
 
-#[tauri::command]
-pub fn backup_database(state: State<DbConnection>) -> Result<String, String> {
-    let backup_dir = std::path::PathBuf::from("backups");
+pub fn create_backup_snapshot(
+    conn: &rusqlite::Connection,
+    db_path: &std::path::Path,
+    prefix: &str,
+) -> Result<String, String> {
+    let base_dir = db_path
+        .parent()
+        .map(|p| p.to_path_buf())
+        .unwrap_or_else(|| std::path::PathBuf::from("apliocon_data"));
+    let backup_dir = base_dir.join("backups");
     std::fs::create_dir_all(&backup_dir).map_err(|e| e.to_string())?;
     let ts = chrono::Utc::now().format("%Y%m%d_%H%M%S");
-    let target = backup_dir.join(format!("apliocon_backup_{}.db", ts));
-    std::fs::copy(&state.path, &target).map_err(|e| e.to_string())?;
+    let target = backup_dir.join(format!("{}_{}.db", prefix, ts));
+    conn.execute_batch("PRAGMA wal_checkpoint(TRUNCATE);").ok();
+    std::fs::copy(db_path, &target).map_err(|e| e.to_string())?;
     Ok(target.to_string_lossy().to_string())
+}
+
+#[tauri::command]
+pub fn backup_database(state: State<DbConnection>, auth: State<AuthState>) -> Result<String, String> {
+    let session = auth.require_roles(&[1, 2])?;
+    let conn = state.conn.lock().map_err(|e| e.to_string())?;
+    let dest = create_backup_snapshot(&conn, &state.path, "apliocon_backup")?;
+    log_action(&conn, session.user_id, "backup_database", &dest);
+    Ok(dest)
 }

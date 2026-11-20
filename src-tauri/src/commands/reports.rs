@@ -1,10 +1,12 @@
-use crate::services::audit::log_action;
 use crate::database::DbConnection;
+use crate::services::audit::log_action;
+use crate::services::session::AuthState;
 use crate::shared::types::{LabOrder, NewLabOrder};
 use tauri::State;
 
 #[tauri::command]
-pub fn get_orders(state: State<DbConnection>) -> Result<Vec<LabOrder>, String> {
+pub fn get_orders(state: State<DbConnection>, auth: State<AuthState>) -> Result<Vec<LabOrder>, String> {
+    auth.require_auth()?;
     let conn = state.conn.lock().map_err(|e| e.to_string())?;
     let mut stmt = conn
         .prepare(
@@ -47,28 +49,30 @@ pub fn get_orders(state: State<DbConnection>) -> Result<Vec<LabOrder>, String> {
 }
 
 #[tauri::command]
-pub fn create_order(new_order: NewLabOrder, state: State<DbConnection>) -> Result<i64, String> {
+pub fn create_order(new_order: NewLabOrder, state: State<DbConnection>, auth: State<AuthState>) -> Result<i64, String> {
+    let session = auth.require_auth()?;
     let conn = state.conn.lock().map_err(|e| e.to_string())?;
-    let validada = if new_order.validada.unwrap_or(false) { 1 } else { 0 };
+    let validada = if new_order.validada.unwrap_or(false) && session.role_id <= 2 { 1 } else { 0 };
     conn.execute(
         "INSERT INTO ordenes (paciente_id, medico_id, usuario_id, validada, observaciones) \
          VALUES (?1, ?2, ?3, ?4, ?5)",
         (
             new_order.paciente_id,
             new_order.medico_id,
-            new_order.usuario_id,
+            session.user_id,
             validada,
             &new_order.observaciones,
         ),
     )
     .map_err(|e| e.to_string())?;
     let id = conn.last_insert_rowid();
-    log_action(&conn, 0, "create_order", &format!("Created order {}", id));
+    log_action(&conn, session.user_id, "create_order", &format!("Created order {}", id));
     Ok(id)
 }
 
 #[tauri::command]
-pub fn validate_order(order_id: i64, validada: bool, state: State<DbConnection>) -> Result<bool, String> {
+pub fn validate_order(order_id: i64, validada: bool, state: State<DbConnection>, auth: State<AuthState>) -> Result<bool, String> {
+    let session = auth.require_roles(&[1, 2])?;
     let conn = state.conn.lock().map_err(|e| e.to_string())?;
     let val_int = if validada { 1 } else { 0 };
     conn.execute(
@@ -76,32 +80,37 @@ pub fn validate_order(order_id: i64, validada: bool, state: State<DbConnection>)
         (val_int, order_id),
     )
     .map_err(|e| e.to_string())?;
+    log_action(&conn, session.user_id, "validate_order", &format!("Order {} validada={}", order_id, validada));
     Ok(true)
 }
 
 #[tauri::command]
-pub fn delete_order(order_id: i64, state: State<DbConnection>) -> Result<bool, String> {
+pub fn delete_order(order_id: i64, state: State<DbConnection>, auth: State<AuthState>) -> Result<bool, String> {
+    let session = auth.require_roles(&[1, 2])?;
     let conn = state.conn.lock().map_err(|e| e.to_string())?;
     conn.execute("DELETE FROM ordenes WHERE id = ?1", [order_id])
         .map_err(|e| e.to_string())?;
+    log_action(&conn, session.user_id, "delete_order", &format!("Deleted order {}", order_id));
     Ok(true)
 }
 
 #[tauri::command]
-pub fn get_reports(state: State<DbConnection>) -> Result<Vec<LabOrder>, String> {
-    get_orders(state)
+pub fn get_reports(state: State<DbConnection>, auth: State<AuthState>) -> Result<Vec<LabOrder>, String> {
+    get_orders(state, auth)
 }
 
 #[tauri::command]
-pub fn create_report(state: State<DbConnection>, data: String) -> Result<String, String> {
+pub fn create_report(state: State<DbConnection>, auth: State<AuthState>, data: String) -> Result<String, String> {
+    let session = auth.require_auth()?;
     let conn = state.conn.lock().map_err(|e| e.to_string())?;
-    log_action(&conn, 0, "create_report", &data);
+    log_action(&conn, session.user_id, "create_report", &data);
     Ok("Reporte generado exitosamente".to_string())
 }
 
 #[tauri::command]
-pub fn delete_report(state: State<DbConnection>, report_id: i64) -> Result<String, String> {
+pub fn delete_report(state: State<DbConnection>, auth: State<AuthState>, report_id: i64) -> Result<String, String> {
+    let session = auth.require_roles(&[1, 2])?;
     let conn = state.conn.lock().map_err(|e| e.to_string())?;
-    log_action(&conn, 0, "delete_report", &format!("{}", report_id));
+    log_action(&conn, session.user_id, "delete_report", &format!("{}", report_id));
     Ok("Reporte eliminado".to_string())
 }

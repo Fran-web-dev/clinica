@@ -1,21 +1,45 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Building2,
   Database,
   HardDriveDownload,
   Save,
   RefreshCw,
+  Upload,
 } from 'lucide-react';
 import {
   fetchSettings,
   updateSettings,
   runMigration,
   triggerBackup,
+  mergeDatabase,
 } from '../../infrastructure/tauri-commands';
 import { ClinicSettings } from '../../shared/types';
 import { AlertBanner } from '../../shared/components/AlertBanner';
+import { useDialog } from '../../app/providers/DialogProvider';
+import { queryClient } from '../../app/providers/QueryProvider';
+
+const MAX_MERGE_FILE_BYTES = 128 * 1024 * 1024;
+
+function readFileAsBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result !== 'string') {
+        reject(new Error('No se pudo leer el archivo seleccionado.'));
+        return;
+      }
+      const commaIdx = reader.result.indexOf(',');
+      resolve(commaIdx >= 0 ? reader.result.slice(commaIdx + 1) : reader.result);
+    };
+    reader.onerror = () => reject(new Error('Error al leer el archivo seleccionado.'));
+    reader.readAsDataURL(file);
+  });
+}
 
 export const SettingsPage: React.FC = () => {
+  const { confirm, showAlert } = useDialog();
+  const mergeFileInputRef = useRef<HTMLInputElement | null>(null);
   const [settings, setSettings] = useState<ClinicSettings>({
     id: 1,
     nombre: 'LABORATORIO CLINICO MARIA AUXILIADORA - SALESIANOS',
@@ -28,6 +52,8 @@ export const SettingsPage: React.FC = () => {
   });
   const [saving, setSaving] = useState(false);
   const [migrating, setMigrating] = useState(false);
+  const [merging, setMerging] = useState(false);
+  const [dbfSourceDir, setDbfSourceDir] = useState('');
   const [statusBanner, setStatusBanner] = useState<string | null>(null);
 
   useEffect(() => {
@@ -40,19 +66,45 @@ export const SettingsPage: React.FC = () => {
     try {
       await updateSettings(settings);
       setStatusBanner('Datos institucionales del laboratorio actualizados correctamente.');
+    } catch (err) {
+      setStatusBanner(`Error al guardar configuración: ${String(err)}`);
     } finally {
       setSaving(false);
     }
   };
 
   const handleRunMigration = async () => {
+    const targetDesc = dbfSourceDir.trim()
+      ? `la carpeta "${dbfSourceDir.trim()}"`
+      : 'la carpeta local Proyecto/*.dbf';
+    const ok = await confirm({
+      title: 'Migrar todo el historial FoxPro (.dbf)',
+      message: `Se importarán sin límite todos los pacientes, médicos, catálogo, órdenes y resultados históricos encontrados en ${targetDesc} hacia apliocon.db (sin sobrescribir registros actuales y creando antes un respaldo automático).`,
+      confirmLabel: 'Migrar todo el historial',
+      cancelLabel: 'Cancelar',
+      variant: 'info',
+    });
+    if (!ok) return;
+
     setMigrating(true);
     setStatusBanner(null);
     try {
-      const msg = await runMigration();
+      const msg = await runMigration(dbfSourceDir);
+      await queryClient.invalidateQueries();
       setStatusBanner(msg);
+      await showAlert({
+        title: 'Migración histórica completada',
+        message: msg,
+        variant: 'success',
+      });
     } catch (err) {
-      setStatusBanner(`Aviso de migración: ${String(err)}`);
+      const errMsg = err instanceof Error ? err.message : String(err);
+      setStatusBanner(`Error en migración DBF: ${errMsg}`);
+      await showAlert({
+        title: 'Error en migración DBF',
+        message: errMsg,
+        variant: 'warning',
+      });
     } finally {
       setMigrating(false);
     }
@@ -64,6 +116,71 @@ export const SettingsPage: React.FC = () => {
       setStatusBanner(`Respaldo de base de datos SQLite generado en: ${dest}`);
     } catch (err) {
       setStatusBanner(`Error al generar respaldo: ${String(err)}`);
+    }
+  };
+
+  const handleMergeFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size === 0 || file.size > MAX_MERGE_FILE_BYTES) {
+      e.target.value = '';
+      await showAlert({
+        title: 'Archivo no válido',
+        message: 'Seleccione un archivo SQLite (.db) válido de hasta 128 MB.',
+        variant: 'warning',
+      });
+      return;
+    }
+
+    const ok = await confirm({
+      title: 'Importar y fusionar otra BD (.db)',
+      message: `Se fusionarán pacientes, médicos, catálogo, órdenes y resultados desde "${file.name}" hacia esta base de datos sin sobrescribir sus registros actuales. Se creará un respaldo preventivo automático antes de iniciar.`,
+      confirmLabel: 'Iniciar fusión',
+      cancelLabel: 'Cancelar',
+      variant: 'info',
+    });
+
+    if (!ok) {
+      e.target.value = '';
+      return;
+    }
+
+    setMerging(true);
+    setStatusBanner(null);
+    try {
+      const base64 = await readFileAsBase64(file);
+      const summary = await mergeDatabase(base64, file.name);
+      await queryClient.invalidateQueries();
+
+      const countsLine =
+        `Pacientes: +${summary.pacientesAdded} · Médicos: +${summary.medicosAdded} · ` +
+        `Exámenes: +${summary.examenesAdded} · Órdenes: +${summary.ordenesAdded} · ` +
+        `Resultados: +${summary.resultadosAdded} · Antibiogramas: +${summary.antibiogramasAdded} · ` +
+        `Usuarios: +${summary.usuariosAdded} (Omitidos por coincidencia: ${summary.skippedDuplicates}).`;
+
+      const warningsText =
+        summary.warnings.length > 0 ? `\n\nAvisos:\n- ${summary.warnings.join('\n- ')}` : '';
+
+      setStatusBanner(
+        `Fusión completada desde "${summary.sourceName}". ${countsLine} Respaldo preventivo: ${summary.backupPath}`
+      );
+      await showAlert({
+        title: 'Fusión de base de datos completada',
+        message: `${countsLine}\n\nRespaldo preventivo guardado en:\n${summary.backupPath}${warningsText}`,
+        variant: summary.warnings.length > 0 ? 'warning' : 'success',
+      });
+    } catch (err) {
+      const errMsg = err instanceof Error ? err.message : String(err);
+      setStatusBanner(`Error al fusionar base de datos: ${errMsg}`);
+      await showAlert({
+        title: 'Error al fusionar base de datos',
+        message: errMsg,
+        variant: 'warning',
+      });
+    } finally {
+      setMerging(false);
+      e.target.value = '';
     }
   };
 
@@ -189,38 +306,78 @@ export const SettingsPage: React.FC = () => {
           <div className="flex items-center gap-2 border-b border-[#dadce0] pb-3">
             <Database className="h-5 w-5 text-[#1a73e8]" />
             <h2 className="text-sm font-medium text-[#202124]">
-              Mantenimiento y Migración FoxPro
+              Mantenimiento y Sincronización BD
             </h2>
           </div>
 
           <p className="text-xs text-[#5f6368] leading-relaxed">
-            Sincroniza directamente las tablas originales de Visual FoxPro 9.0 ubicadas en{' '}
-            <code className="rounded bg-[#f1f3f4] px-1.5 py-0.5 font-mono text-[#1a73e8]">
-              Proyecto/*.dbf
-            </code>{' '}
-            hacia el motor local SQLite (<code className="font-mono">apliocon.db</code>).
+            Migra <strong>todo el historial completo (sin límite)</strong> desde las tablas de
+            Visual FoxPro (<code className="rounded bg-[#f1f3f4] px-1.5 py-0.5 font-mono text-[#1a73e8]">Proyecto/*.dbf</code>)
+            hacia <code className="font-mono">apliocon.db</code> sin sobrescribir registros actuales.
           </p>
 
           <div className="space-y-3">
+            <div>
+              <label className="block text-[11px] font-medium text-[#444746] mb-1">
+                Carpeta Proyecto origen (opcional — vacío = automática)
+              </label>
+              <input
+                type="text"
+                value={dbfSourceDir}
+                onChange={(e) => setDbfSourceDir(e.target.value)}
+                placeholder="Ej. C:\APLIOCON\Proyecto o D:\Respaldo\Proyecto"
+                disabled={migrating || merging}
+                className="w-full rounded-lg border border-[#dadce0] px-3 py-1.5 text-xs font-mono focus:border-[#1a73e8] focus:outline-none disabled:bg-[#f8f9fa]"
+              />
+            </div>
+
             <button
               type="button"
               onClick={handleRunMigration}
-              disabled={migrating}
+              disabled={migrating || merging}
               className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#1a73e8] px-4 py-2.5 text-xs font-medium text-white hover:bg-[#1557b0] disabled:opacity-50"
             >
               <RefreshCw className={`h-4 w-4 ${migrating ? 'animate-spin' : ''}`} />
               {migrating
-                ? 'Importando tablas .DBF...'
-                : 'Sincronizar Datos desde Proyecto/*.dbf'}
+                ? 'Migrando historial completo .DBF...'
+                : 'Migrar Todo el Historial desde Proyecto/*.dbf'}
             </button>
 
             <button
               type="button"
               onClick={handleBackup}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-[#dadce0] bg-white px-4 py-2.5 text-xs font-medium text-[#1a73e8] hover:bg-[#f8faff]"
+              disabled={merging}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-[#dadce0] bg-white px-4 py-2.5 text-xs font-medium text-[#1a73e8] hover:bg-[#f8faff] disabled:opacity-50"
             >
               <HardDriveDownload className="h-4 w-4" />
               Crear Copia de Respaldo SQLite (.db)
+            </button>
+          </div>
+
+          <div className="border-t border-[#dadce0] pt-4 space-y-3">
+            <p className="text-xs text-[#5f6368] leading-relaxed">
+              ¿Tienes otra PC con datos diferentes? Importa su archivo{' '}
+              <code className="font-mono">.db</code> (generado con respaldo o tras cerrar la app)
+              para fusionar pacientes, médicos, órdenes y resultados sin perder ni sobrescribir los
+              actuales.
+            </p>
+            <input
+              ref={mergeFileInputRef}
+              type="file"
+              accept=".db,.sqlite,.sqlite3"
+              onChange={handleMergeFileChange}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => mergeFileInputRef.current?.click()}
+              disabled={merging || migrating}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#e8f0fe] px-4 py-2.5 text-xs font-medium text-[#1967d2] hover:bg-[#d2e3fc] disabled:opacity-50"
+            >
+              <Upload className={`h-4 w-4 ${merging ? 'animate-pulse' : ''}`} />
+              {merging
+                ? 'Fusionando base de datos...'
+                : 'Importar y Fusionar otra BD (.db)'}
             </button>
           </div>
         </div>

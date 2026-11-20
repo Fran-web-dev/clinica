@@ -16,6 +16,7 @@ import {
   fetchResults,
 } from '../../infrastructure/tauri-commands';
 import type { DashboardStats, Patient, ExamResult } from '../../shared/types';
+import { formatFullAge } from '../../shared/utils/formatters';
 
 export function DashboardPage() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
@@ -64,7 +65,7 @@ export function DashboardPage() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#e8f0fe] text-[#1a73e8]">
-              SACIPELAC · ApliOcon
+              ClinicaSuite Pro
             </span>
           </div>
           <h1 className="text-xl font-normal text-[#202124]">
@@ -220,7 +221,7 @@ export function DashboardPage() {
                     </td>
                     <td className="py-2.5 px-4 text-[#5f6368]">{p.sexo}</td>
                     <td className="py-2.5 px-4 text-[#5f6368]">
-                      {p.edadAnos != null ? `${p.edadAnos} años` : '-'}
+                      {formatFullAge(p.edadAnos, p.edadMeses)}
                     </td>
                     <td className="py-2.5 px-4 text-right">
                       <Link

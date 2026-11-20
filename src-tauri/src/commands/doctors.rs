@@ -1,10 +1,12 @@
 use tauri::State;
 use crate::database::DbConnection;
-use crate::shared::types::{Doctor, NewDoctor};
 use crate::services::audit::log_action;
+use crate::services::session::AuthState;
+use crate::shared::types::{Doctor, NewDoctor};
 
 #[tauri::command]
-pub fn get_doctors(state: State<DbConnection>) -> Result<Vec<Doctor>, String> {
+pub fn get_doctors(state: State<DbConnection>, auth: State<AuthState>) -> Result<Vec<Doctor>, String> {
+    auth.require_auth()?;
     let conn = state.conn.lock().map_err(|e| e.to_string())?;
     let mut stmt = conn
         .prepare(
@@ -38,7 +40,8 @@ pub fn get_doctors(state: State<DbConnection>) -> Result<Vec<Doctor>, String> {
 }
 
 #[tauri::command]
-pub fn create_doctor(new_doctor: NewDoctor, state: State<DbConnection>) -> Result<i64, String> {
+pub fn create_doctor(new_doctor: NewDoctor, state: State<DbConnection>, auth: State<AuthState>) -> Result<i64, String> {
+    let session = auth.require_roles(&[1, 2])?;
     let conn = state.conn.lock().map_err(|e| e.to_string())?;
     conn.execute(
         "INSERT INTO medicos (nombres, apellidos, sexo, consultorio, direccion, \
@@ -58,12 +61,13 @@ pub fn create_doctor(new_doctor: NewDoctor, state: State<DbConnection>) -> Resul
     )
     .map_err(|e| e.to_string())?;
     let id = conn.last_insert_rowid();
-    log_action(&conn, 0, "create_doctor", &format!("Created doctor {}", id));
+    log_action(&conn, session.user_id, "create_doctor", &format!("Created doctor {}", id));
     Ok(id)
 }
 
 #[tauri::command]
-pub fn update_doctor(doctor: Doctor, state: State<DbConnection>) -> Result<bool, String> {
+pub fn update_doctor(doctor: Doctor, state: State<DbConnection>, auth: State<AuthState>) -> Result<bool, String> {
+    let session = auth.require_roles(&[1, 2])?;
     let conn = state.conn.lock().map_err(|e| e.to_string())?;
     conn.execute(
         "UPDATE medicos SET nombres = ?1, apellidos = ?2, sexo = ?3, consultorio = ?4, \
@@ -83,17 +87,18 @@ pub fn update_doctor(doctor: Doctor, state: State<DbConnection>) -> Result<bool,
         ),
     )
     .map_err(|e| e.to_string())?;
-    log_action(&conn, 0, "update_doctor", &format!("Updated doctor {}", doctor.id));
+    log_action(&conn, session.user_id, "update_doctor", &format!("Updated doctor {}", doctor.id));
     Ok(true)
 }
 
 #[tauri::command]
-pub fn delete_doctor(doctor_id: i64, state: State<DbConnection>) -> Result<bool, String> {
+pub fn delete_doctor(doctor_id: i64, state: State<DbConnection>, auth: State<AuthState>) -> Result<bool, String> {
+    let session = auth.require_roles(&[1, 2])?;
     let conn = state.conn.lock().map_err(|e| e.to_string())?;
     let _ = conn.execute("UPDATE pacientes SET medico_id = NULL WHERE medico_id = ?1", [doctor_id]);
     let _ = conn.execute("UPDATE ordenes SET medico_id = NULL WHERE medico_id = ?1", [doctor_id]);
     conn.execute("DELETE FROM medicos WHERE id = ?1", [doctor_id])
         .map_err(|e| e.to_string())?;
-    log_action(&conn, 0, "delete_doctor", &format!("Deleted doctor {}", doctor_id));
+    log_action(&conn, session.user_id, "delete_doctor", &format!("Deleted doctor {}", doctor_id));
     Ok(true)
 }

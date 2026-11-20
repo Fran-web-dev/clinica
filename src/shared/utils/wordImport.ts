@@ -238,6 +238,7 @@ export function mapWordTextToClinicalResult(
     ORINA: 0,
     HEMATOLOGIA: 0,
     QUIMICA: 0,
+    INMUNOLOGIA: 0,
     BACTERIOLOGIA: 0,
     DIVERSOS: 0,
   };
@@ -338,6 +339,21 @@ export function mapWordTextToClinicalResult(
     'tipo de cultivo',
   ]) {
     if (normFull.includes(kw)) scores.BACTERIOLOGIA += 2;
+  }
+
+  if (
+    normFull.includes('inmunologia') ||
+    normFull.includes('antigenos febriles') ||
+    normFull.includes('proteina c reactiva') ||
+    normFull.includes('proteina "c" reactiva') ||
+    normFull.includes('latex r.a') ||
+    normFull.includes('anti-estreptolisina') ||
+    normFull.includes('antiestreptolisina') ||
+    normFull.includes('tifico o') ||
+    normFull.includes('brucella abortus') ||
+    normFull.includes('proteus ox')
+  ) {
+    scores.INMUNOLOGIA += 7;
   }
 
   if (
@@ -668,8 +684,9 @@ export function mapWordTextToClinicalResult(
     }
 
     mappedDetails = {
-      examenRealizado: examenRealizado || 'EXAMEN ESPECIAL',
-      muestra: muestra || 'MUESTRA CLINICA',
+      examenRealizado:
+        examenRealizado || (detectedCategory === 'INMUNOLOGIA' ? 'INMUNOLOGÍA' : 'EXAMEN ESPECIAL'),
+      muestra: muestra || (detectedCategory === 'INMUNOLOGIA' ? 'SANGRE' : 'MUESTRA CLINICA'),
       observaciones: bodyLines.join('\n').trim(),
     };
     if (bodyLines.length > 0) matchedFieldsCount++;

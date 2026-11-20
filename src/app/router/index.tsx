@@ -15,12 +15,21 @@ import { ReportsPage } from '../../modules/reports/ReportsPage';
 import { SettingsPage } from '../../modules/settings/SettingsPage';
 
 /**
- * Componente de ruta protegida: redirige a login si no hay sesión activa.
+ * Componente de ruta protegida: verifica sesión activa y permisos por rol.
  */
-function ProtectedRoute({ children }: { children: ReactNode }) {
-  const { isAuthenticated } = useAuth();
-  if (!isAuthenticated) {
+function ProtectedRoute({
+  children,
+  allowedRoles,
+}: {
+  children: ReactNode;
+  allowedRoles?: number[];
+}) {
+  const { isAuthenticated, session } = useAuth();
+  if (!isAuthenticated || !session) {
     return <Navigate to="/login" replace />;
+  }
+  if (allowedRoles && !allowedRoles.includes(session.roleId)) {
+    return <Navigate to="/dashboard" replace />;
   }
   return <>{children}</>;
 }
@@ -48,12 +57,26 @@ export function AppRouter() {
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/patients" element={<PatientsPage />} />
         <Route path="/patients/:id" element={<PatientDetailPage />} />
-        <Route path="/users" element={<UsersPage />} />
+        <Route
+          path="/users"
+          element={
+            <ProtectedRoute allowedRoles={[1]}>
+              <UsersPage />
+            </ProtectedRoute>
+          }
+        />
         <Route path="/laboratory" element={<LaboratoryPage />} />
         <Route path="/examinations" element={<ExaminationsPage />} />
         <Route path="/results" element={<ResultsPage />} />
         <Route path="/reports" element={<ReportsPage />} />
-        <Route path="/settings" element={<SettingsPage />} />
+        <Route
+          path="/settings"
+          element={
+            <ProtectedRoute allowedRoles={[1, 2]}>
+              <SettingsPage />
+            </ProtectedRoute>
+          }
+        />
       </Route>
 
       {/* Ruta no encontrada */}

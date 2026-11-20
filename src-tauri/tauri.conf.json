@@ -1,12 +1,12 @@
 {
   "$schema": "https://tauri.app/schema/tauri-2.json",
-  "productName": "ApliOcon",
+  "productName": "ClinicaSuite Pro",
   "version": "1.0.0",
   "identifier": "com.salesianos.apliocon",
   "app": {
     "windows": [
       {
-        "title": "ApliOcon - Laboratorio Clínico María Auxiliadora",
+        "title": "ClinicaSuite Pro - Laboratorio Clínico María Auxiliadora",
         "width": 1280,
         "height": 820,
         "resizable": true,
@@ -14,7 +14,7 @@
       }
     ],
     "security": {
-      "csp": null
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost; object-src 'none'; base-uri 'self'; form-action 'self'"
     }
   },
   "build": {
@@ -26,11 +26,23 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "publisher": "Laboratorio Clínico María Auxiliadora",
+    "shortDescription": "ClinicaSuite Pro - Sistema Clínico y de Laboratorio",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
       "icons/128x128@2x.png",
       "icons/icon.ico"
-    ]
+    ],
+    "windows": {
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "languages": ["Spanish"],
+        "installMode": "currentUser"
+      },
+      "wix": {
+        "language": "es-ES"
+      }
+    }
   }
 }

@@ -9,6 +9,7 @@ pub mod shared;
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_shell::init())
+        .manage(services::session::AuthState::default())
         .setup(|app| {
             let app_data_dir = app.path().app_data_dir().expect("Error al obtener directorio de datos");
             if let Err(e) = std::fs::create_dir_all(&app_data_dir) {
@@ -44,7 +45,9 @@ pub fn run() {
             commands::get_app_info,
             commands::ping_db,
             commands::auth::login,
+            commands::auth::logout,
             commands::auth::verify_session,
+            commands::auth::get_verified_session,
             commands::patients::get_patients,
             commands::patients::create_patient,
             commands::patients::update_patient,
@@ -77,7 +80,8 @@ pub fn run() {
             commands::settings::update_settings,
             commands::settings::backup_database,
             commands::migration::run_migration,
+            commands::sync::merge_database,
         ])
         .run(tauri::generate_context!())
-        .expect("Error al ejecutar la aplicación ApliOcon");
+        .expect("Error al ejecutar la aplicación ClinicaSuite Pro");
 }

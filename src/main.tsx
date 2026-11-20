@@ -27,7 +27,7 @@ class RootErrorBoundary extends React.Component<
         <div className="min-h-screen bg-[#f8f9fa] text-[#202124] flex items-center justify-center p-6">
           <div className="max-w-md w-full bg-white border border-[#dadce0] rounded-[28px] p-6 shadow-xl">
             <h1 className="text-base font-medium text-[#d93025] mb-2">
-              Aviso en la interfaz de ApliOcon
+              Aviso en la interfaz de ClinicaSuite Pro
             </h1>
             <p className="text-xs text-[#5f6368] mb-5 leading-relaxed">
               {this.state.error.message}
@@ -35,6 +35,7 @@ class RootErrorBoundary extends React.Component<
             <button
               type="button"
               onClick={() => {
+                sessionStorage.removeItem('apliocon_session');
                 localStorage.removeItem('apliocon_session');
                 window.location.href = '/';
               }}

@@ -27,7 +27,7 @@ import { GoogleSearchBar } from '../../shared/components/GoogleSearchBar';
 import { ModalPortal } from '../../shared/components/ModalPortal';
 
 export const LaboratoryPage: React.FC = () => {
-  const { confirm } = useDialog();
+  const { confirm, showAlert } = useDialog();
   const [activeTab, setActiveTab] = useState<'orders' | 'doctors'>('orders');
   const [orders, setOrders] = useState<LabOrder[]>([]);
   const [doctors, setDoctors] = useState<Doctor[]>([]);
@@ -96,20 +96,28 @@ export const LaboratoryPage: React.FC = () => {
 
   const handleCreateOrder = async (e: React.FormEvent) => {
     e.preventDefault();
-    await addOrder({
-      pacienteId: Number(selectedPatientId),
-      medicoId: selectedDoctorId ? Number(selectedDoctorId) : undefined,
-      observaciones: orderNotes || 'Perfil de laboratorio clínico',
-      validada: false,
-    });
-    setOrderModalOpen(false);
-    setOrderNotes('');
-    await loadData();
+    try {
+      await addOrder({
+        pacienteId: Number(selectedPatientId),
+        medicoId: selectedDoctorId ? Number(selectedDoctorId) : undefined,
+        observaciones: orderNotes || 'Perfil de laboratorio clínico',
+        validada: false,
+      });
+      setOrderModalOpen(false);
+      setOrderNotes('');
+      await loadData();
+    } catch (err) {
+      await showAlert({ title: 'Error al crear orden', message: String(err), variant: 'warning' });
+    }
   };
 
   const handleToggleValidate = async (order: LabOrder) => {
-    await setOrderValidation(order.id, !order.validada);
-    await loadData();
+    try {
+      await setOrderValidation(order.id, !order.validada);
+      await loadData();
+    } catch (err) {
+      await showAlert({ title: 'Acceso restringido', message: String(err), variant: 'warning' });
+    }
   };
 
   const handleDeleteOrder = async (id: number) => {
@@ -120,8 +128,12 @@ export const LaboratoryPage: React.FC = () => {
       variant: 'danger',
     });
     if (!ok) return;
-    await removeOrder(id);
-    await loadData();
+    try {
+      await removeOrder(id);
+      await loadData();
+    } catch (err) {
+      await showAlert({ title: 'Acceso restringido', message: String(err), variant: 'warning' });
+    }
   };
 
   const openNewDoctor = () => {
@@ -156,16 +168,20 @@ export const LaboratoryPage: React.FC = () => {
 
   const handleSaveDoctor = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (editingDoctor) {
-      await editDoctor({
-        ...editingDoctor,
-        ...doctorForm,
-      });
-    } else {
-      await addDoctor(doctorForm);
+    try {
+      if (editingDoctor) {
+        await editDoctor({
+          ...editingDoctor,
+          ...doctorForm,
+        });
+      } else {
+        await addDoctor(doctorForm);
+      }
+      setDoctorModalOpen(false);
+      await loadData();
+    } catch (err) {
+      await showAlert({ title: 'Acceso restringido', message: String(err), variant: 'warning' });
     }
-    setDoctorModalOpen(false);
-    await loadData();
   };
 
   const handleDeleteDoctor = async (doc: Doctor) => {
@@ -176,8 +192,12 @@ export const LaboratoryPage: React.FC = () => {
       variant: 'danger',
     });
     if (!ok) return;
-    await removeDoctor(doc.id);
-    await loadData();
+    try {
+      await removeDoctor(doc.id);
+      await loadData();
+    } catch (err) {
+      await showAlert({ title: 'Acceso restringido', message: String(err), variant: 'warning' });
+    }
   };
 
   return (

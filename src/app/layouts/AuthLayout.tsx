@@ -17,7 +17,7 @@ export function AuthLayout() {
                 className="w-16 h-16 sm:w-20 sm:h-20 object-contain mb-2.5 drop-shadow-sm"
               />
               <span className="text-xs font-medium text-[#5f6368] tracking-wide">
-                SACIPELAC · ApliOcon
+                ClinicaSuite Pro
               </span>
             </div>
 
@@ -27,7 +27,7 @@ export function AuthLayout() {
           <footer className="mt-4 px-4 flex flex-wrap items-center justify-between text-xs text-[#444746] gap-2">
             <span>Español (El Salvador)</span>
             <div className="flex items-center gap-4 text-[#5f6368]">
-              <span>ApliOcon v1.0</span>
+              <span>ClinicaSuite Pro v1.0</span>
             </div>
           </footer>
         </div>
